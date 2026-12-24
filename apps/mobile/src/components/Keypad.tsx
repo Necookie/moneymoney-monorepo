@@ -1,5 +1,5 @@
 import * as Haptics from 'expo-haptics';
-import { Pressable, View } from 'react-native';
+import { Pressable, useWindowDimensions, View } from 'react-native';
 import { applyKey } from '@/lib/amountInput';
 import { Icon } from './Icon';
 import { Text } from './ui';
@@ -8,6 +8,8 @@ const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', 'del'] as c
 
 /** Flat number keys. Holding delete clears the amount. */
 export function Keypad({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  // Shorter keys on small phones leave room for the rest of the form.
+  const keyHeight = useWindowDimensions().height < 700 ? 44 : 50;
   return (
     <View className="flex-row flex-wrap">
       {KEYS.map((k) => (
@@ -21,7 +23,7 @@ export function Keypad({ value, onChange }: { value: string; onChange: (v: strin
           }}
           onLongPress={k === 'del' ? () => onChange('') : undefined}
           className="w-1/3 items-center justify-center rounded-input active:bg-soft"
-          style={{ height: 50 }}
+          style={{ height: keyHeight }}
         >
           {k === 'del' ? (
             <Icon name="backspace" size={22} />
