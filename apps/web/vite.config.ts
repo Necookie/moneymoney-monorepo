@@ -2,7 +2,7 @@ import { fileURLToPath } from 'node:url';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
-import type { handleRoute } from './worker/index';
+import type { handleRoute } from './worker/index.ts';
 
 /**
  * Serves the Worker's own routes (`worker/index.ts`) from `vite dev`, in Node. This keeps the
@@ -38,6 +38,23 @@ export default defineConfig({
   plugins: [react(), tailwindcss(), workerRoutes()],
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+  },
+  build: {
+    chunkSizeWarningLimit: 700,
+    rolldownOptions: {
+      output: {
+        // Libraries every page needs, apart from our code: a deploy that only changes the app
+        // leaves this file in the browser's cache.
+        codeSplitting: {
+          groups: [
+            {
+              name: 'vendor',
+              test: /node_modules[\\/](react|react-dom|react-router|scheduler|@clerk|@tanstack|tailwind-merge|sonner)[\\/]/,
+            },
+          ],
+        },
+      },
+    },
   },
   // The API's CORS list and Clerk both know the app at this address.
   server: { port: 3000, strictPort: true },
