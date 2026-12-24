@@ -646,6 +646,7 @@ export function ConfirmSheet({
   confirmLabel,
   cancelLabel,
   busy,
+  tone = 'danger',
   onConfirm,
   onCancel,
 }: {
@@ -655,6 +656,8 @@ export function ConfirmSheet({
   confirmLabel: string;
   cancelLabel: string;
   busy?: boolean;
+  /** Red is for deleting; use `neutral` when nothing recorded is lost. */
+  tone?: 'danger' | 'neutral';
   onConfirm: () => void;
   onCancel: () => void;
 }) {
@@ -679,7 +682,12 @@ export function ConfirmSheet({
             </Text>
             <Text className="text-center text-muted">{body}</Text>
           </View>
-          <Button label={confirmLabel} variant="danger" loading={busy} onPress={onConfirm} />
+          <Button
+            label={confirmLabel}
+            variant={tone === 'danger' ? 'danger' : 'secondary'}
+            loading={busy}
+            onPress={onConfirm}
+          />
           <Button label={cancelLabel} variant="ghost" onPress={onCancel} />
         </View>
       </View>
