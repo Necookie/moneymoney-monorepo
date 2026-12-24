@@ -47,10 +47,7 @@ export const dashboardRoutes: FastifyPluginAsyncZod = async (app) => {
               limit: budgetLimit,
               spent: budgetSpent,
               remaining: budgetLimit - budgetSpent,
-              dailyAllowance: Math.max(
-                0,
-                Math.floor((budgetLimit - budgetSpent) / remainingDays),
-              ),
+              dailyAllowance: Math.max(0, Math.floor((budgetLimit - budgetSpent) / remainingDays)),
             };
 
       const activeGoals = snap.goalRows.filter((g) => g.archivedAt === null);
