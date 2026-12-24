@@ -117,7 +117,7 @@ creates the GitHub Release. Requires `eas login` for EAS builds and `gh auth log
 
 ### Where it shows up
 
-- **Web:** Settings → *Android app* (sidebar: *Install Android app*) shows the latest version,
+- **Web:** Settings → *Android app* (sidebar: *Android app*) shows the latest version,
   size, notes, checksum, a QR code and previous versions. `https://moneymoney.dheynorlanda.me/download/android`
   always redirects to the newest APK; `/api/android/releases` returns the catalogue as JSON
   (both public, cached 5 min).
