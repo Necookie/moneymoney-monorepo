@@ -13,6 +13,7 @@ import {
   Card,
   Divider,
   ErrorCard,
+  IconButton,
   Label,
   Money,
   ProgressBar,
@@ -81,7 +82,12 @@ export default function HomeScreen() {
   const t = today();
 
   return (
-    <Screen title="Overview" refreshing={refreshing} onRefresh={refresh}>
+    <Screen
+      title="Home"
+      right={<IconButton icon="menu" label="Open menu" onPress={() => router.push('/menu')} />}
+      refreshing={refreshing}
+      onRefresh={refresh}
+    >
       <UpdateBanner />
       {dashboard.data?.fromCache ? (
         <Banner

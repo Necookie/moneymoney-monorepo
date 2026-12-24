@@ -2,11 +2,12 @@ import type { AppFeature } from '@mm/types';
 import { router, type Href } from 'expo-router';
 import { View } from 'react-native';
 import type { IconName } from '@/components/Icon';
+import { Logo } from '@/components/Logo';
 import { Screen } from '@/components/Screen';
-import { Card, Divider, ListRow, SectionTitle, Text } from '@/components/ui';
+import { ListRow, SectionTitle, Text } from '@/components/ui';
 import { useLocalSettings } from '@/hooks/useLocalData';
+import { colors } from '@/lib/theme';
 
-/** Mirrors the web sidebar order: Forecast, Budgets, Goals, Accounts, Insights, Settings. */
 const SECTIONS: {
   title: string;
   items: { href: Href; title: string; subtitle: string; icon: IconName; feature?: AppFeature }[];
@@ -25,14 +26,14 @@ const SECTIONS: {
         feature: 'forecast',
         href: '/forecast',
         title: 'Forecast',
-        subtitle: 'Projected balance and what-if scenarios',
+        subtitle: 'Projected balance',
         icon: 'chart-line',
       },
       {
         feature: 'afford',
         href: '/afford',
         title: 'Can I afford this?',
-        subtitle: 'Check a purchase against your obligations',
+        subtitle: 'Check a purchase first',
         icon: 'shield-check',
       },
     ],
@@ -44,28 +45,21 @@ const SECTIONS: {
         feature: 'budgets',
         href: '/budgets',
         title: 'Budgets',
-        subtitle: 'Monthly limits and daily allowance',
+        subtitle: 'Monthly limits',
         icon: 'chart-pie',
       },
       {
         feature: 'goals',
         href: '/goals',
         title: 'Goals',
-        subtitle: 'Savings targets and allocations',
+        subtitle: 'Savings targets',
         icon: 'flag',
-      },
-      {
-        feature: 'accounts',
-        href: '/accounts',
-        title: 'Accounts',
-        subtitle: 'Balances, including unsynced changes',
-        icon: 'wallet',
       },
       {
         feature: 'insights',
         href: '/insights',
         title: 'Insights',
-        subtitle: 'Warnings about pace, buffers and bills',
+        subtitle: 'Spending warnings',
         icon: 'triangle-alert',
       },
     ],
@@ -76,45 +70,45 @@ const SECTIONS: {
       {
         href: '/settings',
         title: 'Settings',
-        subtitle: 'Security, notifications, sync, demo data',
+        subtitle: 'Security, notifications, sync',
         icon: 'settings',
       },
     ],
   },
 ];
 
-export default function MoreScreen() {
+export default function MenuScreen() {
   const settings = useLocalSettings();
   const features = settings.data?.features;
-
-  const activeSections = SECTIONS.map((s) => ({
+  const sections = SECTIONS.map((s) => ({
     ...s,
     items: s.items.filter((item) => !item.feature || features?.[item.feature] !== false),
   })).filter((s) => s.items.length > 0);
 
   return (
-    <Screen title="More">
-      {activeSections.map((s) => (
-        <View key={s.title} className="gap-1.5">
-          <SectionTitle className="pt-2">{s.title}</SectionTitle>
-          <Card className="gap-0 py-1">
-            {s.items.map((item, i) => (
-              <View key={item.title}>
-                {i > 0 ? <Divider /> : null}
-                <ListRow
-                  icon={item.icon}
-                  title={item.title}
-                  subtitle={item.subtitle}
-                  onPress={() => router.push(item.href)}
-                />
-              </View>
+    <Screen title="Menu" close contentClassName="gap-5">
+      {sections.map((s) => (
+        <View key={s.title} className="gap-1">
+          <SectionTitle>{s.title}</SectionTitle>
+          <View>
+            {s.items.map((item) => (
+              <ListRow
+                key={item.title}
+                icon={item.icon}
+                title={item.title}
+                subtitle={item.subtitle}
+                onPress={() => router.push(item.href)}
+              />
             ))}
-          </Card>
+          </View>
         </View>
       ))}
-      <Text className="pt-4 text-center text-xs text-muted">
-        money money. · know your money before you spend it
-      </Text>
+      <View className="mt-auto items-center gap-2.5 pt-4">
+        <View className="h-14 w-14 items-center justify-center rounded-input bg-ink">
+          <Logo kind="mark" height={20} color={colors.card} periodColor={colors.accent} />
+        </View>
+        <Text className="text-xs text-muted">Know your money before you spend it.</Text>
+      </View>
     </Screen>
   );
 }
