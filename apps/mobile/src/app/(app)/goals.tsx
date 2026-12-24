@@ -238,10 +238,7 @@ function GoalsContent() {
                 of {formatMoney(g.targetAmount)} · {percent(g.projection.progressBps)}
               </Text>
             </Row>
-            <ProgressBar
-              value={g.projection.progressBps / 10_000}
-              tone={g.projection.complete ? 'positive' : 'ink'}
-            />
+            <ProgressBar value={g.projection.progressBps / 10_000} />
             <Text className="text-sm text-muted">
               {g.projection.complete
                 ? 'Target reached.'

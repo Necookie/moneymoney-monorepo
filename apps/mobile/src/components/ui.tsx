@@ -508,6 +508,7 @@ export function Toggle({
 
 // ── Feedback ─────────────────────────────────────────────────────────────────────────────────
 
+/** Notice on a soft-gray panel. Only `negative` is coloured; the icon and words do the rest. */
 export function Banner({
   tone = 'info',
   icon,
@@ -521,29 +522,16 @@ export function Banner({
   body?: string;
   action?: ReactNode;
 }) {
-  const box = {
-    info: 'bg-info-soft',
-    warning: 'bg-warning-soft',
-    negative: 'bg-negative-soft',
-    positive: 'bg-positive-soft',
-    neutral: 'bg-hover',
-  }[tone];
-  const color = {
-    info: colors.info,
-    warning: colors.warning,
-    negative: colors.negative,
-    positive: colors.positive,
-    neutral: colors.ink,
-  }[tone];
+  const color = tone === 'negative' ? colors.negative : colors.ink;
   return (
-    <View className={`flex-row gap-3 rounded-card p-3 ${box}`}>
+    <View className="flex-row gap-3 rounded-card bg-soft px-4 py-3">
       {icon ? <Icon name={icon} size={20} color={color} /> : null}
-      <View className="flex-1 gap-0.5">
-        <Text weight="semibold" className="text-sm" style={{ color }}>
+      <View className="flex-1">
+        <Text weight="medium" style={{ color }}>
           {title}
         </Text>
-        {body ? <Text className="text-sm text-ink-soft">{body}</Text> : null}
-        {action ? <View className="mt-2 flex-row gap-2">{action}</View> : null}
+        {body ? <Text className="text-xs text-muted">{body}</Text> : null}
+        {action ? <View className="flex-row gap-2">{action}</View> : null}
       </View>
     </View>
   );
@@ -591,22 +579,20 @@ export function ErrorCard({ message, onRetry }: { message: string; onRetry?: () 
 
 export function ProgressBar({
   value,
-  tone = 'ink',
+  over,
 }: {
   /** 0..1 (clamped) */
   value: number;
-  tone?: 'ink' | 'positive' | 'warning' | 'negative';
+  /** Past the limit: the bar turns red. */
+  over?: boolean;
 }) {
   const pct = Math.max(0, Math.min(1, value)) * 100;
-  const bg = {
-    ink: 'bg-ink',
-    positive: 'bg-positive',
-    warning: 'bg-warning',
-    negative: 'bg-negative',
-  }[tone];
   return (
-    <View className="h-2 overflow-hidden rounded-full bg-hover">
-      <View className={`h-2 rounded-full ${bg}`} style={{ width: `${pct}%` }} />
+    <View className="h-1.5 overflow-hidden rounded-full bg-border">
+      <View
+        className={`h-1.5 rounded-full ${over ? 'bg-negative' : 'bg-ink'}`}
+        style={{ width: `${pct}%` }}
+      />
     </View>
   );
 }

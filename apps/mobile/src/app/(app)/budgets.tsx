@@ -149,13 +149,7 @@ function BudgetsContent() {
               </Row>
               <ProgressBar
                 value={b.status.utilizationBps / 10_000}
-                tone={
-                  b.status.state === 'exceeded'
-                    ? 'negative'
-                    : b.status.state === 'ok'
-                      ? 'ink'
-                      : 'warning'
-                }
+                over={b.status.state === 'exceeded'}
               />
               <Text className="text-sm text-muted">
                 {formatMoney(b.status.dailyAllowance)}/day for {b.status.remainingDays} days ·

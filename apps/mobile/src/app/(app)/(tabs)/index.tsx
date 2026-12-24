@@ -186,7 +186,7 @@ export default function HomeScreen() {
                 />
                 <ProgressBar
                   value={d.budget.limit > 0 ? d.budget.spent / d.budget.limit : 0}
-                  tone={d.budget.remaining < 0 ? 'negative' : 'ink'}
+                  over={d.budget.remaining < 0}
                 />
                 <Text className="text-sm text-muted">
                   {formatMoney(d.budget.dailyAllowance)} a day for the rest of the month ·{' '}
