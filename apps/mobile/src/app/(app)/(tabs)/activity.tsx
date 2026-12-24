@@ -122,7 +122,10 @@ export default function ActivityScreen() {
   const { undone, undo, putBack } = useUndoneEntries();
   const accounts = useLocalAccounts();
   const categories = useLocalCategories();
-  const list = useLocalQuery((s) => queryTransactions(s.db, { types, q, limit: 500 }), [filter, q]);
+  const list = useLocalQuery(
+    (s) => queryTransactions(s.db, { types, accountId: accountId || undefined, q, limit: 500 }),
+    [filter, accountId, q],
+  );
   const net = useLocalQuery(
     async (s) => {
       const entries = await s.listTransactions();
