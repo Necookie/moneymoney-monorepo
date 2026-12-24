@@ -8,7 +8,7 @@ simulations, budgets and savings goals — on the web and as a native Android ap
 
 | | |
 |---|---|
-| Web | https://moneymoney.dheynorlanda.me (Vite + React on Cloudflare Workers) |
+| Web | https://mm.dheynorlanda.me (Vite + React on Cloudflare Workers) |
 | API | https://api-moneymoney.dheynorlanda.me (Fastify + PostgreSQL on Coolify, via a dedicated Cloudflare Tunnel) |
 | Android | Expo / React Native APK (EAS Build) — iOS-ready codebase |
 | Currency / TZ | PHP (integer centavos) · Asia/Manila |

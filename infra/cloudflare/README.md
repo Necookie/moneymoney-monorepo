@@ -7,7 +7,7 @@ Workers, Workers routes and Connectivity (tunnels / Workers VPC) scopes but **no
 
 | Resource | Purpose |
 |---|---|
-| Worker `moneymoney-web` + custom domain `moneymoney.dheynorlanda.me` | Web app (static files + Android download routes) — `apps/web/wrangler.jsonc` |
+| Worker `moneymoney-web` + custom domains `mm.dheynorlanda.me` and `moneymoney.dheynorlanda.me` (old) | Web app (static files + Android download routes) — `apps/web/wrangler.jsonc` |
 | Tunnel `moneymoney-api` (`79f966a9-59a4-4189-bb80-8aec70e98b71`, remotely managed) | Private connector run by the `moneymoney-tunnel` container inside the Money Money stack. **No public hostname / ingress rules.** |
 | Workers VPC service `moneymoney-api` (`01a1b4ca-fd2a-7bf3-a6cf-2c6192c79874`) | HTTP → hostname `moneymoney-api`, port 3001, via that tunnel. cloudflared resolves the name with Docker's DNS on the stack network. |
 | Worker `moneymoney-api-gateway` + custom domain `api-moneymoney.dheynorlanda.me` | Public API entry point; forwards only `/health`, `/ready`, `/api/v1/*`, `/docs`, `/openapi.json` to the VPC binding; sets `X-Forwarded-For`/`CF-Connecting-IP` from the real client IP; 502 envelope if the stack is down. Source: [`api-gateway/`](api-gateway) |

@@ -9,7 +9,7 @@ flowchart LR
     A[Android app<br/>Expo / React Native<br/>SQLite offline store]
   end
   subgraph Cloudflare
-    WK[Worker: moneymoney-web<br/>static app + download routes<br/>moneymoney.dheynorlanda.me]
+    WK[Worker: moneymoney-web<br/>static app + download routes<br/>mm.dheynorlanda.me]
     GW[Worker: moneymoney-api-gateway<br/>api-moneymoney.dheynorlanda.me]
     T[Tunnel: moneymoney-api<br/>Workers VPC service, no public hostname]
   end
