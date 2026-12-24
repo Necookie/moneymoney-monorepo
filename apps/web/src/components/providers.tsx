@@ -1,5 +1,3 @@
-'use client';
-
 import type { ReactNode } from 'react';
 import { ApiProvider } from '@/lib/api';
 import { TransactionDialogProvider } from '@/features/transactions/transaction-dialog';

@@ -131,9 +131,7 @@ export function parseReleasesAtom(xml: string, repo = RELEASES_REPO): GitHubRele
   return out;
 }
 
-async function fromApi(): Promise<AndroidReleaseCatalog> {
-  const token = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process
-    ?.env?.GITHUB_RELEASES_TOKEN;
+async function fromApi(token?: string): Promise<AndroidReleaseCatalog> {
   const res = await fetch(`https://api.github.com/repos/${RELEASES_REPO}/releases?per_page=50`, {
     headers: {
       accept: 'application/vnd.github+json',
@@ -168,7 +166,7 @@ async function fromAtom(): Promise<AndroidReleaseCatalog> {
  * API first (optionally authenticated via GITHUB_RELEASES_TOKEN); Cloudflare's shared egress IPs
  * often exhaust the unauthenticated API limit, so it falls back to the public releases Atom feed.
  */
-export async function fetchAndroidCatalog(): Promise<AndroidReleaseCatalog> {
+export async function fetchAndroidCatalog(token?: string): Promise<AndroidReleaseCatalog> {
   const cache = (globalThis as { caches?: { default?: Cache } }).caches?.default;
   const cacheKey = new Request('https://moneymoney.dheynorlanda.me/__cache/android-catalog-v2');
   const hit = cache ? await cache.match(cacheKey) : undefined;
@@ -176,7 +174,7 @@ export async function fetchAndroidCatalog(): Promise<AndroidReleaseCatalog> {
 
   let catalog: AndroidReleaseCatalog;
   try {
-    catalog = await fromApi();
+    catalog = await fromApi(token);
   } catch {
     catalog = await fromAtom();
   }

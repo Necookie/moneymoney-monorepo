@@ -1,10 +1,11 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import '@mm/design-tokens/tokens.css';
+@import '@fontsource-variable/inter';
 
 /* Map the shared design tokens (CSS variables) onto Tailwind v4 theme utilities. */
 @theme inline {
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   --color-canvas: var(--mm-canvas);
   --color-card: var(--mm-card);

@@ -1,5 +1,3 @@
-'use client';
-
 import type { ReactNode } from 'react';
 import { errorMessage, isApiError } from '@/lib/api';
 import { cn } from '@/lib/utils';

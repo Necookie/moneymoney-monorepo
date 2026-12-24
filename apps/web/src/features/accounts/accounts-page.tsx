@@ -1,12 +1,9 @@
-'use client';
-
 import type { Account } from '@mm/api-client';
 import type { AccountType } from '@mm/types';
 import { ACCOUNT_TYPES } from '@mm/types';
 import { formatDate, formatMoney } from '@mm/finance-engine';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { Link, useNavigate, useSearchParams } from 'react-router';
 import { useState, type FormEvent } from 'react';
 import { toast } from 'sonner';
 import { DateInput, MoneyInput } from '@/components/form-controls';
@@ -64,8 +61,8 @@ export function AccountsPage() {
 
 function AccountsContent() {
   const accounts = useAccounts();
-  const params = useSearchParams();
-  const router = useRouter();
+  const [params] = useSearchParams();
+  const navigate = useNavigate();
   const [showArchived, setShowArchived] = useState(false);
   const [editing, setEditing] = useState<Account | 'new' | null>(
     params.get('new') === '1' ? 'new' : null,
@@ -76,7 +73,7 @@ function AccountsContent() {
 
   const closeEditor = () => {
     setEditing(null);
-    if (params.get('new')) router.replace('/accounts');
+    if (params.get('new')) navigate('/accounts', { replace: true });
   };
 
   const archive = useMutation({
@@ -238,7 +235,7 @@ function AccountCard({
               Edit
             </DropdownMenuItem>
             <DropdownMenuItem asChild>
-              <Link href={`/transactions?account=${a.id}`}>
+              <Link to={`/transactions?account=${a.id}`}>
                 <Icon name="transactions" size={14} />
                 View transactions
               </Link>

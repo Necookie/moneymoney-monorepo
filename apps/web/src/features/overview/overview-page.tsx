@@ -1,9 +1,7 @@
-'use client';
-
 import type { Dashboard, OccurrenceDto } from '@mm/api-client';
 import { diffDays, formatDate, formatMoney } from '@mm/finance-engine';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import Link from 'next/link';
+import { Link } from 'react-router';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { CashFlowChart } from '@/components/charts/cash-flow-chart';
@@ -64,7 +62,7 @@ export function OverviewPage() {
           <>
             {showCalendar ? (
               <Button variant="outline" asChild>
-                <Link href="/calendar?new=1">
+                <Link to="/calendar?new=1">
                   <Icon name="calendar" size={16} />
                   Plan an item
                 </Link>
@@ -243,7 +241,7 @@ function BudgetCard({ d }: { d: Dashboard }) {
             Set monthly budgets to see what&apos;s left and a daily allowance.
           </p>
           <Button variant="outline" size="sm" asChild className="mt-3">
-            <Link href="/budgets">Set a budget</Link>
+            <Link to="/budgets">Set a budget</Link>
           </Button>
         </CardContent>
       </Card>
@@ -307,7 +305,7 @@ function NextIncomeCard({ d }: { d: Dashboard }) {
           <>
             <p className="mt-2 text-sm text-muted">No income planned.</p>
             <Button variant="outline" size="sm" asChild className="mt-3">
-              <Link href="/calendar?new=income">Add salary or income</Link>
+              <Link to="/calendar?new=income">Add salary or income</Link>
             </Button>
           </>
         )}
@@ -385,7 +383,7 @@ function UpcomingCard({ d, className }: { d: Dashboard; className?: string }) {
         description="Bills, planned purchases and income from your Financial Calendar"
         action={
           <Button variant="ghost" size="sm" asChild>
-            <Link href="/calendar">
+            <Link to="/calendar">
               Open calendar
               <Icon name="arrowRight" size={14} />
             </Link>
@@ -400,7 +398,7 @@ function UpcomingCard({ d, className }: { d: Dashboard; className?: string }) {
             description="Plan bills, purchases and salary so projections can see them coming."
             action={
               <Button variant="outline" size="sm" asChild>
-                <Link href="/calendar?new=1">Plan an item</Link>
+                <Link to="/calendar?new=1">Plan an item</Link>
               </Button>
             }
           />
@@ -507,7 +505,7 @@ function AlertsSummary({ d }: { d: Dashboard }) {
         title="Alerts"
         action={
           <Button variant="ghost" size="sm" asChild>
-            <Link href="/insights">
+            <Link to="/insights">
               View
               <Icon name="arrowRight" size={14} />
             </Link>
@@ -541,7 +539,7 @@ function SavingsCard({ d }: { d: Dashboard }) {
         <CardContent>
           <p className="text-sm text-muted">Set an emergency fund or savings target.</p>
           <Button variant="outline" size="sm" asChild className="mt-3">
-            <Link href="/goals?new=1">Create a goal</Link>
+            <Link to="/goals?new=1">Create a goal</Link>
           </Button>
         </CardContent>
       </Card>
@@ -554,7 +552,7 @@ function SavingsCard({ d }: { d: Dashboard }) {
         title="Savings goals"
         action={
           <Button variant="ghost" size="sm" asChild>
-            <Link href="/goals">
+            <Link to="/goals">
               {g.count} goal{g.count === 1 ? '' : 's'}
               <Icon name="arrowRight" size={14} />
             </Link>
@@ -606,7 +604,7 @@ function FirstRun() {
               balances. Then plan bills and salary in the Financial Calendar.
             </p>
             <Button variant="primary" asChild className="self-start">
-              <Link href="/accounts?new=1">
+              <Link to="/accounts?new=1">
                 <Icon name="plus" size={16} />
                 Add an account
               </Link>

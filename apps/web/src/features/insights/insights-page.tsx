@@ -1,5 +1,3 @@
-'use client';
-
 import type { Alert, Budget, Dashboard } from '@mm/api-client';
 import type { AlertSeverity } from '@mm/types';
 import { basisPoints, formatDate, formatMoney, formatMoneyCompact } from '@mm/finance-engine';

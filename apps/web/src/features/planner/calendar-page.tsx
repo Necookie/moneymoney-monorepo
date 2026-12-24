@@ -1,9 +1,7 @@
-'use client';
-
 import type { OccurrenceDto, ScheduledEvent } from '@mm/api-client';
 import { formatDate, formatMoney, formatMonth, parseIsoDate } from '@mm/finance-engine';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useNavigate, useSearchParams } from 'react-router';
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { Icon } from '@/components/icons/icon';
@@ -73,8 +71,8 @@ export function CalendarPage() {
 
 function CalendarContent() {
   const today = useToday();
-  const params = useSearchParams();
-  const router = useRouter();
+  const [params] = useSearchParams();
+  const navigate = useNavigate();
   const [month, setMonth] = useState(today.slice(0, 7));
   const [view, setView] = useState<View>('month');
   const [direction, setDirection] = useState<DirectionFilter>('all');
@@ -96,7 +94,7 @@ function CalendarContent() {
 
   const closeEditor = () => {
     setEditor(null);
-    if (params.get('new')) router.replace('/calendar');
+    if (params.get('new')) navigate('/calendar', { replace: true });
   };
 
   const visible = (occurrences.data ?? []).filter(

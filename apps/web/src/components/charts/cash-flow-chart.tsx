@@ -1,5 +1,3 @@
-'use client';
-
 import { formatDate, formatMoney, formatMoneyCompact } from '@mm/finance-engine';
 import { useMemo } from 'react';
 import {

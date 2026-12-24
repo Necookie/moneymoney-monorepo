@@ -1,9 +1,7 @@
-'use client';
-
 import type { AffordabilityRequest, AffordabilityResponse } from '@mm/api-client';
 import { formatDate, formatMoney } from '@mm/finance-engine';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import Link from 'next/link';
+import { Link } from 'react-router';
 import { useState, type FormEvent } from 'react';
 import { toast } from 'sonner';
 import { AccountSelect, CategorySelect, DateInput, MoneyInput } from '@/components/form-controls';
@@ -408,7 +406,7 @@ function Verdict({
           <>
             <Badge tone="positive">Saved to your calendar</Badge>
             <Button variant="ghost" size="sm" asChild>
-              <Link href="/calendar">Open calendar</Link>
+              <Link to="/calendar">Open calendar</Link>
             </Button>
           </>
         ) : (

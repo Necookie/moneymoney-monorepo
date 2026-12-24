@@ -1,10 +1,8 @@
-'use client';
-
 import type { Goal } from '@mm/api-client';
 import { GOAL_KINDS, type GoalKind } from '@mm/types';
 import { formatDate, formatMoney } from '@mm/finance-engine';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useNavigate, useSearchParams } from 'react-router';
 import { useState, type FormEvent } from 'react';
 import { toast } from 'sonner';
 import { AccountSelect, DateInput, MoneyInput } from '@/components/form-controls';
@@ -70,8 +68,8 @@ export function GoalsPage() {
 function GoalsContent() {
   const goals = useGoals();
   const me = useMe();
-  const params = useSearchParams();
-  const router = useRouter();
+  const [params] = useSearchParams();
+  const navigate = useNavigate();
   const api = useApi();
   const qc = useQueryClient();
   const [showArchived, setShowArchived] = useState(false);
@@ -97,7 +95,7 @@ function GoalsContent() {
 
   const closeEditor = () => {
     setEditing(null);
-    if (params.get('new')) router.replace('/goals');
+    if (params.get('new')) navigate('/goals', { replace: true });
   };
 
   const all = goals.data ?? [];

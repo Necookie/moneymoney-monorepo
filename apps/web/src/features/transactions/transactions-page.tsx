@@ -1,10 +1,8 @@
-'use client';
-
 import type { Transaction, TransactionPage } from '@mm/api-client';
 import type { TransactionType } from '@mm/types';
 import { addDays, endOfMonth, formatDate, formatMoney, startOfMonth } from '@mm/finance-engine';
 import { useMutation, useQueryClient, type InfiniteData } from '@tanstack/react-query';
-import { useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'react-router';
 import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { DateInput } from '@/components/form-controls';
@@ -72,7 +70,7 @@ export function TransactionsPage() {
   const api = useApi();
   const qc = useQueryClient();
   const today = useToday();
-  const params = useSearchParams();
+  const [params] = useSearchParams();
   const lookups = useLookups();
   const { openCreate, openEdit } = useTransactionDialog();
 

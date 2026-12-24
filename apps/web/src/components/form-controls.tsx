@@ -1,5 +1,3 @@
-'use client';
-
 import type { Account, Category } from '@mm/api-client';
 import type { CategoryKind } from '@mm/types';
 import type { ComponentProps } from 'react';

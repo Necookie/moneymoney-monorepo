@@ -1,11 +1,8 @@
-'use client';
-
 import { InstallAndroidDialog } from '@/features/android/install-android-dialog';
-import { SignOutButton, UserButton } from '@clerk/nextjs';
+import { SignOutButton, UserButton } from '@clerk/react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { useEffect, useState, type ReactNode } from 'react';
+import { Link, useLocation } from 'react-router';
+import { Suspense, useEffect, useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
 import { Wordmark } from '@/components/brand';
 import { Icon } from '@/components/icons/icon';
@@ -25,7 +22,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const me = useMe();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const pathname = usePathname();
+  const { pathname } = useLocation();
   const { openCreate } = useTransactionDialog();
 
   useEffect(() => {
@@ -86,7 +83,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         {/* Mobile top bar */}
         <header className="sticky top-0 z-40 border-b bg-canvas/95 pt-[env(safe-area-inset-top)] backdrop-blur lg:hidden">
           <div className="flex h-14 items-center justify-between gap-2 px-4">
-            <Link href="/" aria-label="money money. — Overview" className="rounded-sm">
+            <Link to="/" aria-label="money money. — Overview" className="rounded-sm">
               <Wordmark />
             </Link>
             <UserButton />
@@ -123,7 +120,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               ) : null}
             </div>
           ) : (
-            children
+            <Suspense fallback={<ShellSkeleton />}>{children}</Suspense>
           )}
         </main>
       </div>
@@ -159,7 +156,7 @@ function MobileTabBar({
     return (
       <Link
         key={item.href}
-        href={item.href}
+        to={item.href}
         aria-current={active ? 'page' : undefined}
         className={cn(
           'flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-button py-1.5 text-[11px] leading-4 transition-colors',
@@ -230,7 +227,7 @@ function SidebarContents({
   /** Phone "More" sheet: close it when an item is chosen (even the current page). */
   onNavigate?: () => void;
 }) {
-  const pathname = usePathname();
+  const { pathname } = useLocation();
   const { openCreate } = useTransactionDialog();
   const me = useMe();
   const features = me.data?.settings.features;
@@ -238,7 +235,7 @@ function SidebarContents({
   return (
     <div className="flex h-full flex-col">
       <div className={cn('flex h-16 items-center', collapsed ? 'justify-center' : 'px-5')}>
-        <Link href="/" aria-label="money money. — Overview" className="rounded-sm">
+        <Link to="/" aria-label="money money. — Overview" className="rounded-sm">
           {collapsed ? (
             <span className="text-[19px] font-semibold text-canvas">
               m<span className="text-accent">.</span>
@@ -280,7 +277,7 @@ function SidebarContents({
             return (
               <li key={item.href}>
                 <Link
-                  href={item.href}
+                  to={item.href}
                   onClick={onNavigate}
                   aria-current={active ? 'page' : undefined}
                   title={collapsed ? item.label : undefined}

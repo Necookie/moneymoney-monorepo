@@ -1,10 +1,8 @@
-'use client';
-
 import type { Account, Category, Transaction, TransactionPage } from '@mm/api-client';
 import type { TransactionType } from '@mm/types';
 import { formatMoney } from '@mm/finance-engine';
 import { useMutation, useQueryClient, type InfiniteData } from '@tanstack/react-query';
-import Link from 'next/link';
+import { Link } from 'react-router';
 import {
   createContext,
   useCallback,
@@ -146,7 +144,7 @@ function TransactionForm({
         </DialogBody>
         <DialogFooter>
           <Button asChild variant="primary">
-            <Link href="/accounts" onClick={onDone}>
+            <Link to="/accounts" onClick={onDone}>
               Go to accounts
             </Link>
           </Button>
@@ -166,7 +164,7 @@ function TransactionForm({
         </DialogBody>
         <DialogFooter>
           <Button asChild variant="primary">
-            <Link href="/accounts?new=1" onClick={onDone}>
+            <Link to="/accounts?new=1" onClick={onDone}>
               Add an account
             </Link>
           </Button>

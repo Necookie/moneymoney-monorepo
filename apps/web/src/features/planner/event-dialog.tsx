@@ -1,5 +1,3 @@
-'use client';
-
 import type { CreateScheduledEvent, ScheduledEvent } from '@mm/api-client';
 import {
   CONFIDENCE_LEVELS,

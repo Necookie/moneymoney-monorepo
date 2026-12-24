@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { Link } from 'react-router';
 import { EmptyState } from '@/components/states';
 import { Button } from '@/components/ui/button';
 
@@ -16,7 +16,7 @@ export function FeatureDisabledState({
       description={`You turned off ${featureName} in Settings. ${description}`}
       action={
         <Button variant="outline" asChild>
-          <Link href="/settings">Open Settings</Link>
+          <Link to="/settings">Open Settings</Link>
         </Button>
       }
     />

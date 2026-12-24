@@ -1,5 +1,3 @@
-'use client';
-
 import type { ScenarioDto, ScenarioResponse } from '@mm/api-client';
 import type { ForecastMode } from '@mm/types';
 import { addDays, formatDate, formatMoney } from '@mm/finance-engine';

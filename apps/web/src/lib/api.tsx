@@ -1,6 +1,4 @@
-'use client';
-
-import { useAuth } from '@clerk/nextjs';
+import { useAuth } from '@clerk/react';
 import { ApiError, createApiClient, type ApiClient } from '@mm/api-client';
 import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createContext, useContext, useMemo, useRef, useState, type ReactNode } from 'react';

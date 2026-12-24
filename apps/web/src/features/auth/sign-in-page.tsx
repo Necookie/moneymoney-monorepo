@@ -1,9 +1,5 @@
-import { ClerkFailed, ClerkLoading, SignIn } from '@clerk/nextjs';
-import type { Metadata } from 'next';
-import { Suspense } from 'react';
+import { ClerkFailed, ClerkLoading, SignIn } from '@clerk/react';
 import { TAGLINE, Wordmark } from '@/components/brand';
-
-export const metadata: Metadata = { title: 'Sign in' };
 
 const POINTS = [
   'Actual balances and projections are always kept apart.',
@@ -15,7 +11,7 @@ const POINTS = [
  * Sign-in only: Money Money is a private, single-user instance, so there is no public sign-up
  * page. (Also set Clerk → Configure → Restrictions → Sign-up mode to "Restricted".)
  */
-export default function SignInPage() {
+export function SignInPage() {
   return (
     <main className="grid min-h-dvh grid-rows-[auto_1fr] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:grid-rows-1">
       <section className="flex flex-col justify-between gap-10 bg-surface-dark px-6 py-8 text-canvas sm:px-10 lg:px-14 lg:py-12">
@@ -58,24 +54,20 @@ export default function SignInPage() {
               the page.
             </p>
           </ClerkFailed>
-          <Suspense
-            fallback={<div className="h-[380px] w-full animate-pulse rounded-card bg-border/60" />}
-          >
-            <SignIn
-              path="/sign-in"
-              routing="path"
-              withSignUp={false}
-              transferable={false}
-              fallbackRedirectUrl="/"
-              appearance={{
-                elements: {
-                  footerAction: { display: 'none' },
-                  rootBox: { width: '100%' },
-                  cardBox: { width: '100%', boxShadow: 'none', border: '1px solid #E5E7EB' },
-                },
-              }}
-            />
-          </Suspense>
+          <SignIn
+            path="/sign-in"
+            routing="path"
+            withSignUp={false}
+            transferable={false}
+            fallbackRedirectUrl="/"
+            appearance={{
+              elements: {
+                footerAction: { display: 'none' },
+                rootBox: { width: '100%' },
+                cardBox: { width: '100%', boxShadow: 'none', border: '1px solid #E5E7EB' },
+              },
+            }}
+          />
         </div>
       </section>
     </main>

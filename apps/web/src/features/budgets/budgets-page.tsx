@@ -1,5 +1,3 @@
-'use client';
-
 import type { Budget } from '@mm/api-client';
 import { daysInMonth, formatMoney, formatMonth } from '@mm/finance-engine';
 import { useMutation, useQueryClient } from '@tanstack/react-query';

@@ -1,7 +1,5 @@
-'use client';
-
 import { formatDate } from '@mm/finance-engine';
-import Link from 'next/link';
+import { Link } from 'react-router';
 import type { ReactNode } from 'react';
 import { Icon } from '@/components/icons/icon';
 import { Button } from '@/components/ui/button';
@@ -76,7 +74,7 @@ export function InstallAndroidDialog({ trigger }: { trigger: ReactNode }) {
               )}
             </Button>
             <Button variant="outline" asChild>
-              <Link href="/settings#android">All versions</Link>
+              <Link to="/settings#android">All versions</Link>
             </Button>
           </div>
           <p className="font-mono text-[11px] break-all text-subtle">{INSTALL_LINK}</p>

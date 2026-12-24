@@ -1,5 +1,3 @@
-'use client';
-
 import type { ForecastResultDto } from '@mm/api-client';
 import type { ForecastMode } from '@mm/types';
 import { formatDate, formatMoney } from '@mm/finance-engine';

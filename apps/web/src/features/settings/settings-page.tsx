@@ -1,11 +1,9 @@
-'use client';
-
 import { AndroidAppCard } from '@/features/android/android-app-card';
-import { SignOutButton, UserButton } from '@clerk/nextjs';
+import { SignOutButton, UserButton } from '@clerk/react';
 import type { Category, Settings } from '@mm/api-client';
 import type { AppFeature, AppFeatures, CategoryKind } from '@mm/types';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import Link from 'next/link';
+import { Link } from 'react-router';
 import { useState, type FormEvent } from 'react';
 import { toast } from 'sonner';
 import { MoneyInput } from '@/components/form-controls';
@@ -372,7 +370,7 @@ function DataCard() {
           {exp.isPending ? 'Exporting…' : 'Export all transactions (CSV)'}
         </Button>
         <Button variant="outline" asChild>
-          <Link href="/transactions?import=1">
+          <Link to="/transactions?import=1">
             <Icon name="upload" size={16} />
             Import CSV
           </Link>

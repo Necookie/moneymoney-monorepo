@@ -1,5 +1,3 @@
-'use client';
-
 import type { OccurrenceDto, ScheduledEvent } from '@mm/api-client';
 import { formatDate, formatMoney } from '@mm/finance-engine';
 import { useMutation, useQueryClient } from '@tanstack/react-query';

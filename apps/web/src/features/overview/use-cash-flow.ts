@@ -1,5 +1,3 @@
-'use client';
-
 import type { ForecastMode } from '@mm/types';
 import { useMemo } from 'react';
 import { buildCashFlowRows } from '@/lib/cash-flow';

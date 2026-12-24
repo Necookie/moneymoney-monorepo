@@ -1,5 +1,3 @@
-'use client';
-
 import { formatDate } from '@mm/finance-engine';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -7,7 +5,7 @@ import { Icon } from '@/components/icons/icon';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Badge, Skeleton } from '@/components/ui/misc';
-import type { AndroidReleaseCatalog } from '@/lib/android-releases';
+import type { AndroidReleaseCatalog } from '../../../worker/android-releases';
 import { QrCode } from './qr-code';
 
 /** Stable link to the newest APK — what every QR code encodes. */
