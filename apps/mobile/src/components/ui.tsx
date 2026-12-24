@@ -466,12 +466,12 @@ export function Field({
       {label ? <Label>{label}</Label> : null}
       <TextInput
         placeholderTextColor={colors.subtle}
-        className={`min-h-12 rounded-input border bg-card px-3 text-base text-ink ${error ? 'border-negative' : 'border-border-strong'}`}
+        className={`min-h-12 rounded-input border bg-card px-4 py-3 text-base text-ink ${error ? 'border-negative' : 'border-border-strong'}`}
         style={{ fontFamily: fonts.regular }}
         {...input}
       />
-      {error ? <Text className="text-sm text-negative">{error}</Text> : null}
-      {!error && hint ? <Text className="text-sm text-muted">{hint}</Text> : null}
+      {error ? <Text className="text-xs text-negative">{error}</Text> : null}
+      {!error && hint ? <Text className="text-xs text-muted">{hint}</Text> : null}
     </View>
   );
 }
@@ -495,10 +495,10 @@ export function Toggle({
       disabled={disabled}
       onPress={() => onChange(!value)}
       hitSlop={8}
-      className={`h-8 w-14 justify-center rounded-full px-1 ${value ? 'bg-ink' : 'bg-border-strong'} ${disabled ? 'opacity-40' : ''}`}
+      className={`h-7 w-12 justify-center rounded-full px-[3px] ${value ? 'bg-ink' : 'bg-border-strong'} ${disabled ? 'opacity-40' : ''}`}
     >
       <View
-        className={`h-6 w-6 rounded-full ${value ? 'bg-accent' : 'bg-card'}`}
+        className="h-[22px] w-[22px] rounded-full bg-card"
         style={{ alignSelf: value ? 'flex-end' : 'flex-start' }}
       />
     </Pressable>
