@@ -9,10 +9,10 @@ import { CardArches } from '@/components/card-arches';
 export function SignInPage() {
   return (
     <main className="grid min-h-dvh content-start gap-8 p-4 lg:grid-cols-2 lg:content-stretch lg:gap-0">
-      <section className="relative flex aspect-[358/226] flex-col justify-between overflow-hidden rounded-[20px] bg-ink p-[22px] text-canvas sm:mx-auto sm:w-full sm:max-w-[400px] lg:mx-0 lg:aspect-auto lg:max-w-none lg:p-12">
+      <section className="relative flex aspect-[358/226] flex-col justify-between overflow-hidden rounded-[20px] bg-ink p-[22px] text-canvas sm:mx-auto sm:w-full sm:max-w-[400px] lg:mx-0 lg:aspect-auto lg:max-w-none lg:justify-start lg:gap-8 lg:p-12">
         <CardArches className="absolute inset-0 size-full" />
         <Logo height={28} accent className="relative" />
-        <div className="relative">
+        <div className="relative max-w-[150px] lg:max-w-none">
           <p className="text-[22px] leading-7 font-semibold tracking-[-0.035em]">Money Money</p>
           <h1 className="text-on-dark">{TAGLINE}</h1>
         </div>

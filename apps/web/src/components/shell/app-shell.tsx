@@ -271,7 +271,7 @@ function DemoBanner() {
       >
         <span className="flex min-w-0 items-center gap-2">
           <span aria-hidden className="size-2 shrink-0 rounded-full bg-accent" />
-          <span className="font-semibold">Demo data</span>
+          <span className="shrink-0 font-semibold">Demo data</span>
           <span className="truncate text-[12px] text-on-dark">Not your real money</span>
         </span>
         <button
