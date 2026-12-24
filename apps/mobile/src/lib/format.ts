@@ -1,4 +1,5 @@
 import {
+  addDays,
   dayOfWeek,
   formatDate,
   formatMoney,
@@ -67,8 +68,8 @@ export function weekdayDate(date: string, ref: string = today()): string {
 
 /** Heading of a day of entries: "Today", "Yesterday", "Sat, Dec 19". */
 export function dayHeading(date: string, ref: string = today()): string {
-  const relative = relativeDay(date, ref);
-  return /^[TY]/.test(relative) ? relative : weekdayDate(date, ref);
+  const near = [addDays(ref, -1), ref, addDays(ref, 1)].includes(date);
+  return near ? relativeDay(date, ref) : weekdayDate(date, ref);
 }
 
 export function timeAgo(iso: string | null, now = Date.now()): string {

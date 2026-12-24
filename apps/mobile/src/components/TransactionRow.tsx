@@ -1,10 +1,12 @@
 import type { Account, Category } from '@mm/api-client';
 import { type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
+import { isAiEntry } from '@/lib/aiEntries';
 import { categoryIcon } from '@/lib/entryIcons';
 import { formatMoney, TYPE_LABEL } from '@/lib/format';
 import type { LocalTransaction } from '@/lib/sync/types';
 import { colors } from '@/lib/theme';
+import { AiBadge } from './AiBadge';
 import { Icon, type IconName } from './Icon';
 import { RoundIcon, Text } from './ui';
 
@@ -102,15 +104,18 @@ export function TransactionRow({
     <View className="flex-row items-center gap-3">
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${title}, ${amount.text}, ${meta}${tx.syncState !== 'synced' ? `, ${tx.syncState}` : ''}`}
+        accessibilityLabel={`${title}, ${amount.text}, ${meta}${isAiEntry(tx) ? ', added by AI' : ''}${tx.syncState !== 'synced' ? `, ${tx.syncState}` : ''}`}
         onPress={onPress}
         className="min-h-[52px] flex-1 flex-row items-center gap-3 py-1.5 active:opacity-60"
       >
         <RoundIcon name={entryIcon(tx, category)} />
         <View className="flex-1">
-          <Text weight="medium" numberOfLines={1}>
-            {title}
-          </Text>
+          <View className="flex-row items-center gap-1.5">
+            <Text weight="medium" numberOfLines={1} className="shrink">
+              {title}
+            </Text>
+            {isAiEntry(tx) ? <AiBadge /> : null}
+          </View>
           <View className="flex-row items-center gap-2">
             <Text className="shrink text-xs text-muted" numberOfLines={1}>
               {meta}
