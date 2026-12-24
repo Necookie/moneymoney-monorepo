@@ -612,24 +612,73 @@ export function Sheet({
 }) {
   const insets = useSafeAreaInsets();
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable accessibilityLabel="Close" className="flex-1 bg-black/30" onPress={onClose} />
-      <View
-        className="rounded-t-card-lg bg-canvas px-4 pt-3"
-        style={{ paddingBottom: Math.max(insets.bottom, 16), maxHeight: '88%' }}
-      >
-        <View className="mb-2 items-center">
-          <View className="h-1 w-10 rounded-full bg-border-strong" />
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+      <Pressable accessibilityLabel="Close" className="flex-1 bg-black/60" onPress={onClose} />
+      <View className="bg-black/60" style={{ maxHeight: '88%' }}>
+        <View
+          className="rounded-t-card-lg bg-canvas px-4 pt-2"
+          style={{ paddingBottom: Math.max(insets.bottom + 8, 24), maxHeight: '100%' }}
+        >
+          <View className="mb-2 h-1 w-9 self-center rounded-full bg-border" />
+          <Row className="mb-2 justify-between">
+            <Text weight="semibold" className="flex-1 text-xl" accessibilityRole="header">
+              {title}
+            </Text>
+            <IconButton icon="x" label="Close" onPress={onClose} className="-mr-0.5" />
+          </Row>
+          <ScrollView keyboardShouldPersistTaps="handled" contentContainerClassName="gap-3 pb-1">
+            {children}
+          </ScrollView>
         </View>
-        <Row className="mb-3 justify-between">
-          <Text weight="semibold" className="text-lg">
-            {title}
-          </Text>
-          <IconButton icon="x" label="Close" onPress={onClose} />
-        </Row>
-        <ScrollView keyboardShouldPersistTaps="handled" contentContainerClassName="gap-3 pb-2">
-          {children}
-        </ScrollView>
+      </View>
+    </Modal>
+  );
+}
+
+/** Asks once more before something is deleted or lost. */
+export function ConfirmSheet({
+  visible,
+  title,
+  body,
+  confirmLabel,
+  cancelLabel,
+  busy,
+  onConfirm,
+  onCancel,
+}: {
+  visible: boolean;
+  title: string;
+  body: string;
+  confirmLabel: string;
+  cancelLabel: string;
+  busy?: boolean;
+  onConfirm: () => void;
+  onCancel: () => void;
+}) {
+  const insets = useSafeAreaInsets();
+  return (
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
+      <Pressable
+        accessibilityLabel={cancelLabel}
+        className="flex-1 bg-black/60"
+        onPress={onCancel}
+      />
+      <View className="bg-black/60">
+        <View
+          accessibilityRole="alert"
+          className="gap-3 rounded-t-card-lg bg-canvas px-4 pt-2"
+          style={{ paddingBottom: Math.max(insets.bottom + 8, 24) }}
+        >
+          <View className="h-1 w-9 self-center rounded-full bg-border" />
+          <View className="items-center gap-1.5 pb-2 pt-3">
+            <Text weight="semibold" className="text-center text-lg">
+              {title}
+            </Text>
+            <Text className="text-center text-muted">{body}</Text>
+          </View>
+          <Button label={confirmLabel} variant="danger" loading={busy} onPress={onConfirm} />
+          <Button label={cancelLabel} variant="ghost" onPress={onCancel} />
+        </View>
       </View>
     </Modal>
   );
