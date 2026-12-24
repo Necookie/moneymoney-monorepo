@@ -22,6 +22,7 @@ export default function AccountsScreen() {
   return (
     <FeatureGate
       feature="accounts"
+      close={false}
       title="Accounts"
       featureName="Accounts"
       description="Enable Accounts in Settings to view balances and manage accounts."
@@ -50,7 +51,6 @@ function AccountsContent() {
   return (
     <Screen
       title="Accounts"
-      close
       refreshing={refreshing}
       onRefresh={async () => {
         setRefreshing(true);

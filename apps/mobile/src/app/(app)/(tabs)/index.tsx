@@ -148,7 +148,7 @@ export default function HomeScreen() {
           <Button
             label="Add an account"
             variant="secondary"
-            onPress={() => router.push('/accounts')}
+            onPress={() => router.navigate('/accounts')}
           />
         </Card>
       ) : null}

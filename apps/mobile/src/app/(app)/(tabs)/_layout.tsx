@@ -1,19 +1,23 @@
 import { Tabs } from 'expo-router/js-tabs';
 import { NavBar, type NavTab } from '@/components/NavBar';
-
-const TABS: readonly NavTab[] = [
-  { name: 'index', label: 'Home', icon: 'house' },
-  { name: 'activity', label: 'Transactions', icon: 'receipt' },
-];
+import { useLocalSettings } from '@/hooks/useLocalData';
 
 export default function TabsLayout() {
+  const settings = useLocalSettings();
+  const showAccounts = settings.data?.features?.accounts !== false;
+  const tabs: NavTab[] = [
+    { name: 'index', label: 'Home', icon: 'house' },
+    { name: 'activity', label: 'Transactions', icon: 'receipt' },
+    ...(showAccounts ? [{ name: 'accounts', label: 'Accounts', icon: 'wallet' } as const] : []),
+  ];
   return (
     <Tabs
-      tabBar={(props) => <NavBar {...props} tabs={TABS} />}
+      tabBar={(props) => <NavBar {...props} tabs={tabs} />}
       screenOptions={{ headerShown: false }}
     >
       <Tabs.Screen name="index" />
       <Tabs.Screen name="activity" />
+      <Tabs.Screen name="accounts" options={{ href: showAccounts ? undefined : null }} />
     </Tabs>
   );
 }
