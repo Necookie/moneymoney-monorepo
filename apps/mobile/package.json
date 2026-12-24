@@ -6,7 +6,6 @@
     "@clerk/expo": "^4.15.1",
     "@expo-google-fonts/geist": "^0.4.2",
     "@mm/api-client": "workspace:*",
-    "@mm/design-tokens": "workspace:*",
     "@mm/finance-engine": "workspace:*",
     "@mm/types": "workspace:*",
     "@mm/validation": "workspace:*",

@@ -263,9 +263,6 @@ importers:
       '@mm/api-client':
         specifier: workspace:*
         version: link:../../packages/api-client
-      '@mm/design-tokens':
-        specifier: workspace:*
-        version: link:../../packages/design-tokens
       '@mm/finance-engine':
         specifier: workspace:*
         version: link:../../packages/finance-engine
