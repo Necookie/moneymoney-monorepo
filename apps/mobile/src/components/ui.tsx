@@ -16,6 +16,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { formatMoney } from '@/lib/format';
+import { splitMoney } from '@/lib/moneyParts';
 import { colors, fonts } from '@/lib/theme';
 import { Icon, type IconName } from './Icon';
 
@@ -139,6 +140,42 @@ export function Money({
     <Text weight={weight} tabular className={`${toneClass} ${className ?? ''}`} numberOfLines={1}>
       {formatMoney(value, { signed, compactZeroCents })}
     </Text>
+  );
+}
+
+/** The one big figure of a screen: label, 28px amount with small gray centavos, caption. */
+export function MainNumber({
+  label,
+  value,
+  signed,
+  caption,
+}: {
+  label: string;
+  /** Centavos; undefined while loading. */
+  value: number | undefined;
+  signed?: boolean;
+  caption?: ReactNode;
+}) {
+  const parts = value === undefined ? null : splitMoney(value, { signed });
+  return (
+    <View>
+      <Text className="text-xs text-muted">{label}</Text>
+      {parts ? (
+        <Text weight="semibold" tabular className="text-3xl" numberOfLines={1} adjustsFontSizeToFit>
+          {parts.whole}
+          <Text weight="semibold" tabular className="text-xl text-muted">
+            {parts.cents}
+          </Text>
+        </Text>
+      ) : (
+        <Skeleton className="my-1 h-7 w-40" />
+      )}
+      {typeof caption === 'string' ? (
+        <Text className="text-xs text-muted">{caption}</Text>
+      ) : (
+        caption
+      )}
+    </View>
   );
 }
 
