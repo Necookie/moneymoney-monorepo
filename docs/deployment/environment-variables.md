@@ -28,9 +28,9 @@ Never commit values. `.env.example` files contain placeholders only.
 
 | Variable | Where | Notes |
 |---|---|---|
-| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | build env | Inlined at build |
-| `CLERK_SECRET_KEY` | Wrangler secret | `wrangler secret put CLERK_SECRET_KEY` |
-| `NEXT_PUBLIC_API_URL` | build env | `https://api-moneymoney.dheynorlanda.me` |
+| `VITE_CLERK_PUBLISHABLE_KEY` | build env | Inlined at build |
+| `GITHUB_RELEASES_TOKEN` | Wrangler secret, optional | Raises GitHub's rate limit for the release lookup |
+| `VITE_API_URL` | build env | `https://api-moneymoney.dheynorlanda.me` |
 
 ## Mobile (`apps/mobile`, EAS environment)
 

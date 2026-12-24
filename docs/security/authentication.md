@@ -3,7 +3,8 @@
 ## Identity — Clerk
 
 - Uses the existing Clerk application **`app_3LlSjooEyrZX7xnK1JH0NEnQnJK`** (no new application).
-- Web: `@clerk/nextjs` (`ClerkProvider`, `proxy.ts` route protection, `/sign-in`).
+- Web: `@clerk/react` (`ClerkProvider`, `RequireAuth` redirect in the browser, `/sign-in`). The redirect is only
+  navigation; the API is what protects the data.
   Mobile: `@clerk/expo` with the SecureStore token cache.
 - Clients send the short-lived Clerk **session token** as `Authorization: Bearer …`.
 

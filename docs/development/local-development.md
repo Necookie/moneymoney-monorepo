@@ -15,8 +15,8 @@ pnpm build          # turbo: types → finance-engine → validation → databas
 | App | Command | Env file |
 |---|---|---|
 | API | `pnpm --filter @mm/api dev` (tsx watch, :3001) | `apps/api/.env` from `.env.example` (`MIGRATE_ON_START=true` applies migrations) |
-| Web | `pnpm --filter @mm/web dev` (:3000) | `apps/web/.env.local` from `.env.example` (`NEXT_PUBLIC_API_URL=http://localhost:3001`) |
-| Web on workerd | `pnpm --filter @mm/web preview` | `apps/web/.dev.vars` |
+| Web | `pnpm --filter @mm/web dev` (:3000) | `apps/web/.env.local` from `.env.example` (`VITE_API_URL=http://localhost:3001`) |
+| Web on workerd | `pnpm --filter @mm/web preview` | `apps/web/.dev.vars` (optional) |
 | Mobile | `pnpm --filter @mm/mobile start` | `apps/mobile/.env` (`EXPO_PUBLIC_API_URL` must be reachable from the device, e.g. your LAN IP) |
 
 Postgres via Docker:

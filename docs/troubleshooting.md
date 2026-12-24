@@ -15,5 +15,5 @@
 | Forecast looks too optimistic | No budgets → day-to-day spending not projected | Add budgets; see `assumptions` in the forecast response |
 | Mobile shows "Pending N" for long | Offline, or server rejects ops | Check connectivity; failed items show the server message — edit or delete them |
 | Mobile can't reach API | `EXPO_PUBLIC_API_URL` is a LAN/Tailscale address | Use the public HTTPS URL for release builds |
-| OpenNext build fails on Windows | Known Windows limitations | Build in WSL or CI (`deploy-web.yml`) |
+| Web page says `VITE_CLERK_PUBLISHABLE_KEY is missing` | `.env.local` still has the old `NEXT_PUBLIC_` names | Rename them as in `apps/web/.env.example` and restart |
 | Backup container unhealthy | No successful backup in 26 h | Read `moneymoney-backup` logs; run `backup.sh` manually |

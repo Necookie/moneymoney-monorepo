@@ -4,6 +4,10 @@ node_modules/
 # builds
 dist/
 build/
+# left over from the old Next.js web app
+.next/
+.open-next/
+.next-e2e/
 .turbo/
 .wrangler/
 .expo/
