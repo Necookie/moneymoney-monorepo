@@ -115,7 +115,6 @@ function BudgetsContent() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Budgets"
-        description="Monthly spending limits per category, plus an optional overall limit. Limits repeat every month."
         actions={
           <Button variant="primary" onClick={() => setEditing('new')}>
             <Icon name="plus" size={16} />
@@ -126,7 +125,7 @@ function BudgetsContent() {
 
       <div className="flex flex-wrap items-center gap-2">
         <Button
-          variant="outline"
+          variant="secondary"
           size="icon"
           aria-label="Previous month"
           onClick={() => setMonth(shiftMonth(month, -1))}
@@ -137,7 +136,7 @@ function BudgetsContent() {
           {formatMonth(month)}
         </h2>
         <Button
-          variant="outline"
+          variant="secondary"
           size="icon"
           aria-label="Next month"
           onClick={() => setMonth(shiftMonth(month, 1))}
@@ -189,7 +188,7 @@ function BudgetsContent() {
                   <span className="tabular text-ink">{formatMoney(totalSpent)}</span> spent.
                 </p>
               </div>
-              <Button variant="outline" size="sm" onClick={() => setEditing('new')}>
+              <Button variant="secondary" size="sm" onClick={() => setEditing('new')}>
                 Set an overall limit
               </Button>
             </Card>
@@ -423,7 +422,7 @@ function BudgetForm({
           </Field>
         </DialogBody>
         <DialogFooter>
-          <Button variant="outline" onClick={onDone}>
+          <Button variant="secondary" onClick={onDone}>
             Cancel
           </Button>
           <Button type="submit" variant="primary" disabled={save.isPending}>

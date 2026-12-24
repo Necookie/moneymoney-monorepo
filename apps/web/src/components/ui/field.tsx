@@ -21,9 +21,9 @@ export function Field({
 }) {
   return (
     <div className={cn('flex min-w-0 flex-col gap-1.5', className)}>
-      <Label.Root htmlFor={htmlFor} className="text-[13px] font-medium text-ink">
+      <Label.Root htmlFor={htmlFor} className="text-[12px] leading-4 font-medium text-muted">
         {label}
-        {optional ? <span className="ml-1 font-normal text-muted">(optional)</span> : null}
+        {optional ? <span className="ml-1 font-normal">(optional)</span> : null}
       </Label.Root>
       {children}
       {error ? (

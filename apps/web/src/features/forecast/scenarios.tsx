@@ -348,14 +348,14 @@ export function ScenarioCard({ horizonDays, mode }: { horizonDays: number; mode:
 
         <div className="flex flex-wrap gap-2">
           <Button
-            variant="outline"
+            variant="secondary"
             disabled={drafts.length >= 7}
             onClick={() => setDrafts((list) => [...list, emptyDraft('purchase_added', today)])}
           >
             <Icon name="plus" size={16} />
             Add scenario
           </Button>
-          <Button variant="default" disabled={run.isPending} onClick={compare}>
+          <Button variant="secondary" disabled={run.isPending} onClick={compare}>
             {run.isPending ? 'Comparing…' : 'Compare with baseline'}
           </Button>
         </div>

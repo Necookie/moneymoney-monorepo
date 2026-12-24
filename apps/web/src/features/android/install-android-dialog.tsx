@@ -73,7 +73,7 @@ export function InstallAndroidDialog({ trigger }: { trigger: ReactNode }) {
                 </span>
               )}
             </Button>
-            <Button variant="outline" asChild>
+            <Button variant="secondary" asChild>
               <Link to="/settings#android">All versions</Link>
             </Button>
           </div>

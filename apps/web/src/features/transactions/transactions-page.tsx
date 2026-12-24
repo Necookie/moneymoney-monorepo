@@ -164,10 +164,9 @@ export function TransactionsPage() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Transactions"
-        description="Every recorded movement of money. Transfers between your own accounts are never counted as income or spending."
         actions={
           <>
-            <Button variant="outline" onClick={() => setImportOpen(true)}>
+            <Button variant="secondary" onClick={() => setImportOpen(true)}>
               <Icon name="upload" size={16} />
               Import CSV
             </Button>
@@ -296,7 +295,7 @@ export function TransactionsPage() {
             title="No transactions match these filters"
             description="Try a wider date range or clear the filters."
             action={
-              <Button variant="outline" size="sm" onClick={clearFilters}>
+              <Button variant="secondary" size="sm" onClick={clearFilters}>
                 Clear filters
               </Button>
             }
@@ -311,7 +310,7 @@ export function TransactionsPage() {
                 <Button variant="primary" size="sm" onClick={() => openCreate()}>
                   Add transaction
                 </Button>
-                <Button variant="outline" size="sm" onClick={() => setImportOpen(true)}>
+                <Button variant="secondary" size="sm" onClick={() => setImportOpen(true)}>
                   Import CSV
                 </Button>
               </>
@@ -386,7 +385,7 @@ export function TransactionsPage() {
             </span>
             {list.hasNextPage ? (
               <Button
-                variant="outline"
+                variant="secondary"
                 size="sm"
                 disabled={list.isFetchingNextPage}
                 onClick={() => void list.fetchNextPage()}

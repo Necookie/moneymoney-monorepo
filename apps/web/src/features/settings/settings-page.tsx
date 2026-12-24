@@ -83,7 +83,7 @@ export function SettingsPage() {
   if (me.isError) return <ErrorState error={me.error} onRetry={() => void me.refetch()} />;
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Settings" description="Features, safety buffer, data and your account." />
+      <PageHeader title="Settings" />
       {me.isPending ? (
         <Card className="p-5">
           <SkeletonRows rows={4} />
@@ -328,15 +328,11 @@ function DemoCard({ demoMode }: { demoMode: boolean }) {
         </p>
         <div className="mt-4">
           {demoMode ? (
-            <Button
-              variant="destructive-outline"
-              disabled={clear.isPending}
-              onClick={() => setConfirm(true)}
-            >
+            <Button variant="secondary" disabled={clear.isPending} onClick={() => setConfirm(true)}>
               {clear.isPending ? 'Removing…' : 'Remove demo data'}
             </Button>
           ) : (
-            <Button variant="outline" disabled={load.isPending} onClick={() => load.mutate()}>
+            <Button variant="secondary" disabled={load.isPending} onClick={() => load.mutate()}>
               {load.isPending ? 'Loading…' : 'Load demo data'}
             </Button>
           )}
@@ -365,11 +361,11 @@ function DataCard() {
     <Card>
       <CardHeader title="Import & export" />
       <CardContent className="flex flex-wrap gap-2">
-        <Button variant="outline" disabled={exp.isPending} onClick={() => exp.mutate({})}>
+        <Button variant="secondary" disabled={exp.isPending} onClick={() => exp.mutate({})}>
           <Icon name="download" size={16} />
           {exp.isPending ? 'Exporting…' : 'Export all transactions (CSV)'}
         </Button>
-        <Button variant="outline" asChild>
+        <Button variant="secondary" asChild>
           <Link to="/transactions?import=1">
             <Icon name="upload" size={16} />
             Import CSV
@@ -391,7 +387,7 @@ function AccountCard({ email }: { email: string | null }) {
           <p className="text-[12px] text-muted">Private single-user instance</p>
         </div>
         <SignOutButton redirectUrl="/sign-in">
-          <Button variant="outline" size="sm">
+          <Button variant="secondary" size="sm">
             <Icon name="logOut" size={14} />
             Sign out
           </Button>
@@ -459,7 +455,7 @@ function CategoriesCard() {
             value={name}
             onChange={(e) => setName(e.target.value)}
           />
-          <Button type="submit" variant="default" disabled={!name.trim() || create.isPending}>
+          <Button type="submit" variant="secondary" disabled={!name.trim() || create.isPending}>
             Add
           </Button>
         </form>

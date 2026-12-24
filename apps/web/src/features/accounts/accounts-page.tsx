@@ -7,7 +7,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router';
 import { useState, type FormEvent } from 'react';
 import { toast } from 'sonner';
 import { DateInput, MoneyInput } from '@/components/form-controls';
-import { Icon, type IconName } from '@/components/icons/icon';
+import { Icon } from '@/components/icons/icon';
 import { Figure } from '@/components/money';
 import { EmptyState, ErrorState, PageHeader } from '@/components/states';
 import { Button } from '@/components/ui/button';
@@ -33,15 +33,8 @@ import { errorMessage, isApiError, useApi } from '@/lib/api';
 import { ACCOUNT_TYPE_LABEL, moneyToInput, readMoney } from '@/lib/format';
 import { FeatureDisabledState } from '@/components/feature-disabled-state';
 import { invalidateFinancial, useAccounts, useFeatures, useToday } from '@/lib/queries';
+import { ACCOUNT_ICON } from '@/lib/entry-icons';
 import { cn } from '@/lib/utils';
-
-const TYPE_ICON: Record<AccountType, IconName> = {
-  cash: 'cash',
-  bank: 'bank',
-  ewallet: 'wallet',
-  savings: 'savings',
-  credit: 'creditCard',
-};
 
 export function AccountsPage() {
   // Gate in a wrapper so the page's hooks never run conditionally (toggling the feature while
@@ -114,7 +107,6 @@ function AccountsContent() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Accounts"
-        description="Cash, bank, e-wallet, savings and credit cards. Balances include every recorded transaction."
         actions={
           <Button variant="primary" onClick={() => setEditing('new')}>
             <Icon name="plus" size={16} />
@@ -216,7 +208,7 @@ function AccountCard({
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
           <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-hover">
-            <Icon name={TYPE_ICON[a.type]} size={18} />
+            <Icon name={ACCOUNT_ICON[a.type]} size={18} />
           </div>
           <div className="min-w-0">
             <p className="truncate font-medium">{a.name}</p>
@@ -384,7 +376,7 @@ function AccountForm({ account, onDone }: { account: Account | null; onDone: () 
           </div>
         </DialogBody>
         <DialogFooter>
-          <Button variant="outline" onClick={onDone}>
+          <Button variant="secondary" onClick={onDone}>
             Cancel
           </Button>
           <Button type="submit" variant="primary" disabled={save.isPending}>

@@ -417,7 +417,7 @@ function TransactionFormBody({
           </Field>
         </DialogBody>
         <DialogFooter>
-          <Button variant="outline" onClick={onDone}>
+          <Button variant="secondary" onClick={onDone}>
             Cancel
           </Button>
           <Button type="submit" variant="primary" disabled={save.isPending}>

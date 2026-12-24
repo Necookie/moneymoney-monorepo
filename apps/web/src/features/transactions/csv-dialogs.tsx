@@ -140,7 +140,7 @@ function ImportFlow({ onClose }: { onClose: () => void }) {
         {preview ? <ImportPreview result={preview} /> : null}
       </DialogBody>
       <DialogFooter>
-        <Button variant="outline" onClick={onClose}>
+        <Button variant="secondary" onClick={onClose}>
           Cancel
         </Button>
         {preview && canImport ? (
@@ -151,7 +151,7 @@ function ImportFlow({ onClose }: { onClose: () => void }) {
           </Button>
         ) : (
           <Button
-            variant="default"
+            variant="secondary"
             disabled={!csv || dryRun.isPending}
             onClick={() => dryRun.mutate()}
           >
@@ -252,7 +252,7 @@ export function useCsvExport() {
 export function ExportButton({ filters }: { filters: TransactionFilters }) {
   const exp = useCsvExport();
   return (
-    <Button variant="outline" disabled={exp.isPending} onClick={() => exp.mutate(filters)}>
+    <Button variant="secondary" disabled={exp.isPending} onClick={() => exp.mutate(filters)}>
       <Icon name="download" size={16} />
       {exp.isPending ? 'Exporting…' : 'Export CSV'}
     </Button>

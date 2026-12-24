@@ -57,11 +57,10 @@ export function OverviewPage() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Overview"
-        description={`Your actual position and what's coming, as of ${formatDate(d.asOf)}.`}
         actions={
           <>
             {showCalendar ? (
-              <Button variant="outline" asChild>
+              <Button variant="secondary" asChild>
                 <Link to="/calendar?new=1">
                   <Icon name="calendar" size={16} />
                   Plan an item
@@ -240,7 +239,7 @@ function BudgetCard({ d }: { d: Dashboard }) {
           <p className="mt-2 text-sm text-muted">
             Set monthly budgets to see what&apos;s left and a daily allowance.
           </p>
-          <Button variant="outline" size="sm" asChild className="mt-3">
+          <Button variant="secondary" size="sm" asChild className="mt-3">
             <Link to="/budgets">Set a budget</Link>
           </Button>
         </CardContent>
@@ -304,7 +303,7 @@ function NextIncomeCard({ d }: { d: Dashboard }) {
         ) : (
           <>
             <p className="mt-2 text-sm text-muted">No income planned.</p>
-            <Button variant="outline" size="sm" asChild className="mt-3">
+            <Button variant="secondary" size="sm" asChild className="mt-3">
               <Link to="/calendar?new=income">Add salary or income</Link>
             </Button>
           </>
@@ -397,7 +396,7 @@ function UpcomingCard({ d, className }: { d: Dashboard; className?: string }) {
             title="Nothing scheduled"
             description="Plan bills, purchases and salary so projections can see them coming."
             action={
-              <Button variant="outline" size="sm" asChild>
+              <Button variant="secondary" size="sm" asChild>
                 <Link to="/calendar?new=1">Plan an item</Link>
               </Button>
             }
@@ -538,7 +537,7 @@ function SavingsCard({ d }: { d: Dashboard }) {
         <CardHeader title="Savings goals" />
         <CardContent>
           <p className="text-sm text-muted">Set an emergency fund or savings target.</p>
-          <Button variant="outline" size="sm" asChild className="mt-3">
+          <Button variant="secondary" size="sm" asChild className="mt-3">
             <Link to="/goals?new=1">Create a goal</Link>
           </Button>
         </CardContent>
@@ -588,10 +587,7 @@ function FirstRun() {
   });
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader
-        title="Welcome to money money."
-        description="Know your money before you spend it."
-      />
+      <PageHeader title="Welcome to money money." />
       <div className="grid gap-4 md:grid-cols-2">
         <Card>
           <CardContent className="flex h-full flex-col gap-3 pt-6">
@@ -622,7 +618,7 @@ function FirstRun() {
               forecasts work. A banner stays visible, and you can remove it all in one click.
             </p>
             <Button
-              variant="outline"
+              variant="secondary"
               className="self-start"
               disabled={load.isPending || me.data?.settings.demoMode}
               onClick={() => load.mutate()}

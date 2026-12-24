@@ -66,10 +66,7 @@ function InsightsContent() {
   const dashboard = useDashboard();
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader
-        title="Insights"
-        description="Warnings about overspending and cash flow, where your money goes, and what to watch."
-      />
+      <PageHeader title="Insights" />
       <AlertsSection />
       {dashboard.isError ? (
         <ErrorState error={dashboard.error} onRetry={() => void dashboard.refetch()} />
@@ -192,7 +189,7 @@ function AlertsSection() {
                 </div>
                 {view === 'active' ? (
                   <Button
-                    variant="outline"
+                    variant="secondary"
                     size="sm"
                     disabled={dismiss.isPending && dismiss.variables === a.id}
                     onClick={() => dismiss.mutate(a.id)}

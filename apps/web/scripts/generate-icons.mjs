@@ -48,8 +48,6 @@ const ICONS = {
   arrowRight: 'arrows-arrow-right',
   creditCard: 'money-credit-card',
   wallet: 'money-wallet',
-  cash: 'money-receipt',
-  bank: 'documents-library',
   savings: 'money-package',
   logOut: 'identity-log-out',
   user: 'indicators-circle-user',
@@ -72,6 +70,15 @@ const ICONS = {
   receipt: 'money-receipt',
   chartBar: 'metrics-chart-bar',
   sliders: 'metrics-sliders-horizontal',
+  house: 'tools-house',
+  cart: 'money-shopping-cart',
+  bag: 'money-shopping-bag',
+  heart: 'tools-heart',
+  film: 'playback-film',
+  book: 'documents-book-bookmark',
+  gift: 'money-gift',
+  laptop: 'gadgets-laptop',
+  note: 'documents-file-text',
 };
 
 const data = {};
@@ -82,6 +89,29 @@ for (const [name, id] of Object.entries(ICONS)) {
   data[name] = {
     viewBox: variant.viewBox,
     markup: variant.markup.replace(/\r?\n/g, '').replace(/>\s+</g, '><'),
+  };
+}
+
+/**
+ * Icons the set doesn't have, drawn on the same grid. The same drawings as
+ * apps/mobile/src/components/glyphs.tsx.
+ */
+const CUSTOM = {
+  food: 'M4 11h16a8 8 0 0 1-16 0zM9 7V4M14 7V4',
+  bus: 'M5 6h14v11H5zM5 12h14M8 17v2M16 17v2',
+  bank: 'M4 10l8-6 8 6zM6 10v8M10 10v8M14 10v8M18 10v8M4 20h16',
+  smartphone: 'M7 3h10v18H7zM11 18h2',
+  cash: 'M3 7h18v11H3zM12 10.5a2 2 0 1 0 0 4 2 2 0 1 0 0-4M6 12.5h.01M18 12.5h.01',
+  briefcase: 'M4 8h16v11H4zM9 8V5h6v3M4 13h16',
+  plane: 'M21 3L3 10.5l6.5 3L12.5 20zM9.5 13.5L21 3',
+  ellipsis: 'M6 12h.01M12 12h.01M18 12h.01',
+  contactless: 'M7 9a6 6 0 0 1 0 6M11 6.5a11 11 0 0 1 0 11M15 4a16 16 0 0 1 0 16',
+};
+for (const [name, d] of Object.entries(CUSTOM)) {
+  const width = name === 'ellipsis' ? 3 : 2;
+  data[name] = {
+    viewBox: '0 0 24 24',
+    markup: `<path fill="none" d="${d}" stroke="currentColor" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`,
   };
 }
 

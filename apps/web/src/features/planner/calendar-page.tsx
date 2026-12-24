@@ -111,11 +111,13 @@ function CalendarContent() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title="Financial Calendar"
-        description="Plan future bills, purchases and income. Planned items affect projections only — your actual balance changes when you mark them paid."
+        title="Calendar"
         actions={
           <>
-            <Button variant="outline" onClick={() => setEditor({ kind: 'new', preset: 'salary' })}>
+            <Button
+              variant="secondary"
+              onClick={() => setEditor({ kind: 'new', preset: 'salary' })}
+            >
               <Icon name="inflow" size={16} />
               Add income
             </Button>
@@ -130,7 +132,7 @@ function CalendarContent() {
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-wrap items-center gap-2">
           <Button
-            variant="outline"
+            variant="secondary"
             size="icon"
             aria-label="Previous month"
             onClick={() => setMonth(shiftMonth(month, -1))}
@@ -141,7 +143,7 @@ function CalendarContent() {
             {formatMonth(month)}
           </h2>
           <Button
-            variant="outline"
+            variant="secondary"
             size="icon"
             aria-label="Next month"
             onClick={() => setMonth(shiftMonth(month, 1))}
@@ -436,7 +438,7 @@ function MonthView({
       <Card className={cn('p-4 sm:hidden', dimmed && 'opacity-60')}>
         <div className="flex items-center justify-between gap-2">
           <p className="font-semibold">{formatDate(activeDay)}</p>
-          <Button variant="outline" size="sm" onClick={() => onCreate(activeDay)}>
+          <Button variant="secondary" size="sm" onClick={() => onCreate(activeDay)}>
             <Icon name="plus" size={14} />
             Plan
           </Button>

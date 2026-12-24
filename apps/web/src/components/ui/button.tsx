@@ -4,30 +4,31 @@ import type { ComponentProps } from 'react';
 import { cn } from '@/lib/utils';
 
 export const buttonVariants = cva(
-  'inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-button text-sm font-medium transition-colors duration-150 ease-standard disabled:pointer-events-none disabled:opacity-50 [&_svg]:shrink-0',
+  // Disabled is an empty dashed outline, so it can't be mistaken for a real button.
+  'inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-button font-semibold transition-colors duration-150 ease-standard disabled:pointer-events-none disabled:border disabled:border-dashed disabled:border-border-strong disabled:bg-transparent disabled:text-muted [&_svg]:shrink-0',
   {
     variants: {
       variant: {
-        /** Chartreuse — the single primary call to action on a surface. */
+        /** Chartreuse: the one main action of a screen or dialog. */
         primary: 'bg-accent text-accent-ink hover:bg-accent-hover',
-        default: 'bg-ink text-canvas hover:bg-ink-soft',
-        outline: 'border border-border-strong bg-card text-ink hover:bg-hover',
-        ghost: 'text-ink hover:bg-hover',
-        subtle: 'bg-hover text-ink hover:bg-border',
+        /** Gray, for everything else. */
+        secondary: 'bg-soft text-ink hover:bg-border',
+        /** The same on a gray panel. */
+        'on-soft': 'bg-card text-ink hover:bg-border',
+        ghost: 'text-ink hover:bg-soft disabled:border-0',
+        link: 'h-auto px-0 text-ink underline underline-offset-4 disabled:border-0',
+        /** Only for the button that finally deletes something. */
         destructive: 'bg-negative text-white hover:opacity-90',
-        'destructive-outline':
-          'border border-negative/40 bg-card text-negative hover:bg-negative-soft',
-        link: 'h-auto px-0 text-ink underline-offset-4 hover:underline',
       },
       size: {
-        sm: 'h-8 px-3 text-[13px]',
-        md: 'h-9 px-4',
-        lg: 'h-11 px-5 text-[15px]',
-        icon: 'size-9',
+        sm: 'h-8 px-3.5 text-[12px]',
+        md: 'h-10 px-4 text-[14px]',
+        lg: 'h-12 px-5 text-[14px]',
+        icon: 'size-10',
         'icon-sm': 'size-8',
       },
     },
-    defaultVariants: { variant: 'default', size: 'md' },
+    defaultVariants: { variant: 'secondary', size: 'md' },
   },
 );
 

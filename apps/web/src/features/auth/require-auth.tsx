@@ -1,7 +1,7 @@
 import { ClerkFailed, ClerkLoading, useAuth } from '@clerk/react';
 import type { ReactNode } from 'react';
 import { Navigate } from 'react-router';
-import { Wordmark } from '@/components/brand';
+import { Logo } from '@/components/brand';
 
 /**
  * Shows its children only to a signed-in visitor; anyone else goes to the sign-in page and comes
@@ -19,11 +19,11 @@ export function RequireAuth({ children }: { children: ReactNode }) {
     <main className="flex min-h-dvh flex-col items-center justify-center gap-4 px-4 text-center">
       <ClerkLoading>
         <div role="status" aria-label="Loading" className="animate-pulse">
-          <Wordmark />
+          <Logo />
         </div>
       </ClerkLoading>
       <ClerkFailed>
-        <Wordmark />
+        <Logo />
         <p role="alert" className="max-w-sm text-sm text-muted">
           Couldn&apos;t check your sign-in. Check your connection (or any content blocker) and
           reload the page.

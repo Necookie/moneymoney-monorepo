@@ -107,7 +107,6 @@ function GoalsContent() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Goals"
-        description="Savings targets with progress and projected completion. Allocations are earmarks, not expenses — they don't change your balances."
         actions={
           <Button variant="primary" onClick={() => setEditing('new')}>
             <Icon name="plus" size={16} />
@@ -323,11 +322,16 @@ function GoalCard({
       ) : null}
 
       <div className="mt-5 flex gap-2">
-        <Button variant="default" size="sm" onClick={() => onAllocate('add')} disabled={g.archived}>
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={() => onAllocate('add')}
+          disabled={g.archived}
+        >
           <Icon name="plus" size={14} />
           Allocate
         </Button>
-        <Button variant="outline" size="sm" onClick={onHistory}>
+        <Button variant="secondary" size="sm" onClick={onHistory}>
           History
         </Button>
       </div>
@@ -480,7 +484,7 @@ function GoalForm({ goal, onDone }: { goal: Goal | null; onDone: () => void }) {
           )}
         </DialogBody>
         <DialogFooter>
-          <Button variant="outline" onClick={onDone}>
+          <Button variant="secondary" onClick={onDone}>
             Cancel
           </Button>
           <Button type="submit" variant="primary" disabled={save.isPending}>
@@ -582,7 +586,7 @@ function AllocationForm({
           </Field>
         </DialogBody>
         <DialogFooter>
-          <Button variant="outline" onClick={onDone}>
+          <Button variant="secondary" onClick={onDone}>
             Cancel
           </Button>
           <Button type="submit" variant="primary" disabled={save.isPending}>

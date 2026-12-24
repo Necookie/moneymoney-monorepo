@@ -94,7 +94,7 @@ export function AndroidAppCard() {
                       Install Android app
                     </a>
                   </Button>
-                  <Button variant="outline" asChild>
+                  <Button variant="secondary" asChild>
                     <a href={latest.pageUrl} target="_blank" rel="noreferrer">
                       Release notes
                     </a>

@@ -5,6 +5,11 @@ export function Card({ className, ...props }: ComponentProps<'section'>) {
   return <section className={cn('min-w-0 rounded-card border bg-card', className)} {...props} />;
 }
 
+/** Flat gray panel. */
+export function Panel({ className, ...props }: ComponentProps<'section'>) {
+  return <section className={cn('min-w-0 rounded-card bg-soft', className)} {...props} />;
+}
+
 export function CardHeader({
   title,
   description,
@@ -23,12 +28,10 @@ export function CardHeader({
       className={cn('flex items-start justify-between gap-3 px-4 pt-4 sm:px-5 sm:pt-5', className)}
     >
       <div className="min-w-0">
-        <h2 id={id} className="section-label">
+        <h2 id={id} className="text-[14px] leading-5 font-semibold">
           {title}
         </h2>
-        {description ? (
-          <p className="mt-1 text-[13px] leading-[18px] text-muted">{description}</p>
-        ) : null}
+        {description ? <p className="text-[12px] leading-4 text-muted">{description}</p> : null}
       </div>
       {action ? <div className="flex shrink-0 items-center gap-2">{action}</div> : null}
     </div>

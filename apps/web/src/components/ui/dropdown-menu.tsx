@@ -17,7 +17,7 @@ export function DropdownMenuContent({
         align={align}
         sideOffset={sideOffset}
         className={cn(
-          'z-50 min-w-48 overflow-hidden rounded-[10px] border bg-card p-1 text-ink shadow-popover data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95',
+          'z-50 min-w-48 overflow-hidden rounded-card border bg-card p-1.5 text-ink shadow-popover data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95',
           className,
         )}
         {...props}
@@ -28,14 +28,13 @@ export function DropdownMenuContent({
 
 export function DropdownMenuItem({
   className,
-  destructive,
+  destructive: _destructive,
   ...props
 }: ComponentProps<typeof Menu.Item> & { destructive?: boolean }) {
   return (
     <Menu.Item
       className={cn(
-        'flex cursor-pointer items-center gap-2 rounded-md px-2.5 py-2 text-[13px] outline-none select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[highlighted]:bg-hover',
-        destructive && 'text-negative data-[highlighted]:bg-negative-soft',
+        'flex cursor-pointer items-center gap-2 rounded-[10px] px-2.5 py-2 text-[13px] outline-none select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[highlighted]:bg-hover',
         className,
       )}
       {...props}

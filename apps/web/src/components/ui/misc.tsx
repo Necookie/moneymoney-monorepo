@@ -5,11 +5,7 @@ import { cn } from '@/lib/utils';
 
 export function Skeleton({ className, ...props }: ComponentProps<'div'>) {
   return (
-    <div
-      aria-hidden
-      className={cn('animate-pulse rounded-md bg-border/70', className)}
-      {...props}
-    />
+    <div aria-hidden className={cn('animate-pulse rounded-input bg-soft', className)} {...props} />
   );
 }
 
@@ -17,15 +13,16 @@ export const badgeVariants = cva(
   'inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] leading-4 font-medium',
   {
     variants: {
+      // Status is always spelled out in words; only `negative` adds colour.
       tone: {
-        neutral: 'bg-hover text-ink-soft',
+        neutral: 'bg-soft text-ink',
         outline: 'border border-border-strong text-muted',
-        positive: 'bg-positive-soft text-positive',
-        negative: 'bg-negative-soft text-negative',
-        warning: 'bg-warning-soft text-warning',
-        info: 'bg-info-soft text-info',
+        positive: 'bg-soft text-ink',
+        negative: 'bg-soft text-negative',
+        warning: 'bg-soft text-ink',
+        info: 'bg-soft text-ink',
         dark: 'bg-ink text-canvas',
-        accent: 'bg-accent text-accent-ink',
+        ai: 'rounded-[5px] border border-ink px-1 py-0 font-semibold text-ink',
       },
     },
     defaultVariants: { tone: 'neutral' },
@@ -73,7 +70,7 @@ export function ProgressBar({
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={Math.round(clamped)}
-      className={cn('relative h-2 w-full overflow-hidden rounded-full bg-hover', className)}
+      className={cn('relative h-1.5 w-full overflow-hidden rounded-full bg-border', className)}
     >
       <div
         className={cn('h-full rounded-full transition-[width] duration-200', BAR_TONE[tone])}
@@ -82,7 +79,7 @@ export function ProgressBar({
       {marker !== null && marker !== undefined ? (
         <div
           aria-hidden
-          className="absolute top-0 h-full w-0.5 bg-ink/60"
+          className="absolute top-0 h-full w-0.5 bg-card ring-1 ring-ink"
           style={{ left: `calc(${Math.max(0, Math.min(100, marker))}% - 1px)` }}
         />
       ) : null}
@@ -94,17 +91,17 @@ export function Switch({ className, ...props }: ComponentProps<typeof SwitchPrim
   return (
     <SwitchPrimitive.Root
       className={cn(
-        'inline-flex h-6 w-10 shrink-0 cursor-pointer items-center rounded-full border border-transparent bg-border-strong transition-colors data-[state=checked]:bg-ink disabled:cursor-not-allowed disabled:opacity-50',
+        'inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full border border-transparent bg-border-strong transition-colors data-[state=checked]:bg-ink disabled:cursor-not-allowed disabled:opacity-50',
         className,
       )}
       {...props}
     >
-      <SwitchPrimitive.Thumb className="block size-5 translate-x-0.5 rounded-full bg-card shadow-sm transition-transform data-[state=checked]:translate-x-[18px] data-[state=checked]:bg-accent" />
+      <SwitchPrimitive.Thumb className="block size-[22px] translate-x-0.5 rounded-full bg-card transition-transform data-[state=checked]:translate-x-[22px]" />
     </SwitchPrimitive.Root>
   );
 }
 
-/** Segmented control (single choice), keyboard accessible as a radio group. */
+/** One choice on a gray track; the chosen one is a solid black pill. Keyboard accessible as a radio group. */
 export function Segmented<T extends string>({
   value,
   onChange,
@@ -125,7 +122,7 @@ export function Segmented<T extends string>({
       role="radiogroup"
       aria-label={label}
       className={cn(
-        'inline-flex max-w-full overflow-x-auto rounded-button border bg-card p-0.5',
+        'inline-flex max-w-full overflow-x-auto rounded-full bg-soft p-[3px]',
         className,
       )}
       onKeyDown={(e) => {
@@ -155,9 +152,9 @@ export function Segmented<T extends string>({
             data-value={o.value}
             onClick={() => onChange(o.value)}
             className={cn(
-              'inline-flex cursor-pointer items-center gap-1.5 rounded-[4px] font-medium whitespace-nowrap transition-colors',
-              size === 'sm' ? 'h-7 px-2.5 text-[12px]' : 'h-8 px-3 text-[13px]',
-              active ? 'bg-ink text-canvas' : 'text-muted hover:text-ink',
+              'inline-flex cursor-pointer items-center gap-1.5 justify-center rounded-full whitespace-nowrap transition-colors',
+              size === 'sm' ? 'h-8 px-3.5 text-[12px]' : 'h-[38px] flex-1 px-4 text-[13px]',
+              active ? 'bg-ink font-semibold text-canvas' : 'text-ink hover:bg-border',
             )}
           >
             {o.label}
@@ -168,6 +165,43 @@ export function Segmented<T extends string>({
                 {o.count}
               </span>
             ) : null}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Choice pills: outlined, solid black when chosen. */
+export function Pills<T extends string>({
+  value,
+  onChange,
+  options,
+  label,
+}: {
+  value: T;
+  onChange: (value: T) => void;
+  options: ReadonlyArray<{ value: T; label: string }>;
+  label: string;
+}) {
+  return (
+    <div role="group" aria-label={label} className="flex flex-wrap gap-1.5">
+      {options.map((o) => {
+        const active = o.value === value;
+        return (
+          <button
+            key={o.value}
+            type="button"
+            aria-pressed={active}
+            onClick={() => onChange(o.value)}
+            className={cn(
+              'relative h-8 cursor-pointer rounded-full border px-3.5 text-[12px] transition-colors before:absolute before:inset-x-0 before:-inset-y-1.5',
+              active
+                ? 'border-ink bg-ink font-semibold text-canvas'
+                : 'border-border-strong text-ink hover:bg-soft',
+            )}
+          >
+            {o.label}
           </button>
         );
       })}

@@ -1,7 +1,9 @@
+import { formatMoney } from '@mm/finance-engine';
 import type { ReactNode } from 'react';
 import { errorMessage, isApiError } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import { Icon, type IconName } from './icons/icon';
+import { useOpenMenu } from './shell/menu-context';
 import { Button } from './ui/button';
 import { Skeleton } from './ui/misc';
 
@@ -25,7 +27,7 @@ export function ErrorState({
     <div
       role="alert"
       className={cn(
-        'flex flex-col items-start gap-3 rounded-card border border-negative/30 bg-negative-soft/50',
+        'flex flex-col items-start gap-3 rounded-card bg-soft',
         compact ? 'p-4' : 'p-6',
         className,
       )}
@@ -47,7 +49,7 @@ export function ErrorState({
         </div>
       </div>
       {onRetry ? (
-        <Button variant="outline" size="sm" onClick={onRetry}>
+        <Button variant="on-soft" size="sm" onClick={onRetry}>
           <Icon name="refresh" size={14} />
           Try again
         </Button>
@@ -72,13 +74,11 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        'flex flex-col items-center justify-center gap-3 rounded-card border border-dashed border-border-strong px-6 py-10 text-center',
+        'flex flex-col items-center justify-center gap-3 px-6 py-10 text-center',
         className,
       )}
     >
-      <div className="flex size-10 items-center justify-center rounded-full bg-hover text-ink-soft">
-        <Icon name={icon} size={20} />
-      </div>
+      <Icon name={icon} size={28} className="text-muted" />
       <div>
         <p className="font-medium">{title}</p>
         {description ? (
@@ -107,25 +107,77 @@ export function SkeletonRows({ rows = 5, className }: { rows?: number; className
   );
 }
 
-export function PageHeader({
-  title,
-  description,
-  actions,
-}: {
-  title: string;
-  description?: ReactNode;
-  actions?: ReactNode;
-}) {
+/**
+ * Same header on every page: title on the left. Phones get the menu button on the right and the
+ * actions below; wider screens get the actions on the right.
+ */
+export function PageHeader({ title, actions }: { title: string; actions?: ReactNode }) {
+  const openMenu = useOpenMenu();
   return (
-    <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-      <div className="min-w-0">
-        <h1 className="text-[24px] leading-[30px] font-semibold tracking-tight sm:text-[30px] sm:leading-9">
-          {title}
-        </h1>
-        {description ? <p className="mt-1 max-w-2xl text-sm text-muted">{description}</p> : null}
-      </div>
-      {actions ? <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+      <h1 className="min-w-0 flex-1 truncate text-[22px] leading-11 font-semibold tracking-[-0.035em]">
+        {title}
+      </h1>
+      {openMenu ? (
+        <Button size="icon" aria-label="Open menu" onClick={openMenu} className="lg:hidden">
+          <Icon name="menu" size={20} />
+        </Button>
+      ) : null}
+      {actions ? (
+        <div className="flex w-full flex-wrap items-center gap-2 lg:w-auto">{actions}</div>
+      ) : null}
     </div>
+  );
+}
+
+/** The one big figure of a page: label, amount with small gray centavos, caption. */
+export function MainNumber({
+  label,
+  value,
+  signed,
+  caption,
+}: {
+  label: string;
+  /** Centavos; undefined while loading. */
+  value: number | undefined;
+  signed?: boolean;
+  caption?: ReactNode;
+}) {
+  const text = value === undefined ? null : formatMoney(value, { signed });
+  return (
+    <div>
+      <div className="text-[12px] leading-4 text-muted">{label}</div>
+      {text ? (
+        <p className="main-number">
+          {text.slice(0, -3)}
+          <span className="text-[18px] tracking-[-0.02em] text-muted">{text.slice(-3)}</span>
+        </p>
+      ) : (
+        <Skeleton className="my-1 h-7 w-40" />
+      )}
+      {caption ? <div className="text-[12px] leading-4 text-muted">{caption}</div> : null}
+    </div>
+  );
+}
+
+/** Heading of a group of rows, with an optional total or link on the right. */
+export function SectionTitle({ children, right }: { children: ReactNode; right?: ReactNode }) {
+  return (
+    <div className="flex min-h-6 items-center justify-between gap-3">
+      <h2 className="font-semibold">{children}</h2>
+      {right}
+    </div>
+  );
+}
+
+export function RoundIcon({ name, size = 36 }: { name: IconName; size?: 36 | 48 }) {
+  return (
+    <span
+      className="flex shrink-0 items-center justify-center rounded-full bg-soft"
+      style={{ width: size, height: size }}
+    >
+      <Icon name={name} size={size === 48 ? 20 : 18} />
+    </span>
   );
 }
 
@@ -140,7 +192,7 @@ export function ProjectionNote({
   return (
     <p className={cn('flex items-center gap-1.5 text-[12px] leading-4 text-muted', className)}>
       <Icon name="info" size={14} />
-      {children ?? 'Planned — affects projections only, never your actual balance.'}
+      {children ?? 'Planned items change projections only, never your actual balance.'}
     </p>
   );
 }

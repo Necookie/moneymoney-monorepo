@@ -1,36 +1,106 @@
-import type { AppFeature } from '@mm/types';
+import type { AppFeature, AppFeatures } from '@mm/types';
 import type { IconName } from '@/components/icons/icon';
 
 export interface NavItem {
   href: string;
   label: string;
+  description: string;
   icon: IconName;
   feature?: AppFeature;
 }
 
-export const NAV_ITEMS: readonly NavItem[] = [
-  { href: '/', label: 'Overview', icon: 'overview' },
-  { href: '/transactions', label: 'Transactions', icon: 'transactions' },
-  { href: '/calendar', label: 'Financial Calendar', icon: 'calendar', feature: 'calendar' },
-  { href: '/forecast', label: 'Forecast', icon: 'forecast', feature: 'forecast' },
-  { href: '/budgets', label: 'Budgets', icon: 'budgets', feature: 'budgets' },
-  { href: '/goals', label: 'Goals', icon: 'goals', feature: 'goals' },
-  { href: '/accounts', label: 'Accounts', icon: 'accounts', feature: 'accounts' },
-  { href: '/insights', label: 'Insights', icon: 'insights', feature: 'insights' },
-  { href: '/settings', label: 'Settings', icon: 'settings' },
+export interface NavSection {
+  /** null = the main pages, shown without a heading. */
+  title: string | null;
+  items: readonly NavItem[];
+}
+
+/** The same places, names and order as the mobile app. */
+export const MAIN_NAV: readonly NavItem[] = [
+  { href: '/', label: 'Home', description: 'Safe to spend', icon: 'overview' },
+  {
+    href: '/transactions',
+    label: 'Transactions',
+    description: 'Everything recorded',
+    icon: 'receipt',
+  },
+  { href: '/spending', label: 'Spending', description: 'Where it goes', icon: 'budgets' },
+  {
+    href: '/accounts',
+    label: 'Accounts',
+    description: 'What you have and owe',
+    icon: 'wallet',
+    feature: 'accounts',
+  },
 ];
+
+export const MENU_NAV: readonly NavSection[] = [
+  {
+    title: 'Look ahead',
+    items: [
+      {
+        href: '/calendar',
+        label: 'Calendar',
+        description: 'Planned bills and income',
+        icon: 'calendar',
+        feature: 'calendar',
+      },
+      {
+        href: '/forecast',
+        label: 'Forecast',
+        description: 'Projected balance',
+        icon: 'forecast',
+        feature: 'forecast',
+      },
+    ],
+  },
+  {
+    title: 'Money',
+    items: [
+      {
+        href: '/budgets',
+        label: 'Budgets',
+        description: 'Monthly limits',
+        icon: 'sliders',
+        feature: 'budgets',
+      },
+      {
+        href: '/goals',
+        label: 'Goals',
+        description: 'Savings targets',
+        icon: 'goals',
+        feature: 'goals',
+      },
+      {
+        href: '/insights',
+        label: 'Insights',
+        description: 'Health and spending warnings',
+        icon: 'warning',
+        feature: 'insights',
+      },
+    ],
+  },
+  {
+    title: 'App',
+    items: [
+      {
+        href: '/settings',
+        label: 'Settings',
+        description: 'Features, data and account',
+        icon: 'settings',
+      },
+    ],
+  },
+];
+
+export function visibleItems(
+  items: readonly NavItem[],
+  features: Partial<AppFeatures> | undefined,
+): NavItem[] {
+  return items.filter((item) => !item.feature || features?.[item.feature] !== false);
+}
 
 export function isActive(pathname: string, href: string): boolean {
   if (href === '/') return pathname === '/';
   return pathname === href || pathname.startsWith(`${href}/`);
 }
-
-/**
- * Bottom tab bar on phones — the same four destinations (and centre "add" action) as the Android
- * app, so both feel like one product. Everything else lives behind "More".
- */
-export const MOBILE_TABS: readonly NavItem[] = [
-  { href: '/', label: 'Overview', icon: 'overview' },
-  { href: '/transactions', label: 'Transactions', icon: 'transactions' },
-  { href: '/calendar', label: 'Calendar', icon: 'calendar', feature: 'calendar' },
-];

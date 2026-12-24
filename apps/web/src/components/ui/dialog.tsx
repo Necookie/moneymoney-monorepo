@@ -9,7 +9,7 @@ export const DialogTrigger = DialogPrimitive.Trigger;
 export const DialogClose = DialogPrimitive.Close;
 
 const overlayClass =
-  'fixed inset-0 z-50 bg-ink/30 backdrop-blur-[1px] data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0';
+  'fixed inset-0 z-50 bg-ink/60 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0';
 
 /**
  * Centered dialog on desktop; a bottom sheet on small screens. Content scrolls inside so long
@@ -35,7 +35,7 @@ export function DialogContent({
       <DialogPrimitive.Overlay className={overlayClass} />
       <DialogPrimitive.Content
         className={cn(
-          'fixed inset-x-0 bottom-0 z-50 flex max-h-[92dvh] w-full flex-col rounded-t-card-lg border bg-card shadow-popover outline-none sm:inset-auto sm:top-1/2 sm:left-1/2 sm:max-h-[88dvh] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-card-lg',
+          'fixed inset-x-0 bottom-0 z-50 flex max-h-[92dvh] w-full flex-col rounded-t-card-lg bg-card shadow-popover outline-none sm:inset-auto sm:top-1/2 sm:left-1/2 sm:max-h-[88dvh] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-card-lg',
           'data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-bottom-4 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 sm:data-[state=open]:slide-in-from-bottom-0 sm:data-[state=open]:zoom-in-[0.98]',
           width,
           className,
@@ -43,19 +43,19 @@ export function DialogContent({
         {...(description ? {} : { 'aria-describedby': undefined })}
         {...props}
       >
-        <div className="flex items-start justify-between gap-4 border-b px-5 py-4">
+        <div className="flex items-start justify-between gap-4 px-5 pt-5 pb-1">
           <div className="min-w-0">
-            <DialogPrimitive.Title className="text-[17px] leading-6 font-semibold">
+            <DialogPrimitive.Title className="text-[18px] leading-6 font-semibold tracking-[-0.03em]">
               {title}
             </DialogPrimitive.Title>
             {description ? (
-              <DialogPrimitive.Description className="mt-0.5 text-[13px] leading-[18px] text-muted">
+              <DialogPrimitive.Description className="mt-0.5 text-[12px] leading-4 text-muted">
                 {description}
               </DialogPrimitive.Description>
             ) : null}
           </div>
           <DialogPrimitive.Close asChild>
-            <Button variant="ghost" size="icon-sm" aria-label="Close">
+            <Button size="icon" aria-label="Close" className="-mt-1.5">
               <Icon name="close" size={18} />
             </Button>
           </DialogPrimitive.Close>
@@ -67,14 +67,14 @@ export function DialogContent({
 }
 
 export function DialogBody({ className, ...props }: ComponentProps<'div'>) {
-  return <div className={cn('flex flex-col gap-4 px-5 py-5', className)} {...props} />;
+  return <div className={cn('flex flex-col gap-4 px-5 pt-3 pb-5', className)} {...props} />;
 }
 
 export function DialogFooter({ className, ...props }: ComponentProps<'div'>) {
   return (
     <div
       className={cn(
-        'sticky bottom-0 flex flex-col-reverse gap-2 border-t bg-card px-5 pt-4 pb-[max(16px,env(safe-area-inset-bottom))] sm:flex-row sm:items-center sm:justify-end sm:pb-4',
+        'sticky bottom-0 flex flex-col-reverse gap-2 bg-card px-5 pt-3 pb-[max(16px,env(safe-area-inset-bottom))] sm:flex-row sm:items-center sm:justify-end sm:pb-5',
         className,
       )}
       {...props}
@@ -82,7 +82,7 @@ export function DialogFooter({ className, ...props }: ComponentProps<'div'>) {
   );
 }
 
-/** Left-side navigation drawer for small screens. */
+/** Full-screen panel for the phone menu. */
 export function SheetContent({
   className,
   children,
@@ -91,17 +91,25 @@ export function SheetContent({
 }: ComponentProps<typeof DialogPrimitive.Content> & { title: string }) {
   return (
     <DialogPrimitive.Portal>
-      <DialogPrimitive.Overlay className={overlayClass} />
       <DialogPrimitive.Content
         aria-describedby={undefined}
         className={cn(
-          'fixed inset-y-0 left-0 z-50 flex w-[84vw] max-w-[300px] flex-col bg-surface-dark text-canvas shadow-popover outline-none',
-          'data-[state=open]:animate-in data-[state=open]:slide-in-from-left data-[state=closed]:animate-out data-[state=closed]:slide-out-to-left',
+          'fixed inset-0 z-50 flex flex-col overflow-y-auto bg-canvas px-4 pt-[max(16px,env(safe-area-inset-top))] pb-[max(28px,env(safe-area-inset-bottom))] outline-none',
+          'data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0',
           className,
         )}
         {...props}
       >
-        <DialogPrimitive.Title className="sr-only">{title}</DialogPrimitive.Title>
+        <div className="flex h-11 shrink-0 items-center justify-between">
+          <DialogPrimitive.Title className="text-[22px] leading-7 font-semibold tracking-[-0.035em]">
+            {title}
+          </DialogPrimitive.Title>
+          <DialogPrimitive.Close asChild>
+            <Button size="icon" aria-label="Close menu">
+              <Icon name="close" size={20} />
+            </Button>
+          </DialogPrimitive.Close>
+        </div>
         {children}
       </DialogPrimitive.Content>
     </DialogPrimitive.Portal>
@@ -132,19 +140,19 @@ export function ConfirmDialog({
     <AlertPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <AlertPrimitive.Portal>
         <AlertPrimitive.Overlay className={overlayClass} />
-        <AlertPrimitive.Content className="fixed top-1/2 left-1/2 z-50 w-[calc(100vw-32px)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-card-lg border bg-card p-5 shadow-popover outline-none data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-[0.98]">
-          <AlertPrimitive.Title className="text-[17px] leading-6 font-semibold">
+        <AlertPrimitive.Content className="fixed top-1/2 left-1/2 z-50 w-[calc(100vw-32px)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-card-lg bg-card p-6 shadow-popover outline-none data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-[0.98]">
+          <AlertPrimitive.Title className="text-[18px] leading-6 font-semibold tracking-[-0.03em]">
             {title}
           </AlertPrimitive.Title>
           <AlertPrimitive.Description className="mt-2 text-sm text-muted">
             {description}
           </AlertPrimitive.Description>
-          <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+          <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <AlertPrimitive.Cancel asChild>
-              <Button variant="outline">Cancel</Button>
+              <Button variant="ghost">Cancel</Button>
             </AlertPrimitive.Cancel>
             <Button
-              variant={destructive ? 'destructive' : 'default'}
+              variant={destructive ? 'destructive' : 'primary'}
               disabled={pending}
               onClick={onConfirm}
             >

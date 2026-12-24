@@ -15,7 +15,7 @@ export function FeatureDisabledState({
       title={`${featureName} is turned off`}
       description={`You turned off ${featureName} in Settings. ${description}`}
       action={
-        <Button variant="outline" asChild>
+        <Button variant="secondary" asChild>
           <Link to="/settings">Open Settings</Link>
         </Button>
       }

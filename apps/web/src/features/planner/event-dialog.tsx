@@ -313,21 +313,21 @@ export function EventDialogContent({
               <span className="self-center text-[12px] text-muted">Quick start:</span>
               <Button
                 size="sm"
-                variant="subtle"
+                variant="secondary"
                 onClick={() => setF(fromPreset('salary', f.startDate || today))}
               >
                 Salary — 15th &amp; 30th
               </Button>
               <Button
                 size="sm"
-                variant="subtle"
+                variant="secondary"
                 onClick={() => setF(fromPreset('contract', f.startDate || today))}
               >
                 Contract with end date
               </Button>
               <Button
                 size="sm"
-                variant="subtle"
+                variant="secondary"
                 onClick={() => setF(fromPreset('purchase', f.startDate || today))}
               >
                 Planned purchase
@@ -689,7 +689,7 @@ export function EventDialogContent({
           <ProjectionNote />
         </DialogBody>
         <DialogFooter>
-          <Button variant="outline" onClick={onDone}>
+          <Button variant="secondary" onClick={onDone}>
             Cancel
           </Button>
           <Button type="submit" variant="primary" disabled={save.isPending}>

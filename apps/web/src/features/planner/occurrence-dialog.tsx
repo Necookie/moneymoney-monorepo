@@ -338,16 +338,16 @@ export function OccurrenceDialogContent({
             {actionable ? (
               <div className="flex flex-wrap gap-2">
                 {canSplit ? (
-                  <Button variant="outline" size="sm" onClick={() => setMode('split')}>
+                  <Button variant="secondary" size="sm" onClick={() => setMode('split')}>
                     <Icon name="split" size={14} />
                     Split
                   </Button>
                 ) : null}
-                <Button variant="outline" size="sm" onClick={() => setConfirm('skip')}>
+                <Button variant="secondary" size="sm" onClick={() => setConfirm('skip')}>
                   <Icon name="skip" size={14} />
                   Skip
                 </Button>
-                <Button variant="outline" size="sm" onClick={() => setMode('postpone')}>
+                <Button variant="secondary" size="sm" onClick={() => setMode('postpone')}>
                   <Icon name="postpone" size={14} />
                   Postpone
                 </Button>
@@ -361,7 +361,7 @@ export function OccurrenceDialogContent({
         ) : (
           <>
             <Button
-              variant="outline"
+              variant="secondary"
               onClick={() => {
                 setMode('menu');
                 setError(null);

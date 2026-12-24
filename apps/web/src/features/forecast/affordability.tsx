@@ -211,7 +211,7 @@ export function AffordabilityCard() {
             </div>
             <Button
               type="submit"
-              variant="default"
+              variant="secondary"
               disabled={check.isPending}
               className="self-start"
             >
@@ -410,7 +410,7 @@ function Verdict({
             </Button>
           </>
         ) : (
-          <Button variant="outline" disabled={saving} onClick={onSave}>
+          <Button variant="secondary" disabled={saving} onClick={onSave}>
             <Icon name="calendar" size={16} />
             {saving ? 'Saving…' : 'Save as planned purchase'}
           </Button>

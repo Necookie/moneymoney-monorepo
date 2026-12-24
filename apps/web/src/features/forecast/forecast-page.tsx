@@ -61,10 +61,7 @@ function ForecastContent({ showAffordability }: { showAffordability: boolean }) 
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader
-        title="Forecast"
-        description="Where your balance is heading, why, and what-if simulations. Simulations never save anything."
-      />
+      <PageHeader title="Forecast" />
 
       <Card className="flex flex-col gap-3 p-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-wrap items-center gap-2">
