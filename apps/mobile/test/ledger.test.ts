@@ -3,7 +3,7 @@ import {
   frequentCategories,
   monthCategories,
   monthElapsedPercent,
-  monthNet,
+  monthFlow,
   spendingByMonth,
 } from '../src/lib/ledger';
 import type { LocalTransaction } from '../src/lib/sync/types';
@@ -35,10 +35,14 @@ const entries = [
   entry('expense', 200_000, '2026-11-30', 'food'),
 ];
 
-describe('monthNet', () => {
-  it('is income minus spending; transfers never count', () => {
-    expect(monthNet(entries, '2026-12-22')).toBe(1_400_000 - 624_000);
-    expect(monthNet(entries, '2026-11-02')).toBe(-200_000);
+describe('monthFlow', () => {
+  it('nets refunds out of spending; transfers never count', () => {
+    expect(monthFlow(entries, '2026-12-22')).toEqual({
+      income: 1_400_000,
+      spent: 624_000,
+      net: 776_000,
+    });
+    expect(monthFlow(entries, '2026-11-02').net).toBe(-200_000);
   });
 });
 

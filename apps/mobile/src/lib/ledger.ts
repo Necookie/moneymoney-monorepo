@@ -19,9 +19,13 @@ type Entry = Pick<
   'id' | 'type' | 'amount' | 'accountId' | 'counterAccountId' | 'categoryId' | 'occurredOn'
 >;
 
-/** Income minus spending in the month of `date`. */
-export function monthNet(entries: readonly Entry[], date: string): number {
-  return cashFlow(entries, startOfMonth(date), endOfMonth(date)).net;
+/** Money in, money out (after refunds) and the difference in the month of `date`. */
+export function monthFlow(
+  entries: readonly Entry[],
+  date: string,
+): { income: number; spent: number; net: number } {
+  const flow = cashFlow(entries, startOfMonth(date), endOfMonth(date));
+  return { income: flow.income, spent: flow.netSpending, net: flow.net };
 }
 
 export interface MonthSpending {

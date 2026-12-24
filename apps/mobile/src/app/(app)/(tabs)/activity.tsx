@@ -26,8 +26,8 @@ import { useNavBarSpace } from '@/hooks/useNavBarSpace';
 import { useUndoneEntries } from '@/hooks/useUndoneEntries';
 import { isAiEntry } from '@/lib/aiEntries';
 import { queryTransactions } from '@/lib/db/queries';
-import { dayHeading, today } from '@/lib/format';
-import { monthNet } from '@/lib/ledger';
+import { dayHeading, formatMoney, today } from '@/lib/format';
+import { monthFlow } from '@/lib/ledger';
 import { dismissNotices, syncNow, useSyncStatus } from '@/lib/sync/runtime';
 import type { LocalTransaction } from '@/lib/sync/types';
 import { colors, fonts } from '@/lib/theme';
@@ -126,10 +126,10 @@ export default function ActivityScreen() {
     (s) => queryTransactions(s.db, { types, accountId: accountId || undefined, q, limit: 500 }),
     [filter, accountId, q],
   );
-  const net = useLocalQuery(
+  const flow = useLocalQuery(
     async (s) => {
       const entries = await s.listTransactions();
-      return monthNet(
+      return monthFlow(
         entries.filter((tx) => !tx.deletedAt),
         t,
       );
@@ -203,7 +203,18 @@ export default function ActivityScreen() {
         }
         ListHeaderComponent={
           <View className="gap-2">
-            {searching ? null : <MainNumber label="Net this month" value={net.data} signed />}
+            {searching ? null : (
+              <MainNumber
+                label="Net this month"
+                value={flow.data?.net}
+                signed
+                caption={
+                  flow.data
+                    ? `${formatMoney(flow.data.income)} in, ${formatMoney(flow.data.spent)} out`
+                    : ' '
+                }
+              />
+            )}
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
