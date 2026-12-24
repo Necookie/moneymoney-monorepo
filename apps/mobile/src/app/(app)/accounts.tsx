@@ -15,6 +15,7 @@ import {
   Label,
   Money,
   Row,
+  SectionTitle,
   Segmented,
   Sheet,
   Text,
@@ -216,7 +217,7 @@ function AccountsContent() {
 
       {archived.length ? (
         <>
-          <Label className="px-1 pt-2">Archived</Label>
+          <SectionTitle className="pt-2">Archived</SectionTitle>
           <Card className="gap-0 py-1">
             {archived.map((a) => (
               <Row key={a.id} className="min-h-12 justify-between py-2">

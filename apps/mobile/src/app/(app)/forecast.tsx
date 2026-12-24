@@ -16,9 +16,9 @@ import {
   Divider,
   ErrorCard,
   Field,
-  Label,
   Money,
   Row,
+  SectionTitle,
   Segmented,
   Skeleton,
   Text,
@@ -212,7 +212,7 @@ function ForecastContent() {
         </Card>
       ) : null}
 
-      <Label className="px-1 pt-2">What if…</Label>
+      <SectionTitle className="pt-2">What if…</SectionTitle>
       <Card className="gap-3">
         <View className="flex-row flex-wrap gap-2">
           {SCENARIOS.map((s) => (

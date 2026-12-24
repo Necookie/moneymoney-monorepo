@@ -65,16 +65,41 @@ export function Text({
   );
 }
 
-/** Small uppercase, letter-spaced section label. */
+/** Small gray label above a field, a day of entries or a figure. */
 export function Label({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <Text
       weight="medium"
-      className={`text-xs uppercase ${hasTextColor(className) ? '' : 'text-muted'} ${className ?? ''}`}
-      style={{ letterSpacing: 0.8 }}
+      className={`text-xs ${hasTextColor(className) ? '' : 'text-muted'} ${className ?? ''}`}
     >
       {children}
     </Text>
+  );
+}
+
+/** Heading of a group of rows, with an optional total or link on the right. */
+export function SectionTitle({
+  children,
+  right,
+  className,
+}: {
+  children: ReactNode;
+  right?: ReactNode;
+  className?: string;
+}) {
+  return (
+    <View className={`min-h-6 flex-row items-center justify-between ${className ?? ''}`}>
+      <Text weight="semibold" accessibilityRole="header">
+        {children}
+      </Text>
+      {typeof right === 'string' ? (
+        <Text weight="semibold" tabular>
+          {right}
+        </Text>
+      ) : (
+        right
+      )}
+    </View>
   );
 }
 

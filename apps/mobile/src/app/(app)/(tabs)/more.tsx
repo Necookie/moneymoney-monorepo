@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import type { IconName } from '@/components/Icon';
 import { Screen } from '@/components/Screen';
 import { SyncIndicator } from '@/components/SyncIndicator';
-import { Card, Divider, Label, ListRow, Text } from '@/components/ui';
+import { Card, Divider, ListRow, SectionTitle, Text } from '@/components/ui';
 import { useLocalSettings } from '@/hooks/useLocalData';
 
 /** Mirrors the web sidebar order: Forecast, Budgets, Goals, Accounts, Insights, Settings. */
@@ -90,7 +90,7 @@ export default function MoreScreen() {
     <Screen title="More" right={<SyncIndicator />}>
       {activeSections.map((s) => (
         <View key={s.title} className="gap-1.5">
-          <Label className="px-1 pt-2">{s.title}</Label>
+          <SectionTitle className="pt-2">{s.title}</SectionTitle>
           <Card className="gap-0 py-1">
             {s.items.map((item, i) => (
               <View key={item.title}>
