@@ -8,7 +8,7 @@ simulations, budgets and savings goals — on the web and as a native Android ap
 
 | | |
 |---|---|
-| Web | https://moneymoney.dheynorlanda.me (Next.js on Cloudflare Workers) |
+| Web | https://moneymoney.dheynorlanda.me (Vite + React on Cloudflare Workers) |
 | API | https://api-moneymoney.dheynorlanda.me (Fastify + PostgreSQL on Coolify, via a dedicated Cloudflare Tunnel) |
 | Android | Expo / React Native APK (EAS Build) — iOS-ready codebase |
 | Currency / TZ | PHP (integer centavos) · Asia/Manila |
@@ -18,7 +18,7 @@ simulations, budgets and savings goals — on the web and as a native Android ap
 ```text
 apps/
   api/        Fastify 5 API — modular monolith (/api/v1), Clerk JWT auth, Drizzle, OpenAPI
-  web/        Next.js 16 App Router, Tailwind v4, TanStack Query, Recharts, Clerk, OpenNext
+  web/        Vite, React Router, Tailwind v4, TanStack Query, Recharts, Clerk
   mobile/     Expo SDK 58 / React Native, Expo Router, NativeWind, SQLite offline sync, Clerk
 packages/
   finance-engine/  Pure, deterministic forecasting engine (money, dates, recurrence, forecasts,

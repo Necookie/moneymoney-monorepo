@@ -9,7 +9,7 @@ flowchart LR
     A[Android app<br/>Expo / React Native<br/>SQLite offline store]
   end
   subgraph Cloudflare
-    WK[Worker: moneymoney-web<br/>Next.js via OpenNext<br/>moneymoney.dheynorlanda.me]
+    WK[Worker: moneymoney-web<br/>static app + download routes<br/>moneymoney.dheynorlanda.me]
     GW[Worker: moneymoney-api-gateway<br/>api-moneymoney.dheynorlanda.me]
     T[Tunnel: moneymoney-api<br/>Workers VPC service, no public hostname]
   end
@@ -35,7 +35,7 @@ flowchart LR
   BK -. optional off-server copy .-> R2[(Object storage)]
 ```
 
-- The **web app** renders on Cloudflare Workers (OpenNext adapter). It talks to the API from the
+- The **web app** is static files on Cloudflare Workers that run in the browser. It talks to the API from the
   browser with a Clerk session token; it holds no database credentials.
 - The **API** is reachable publicly only through the **`moneymoney-api-gateway` Worker**, which
   forwards to the API privately via a **Workers VPC service** bound to a **dedicated Cloudflare
