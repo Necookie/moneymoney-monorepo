@@ -7,6 +7,7 @@ import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AccountChips, CategoryChips, DateField } from '@/components/pickers';
 import { FeatureGate } from '@/components/FeatureDisabled';
+import { ScreenHeader } from '@/components/Screen';
 import { Button, Chip, Field, IconButton, Label, Row, Segmented, Text } from '@/components/ui';
 import { useLocalAccounts, useLocalCategories } from '@/hooks/useLocalData';
 import { errorMessage, getApi } from '@/lib/api';
@@ -150,13 +151,10 @@ function NewPlannedItemContent() {
         className="flex-1"
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-        <Row className="justify-between px-2 pt-1">
-          <IconButton icon="x" label="Close" onPress={() => router.back()} />
-          <Text weight="semibold" className="text-lg">
-            New planned item
-          </Text>
-          <View className="w-11" />
-        </Row>
+        <ScreenHeader
+          title="Plan item"
+          right={<IconButton icon="x" label="Close" onPress={() => router.back()} />}
+        />
         <ScrollView
           contentContainerClassName="gap-4 px-4 pb-6 pt-2"
           keyboardShouldPersistTaps="handled"
