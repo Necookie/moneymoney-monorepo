@@ -34,6 +34,8 @@ function Tile({
         weight={selected ? 'semibold' : 'regular'}
         className="text-center text-xs"
         numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.85}
         maxFontSizeMultiplier={1.2}
       >
         {label}
@@ -42,8 +44,8 @@ function Tile({
   );
 }
 
-/** "Food & Dining" doesn't fit a quarter of the screen; its first word does. */
-const shortName = (name: string) => name.split(' & ')[0] ?? name;
+/** Names that don't fit a quarter of the screen: "Food & Dining" → "Food". */
+const shortName = (name: string) => name.replace(/ & .*$/, '').replace(/^Other .*$/, 'Other');
 
 /** The three categories used most, plus a way to all of them. */
 export function CategoryTiles({
@@ -154,7 +156,7 @@ export function CategorySheet({
               <View key={i} className="flex-row gap-2">
                 {row.map((cell, j) =>
                   cell === 'blank' ? (
-                    <View key={`blank${j}`} className="flex-1" />
+                    <View key={`blank${j}`} className="flex-1 border-2 border-transparent px-1" />
                   ) : cell === 'none' ? (
                     <Tile
                       key="none"
