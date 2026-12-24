@@ -5,9 +5,10 @@ import { FlatList, RefreshControl, ScrollView, TextInput, View } from 'react-nat
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { DemoBanner } from '@/components/DemoBanner';
 import { Icon } from '@/components/Icon';
-import { SyncIndicator } from '@/components/SyncIndicator';
+import { ScreenHeader } from '@/components/Screen';
+import { SyncNotice } from '@/components/SyncNotice';
 import { TransactionRow } from '@/components/TransactionRow';
-import { Banner, Button, Chip, Divider, EmptyState, Row, SmallButton, Text } from '@/components/ui';
+import { Banner, Button, Chip, Divider, EmptyState, SmallButton, Text } from '@/components/ui';
 import { useLocalAccounts, useLocalCategories } from '@/hooks/useLocalData';
 import { useLocalQuery } from '@/hooks/useLocalQuery';
 import { queryTransactions, type TypeFilter } from '@/lib/db/queries';
@@ -71,12 +72,8 @@ export default function ActivityScreen() {
   return (
     <SafeAreaView edges={['top']} className="flex-1 bg-canvas">
       <DemoBanner />
-      <Row className="justify-between px-4 pb-2 pt-2">
-        <Text weight="semibold" className="text-2xl">
-          Transactions
-        </Text>
-        <SyncIndicator />
-      </Row>
+      <ScreenHeader title="Transactions" />
+      <SyncNotice />
       <View className="gap-2 px-4 pb-2">
         <View className="min-h-12 flex-row items-center gap-2 rounded-input border border-border-strong bg-card px-3">
           <Icon name="search" size={18} color={colors.muted} />

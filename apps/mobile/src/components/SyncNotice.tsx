@@ -32,33 +32,41 @@ export function describeSync(s: SyncStatus): SyncDisplay {
   return { label: 'Synced', icon: 'circle-check', tone: 'positive' };
 }
 
-const TONE = {
-  positive: { color: colors.positive, box: 'bg-positive-soft' },
-  warning: { color: colors.warning, box: 'bg-warning-soft' },
-  negative: { color: colors.negative, box: 'bg-negative-soft' },
-  muted: { color: colors.muted, box: 'bg-hover' },
-} as const;
-
-export function SyncIndicator() {
+/**
+ * Shown under the header only while something needs attention (offline, a rejected change, a
+ * sync that keeps failing). Changes that are simply on their way are marked on their own row.
+ */
+export function SyncNotice() {
   const status = useSyncStatus();
+  if (status.online && !status.failed && !status.lastError) return null;
   const d = describeSync(status);
-  const tone = TONE[d.tone];
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`Sync status: ${d.label}. Tap to sync now.`}
-      onPress={() => {
-        syncNow({ force: true }).catch(() => undefined);
-      }}
-      hitSlop={8}
-      className={`min-h-9 flex-row items-center gap-1.5 rounded-full px-3 ${tone.box}`}
-    >
-      <Icon name={d.icon} size={14} color={tone.color} strokeWidth={2} />
-      <View>
-        <Text weight="medium" className="text-xs" style={{ color: tone.color }}>
+    <View className="px-4 pb-2">
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Sync status: ${d.label}. Tap to sync now.`}
+        onPress={() => {
+          syncNow({ force: true }).catch(() => undefined);
+        }}
+        className="h-11 flex-row items-center gap-2 rounded-full bg-soft px-4 active:opacity-60"
+      >
+        <Icon
+          name={d.icon}
+          size={16}
+          color={d.tone === 'negative' ? colors.negative : colors.ink}
+          strokeWidth={2}
+        />
+        <Text
+          weight="medium"
+          numberOfLines={1}
+          className={`flex-1 text-xs ${d.tone === 'negative' ? 'text-negative' : 'text-ink'}`}
+        >
           {d.label}
         </Text>
-      </View>
-    </Pressable>
+        <Text weight="semibold" className="text-xs">
+          Sync now
+        </Text>
+      </Pressable>
+    </View>
   );
 }

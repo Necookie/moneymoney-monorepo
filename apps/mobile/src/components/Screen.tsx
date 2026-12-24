@@ -4,6 +4,7 @@ import { RefreshControl, ScrollView, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors } from '@/lib/theme';
 import { DemoBanner } from './DemoBanner';
+import { SyncNotice } from './SyncNotice';
 import { IconButton, Text } from './ui';
 
 /**
@@ -54,6 +55,7 @@ export function Screen({
         title={title}
         right={close ? <IconButton icon="x" label="Close" onPress={() => router.back()} /> : right}
       />
+      {close ? null : <SyncNotice />}
       <ScrollView
         className="flex-1"
         contentContainerClassName={`gap-4 px-4 ${contentClassName ?? ''}`}

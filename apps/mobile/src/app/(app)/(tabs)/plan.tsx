@@ -16,7 +16,6 @@ import { ConfidenceChip } from '@/components/finance';
 import { Icon } from '@/components/Icon';
 import { AccountChips, MonthCalendar } from '@/components/pickers';
 import { Screen } from '@/components/Screen';
-import { SyncIndicator } from '@/components/SyncIndicator';
 import {
   Banner,
   Button,
@@ -367,7 +366,6 @@ function PlanContent() {
   return (
     <Screen
       title="Financial calendar"
-      right={<SyncIndicator />}
       refreshing={refreshing}
       onRefresh={async () => {
         setRefreshing(true);

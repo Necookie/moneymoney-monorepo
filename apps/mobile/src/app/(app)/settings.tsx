@@ -10,7 +10,7 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Alert, View } from 'react-native';
 import { Screen } from '@/components/Screen';
-import { describeSync } from '@/components/SyncIndicator';
+import { describeSync } from '@/components/SyncNotice';
 import {
   Banner,
   Button,

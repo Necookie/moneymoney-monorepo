@@ -6,7 +6,6 @@ import { CashFlowChart } from '@/components/CashFlowChart';
 import { ConfidenceChip } from '@/components/finance';
 import { Icon } from '@/components/Icon';
 import { Screen } from '@/components/Screen';
-import { SyncIndicator } from '@/components/SyncIndicator';
 import { UpdateBanner } from '@/components/UpdateBanner';
 import {
   Banner,
@@ -82,7 +81,7 @@ export default function HomeScreen() {
   const t = today();
 
   return (
-    <Screen title="Overview" right={<SyncIndicator />} refreshing={refreshing} onRefresh={refresh}>
+    <Screen title="Overview" refreshing={refreshing} onRefresh={refresh}>
       <UpdateBanner />
       {dashboard.data?.fromCache ? (
         <Banner

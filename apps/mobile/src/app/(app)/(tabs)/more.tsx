@@ -3,7 +3,6 @@ import { router, type Href } from 'expo-router';
 import { View } from 'react-native';
 import type { IconName } from '@/components/Icon';
 import { Screen } from '@/components/Screen';
-import { SyncIndicator } from '@/components/SyncIndicator';
 import { Card, Divider, ListRow, SectionTitle, Text } from '@/components/ui';
 import { useLocalSettings } from '@/hooks/useLocalData';
 
@@ -87,7 +86,7 @@ export default function MoreScreen() {
   })).filter((s) => s.items.length > 0);
 
   return (
-    <Screen title="More" right={<SyncIndicator />}>
+    <Screen title="More">
       {activeSections.map((s) => (
         <View key={s.title} className="gap-1.5">
           <SectionTitle className="pt-2">{s.title}</SectionTitle>
