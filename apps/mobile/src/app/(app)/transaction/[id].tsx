@@ -41,7 +41,7 @@ import {
   type EntryDraft,
 } from '@/lib/entryDraft';
 import { addedText, deleteEffect } from '@/lib/entryText';
-import { formatDate, today, TYPE_LABEL, weekdayDate } from '@/lib/format';
+import { formatDate, formatMoney, today, TYPE_LABEL, weekdayDate } from '@/lib/format';
 import { pickFields } from '@/lib/sync/mutations';
 import {
   addTransaction,
@@ -236,14 +236,14 @@ function EditEntry({ tx }: { tx: LocalTransaction }) {
 
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`Edit amount, ${sign}${formatAmountInput(draft.amount)}`}
+          accessibilityLabel={`Edit amount, ${sign}${formatMoney(draftAmount(draft))}`}
           disabled={!editable}
           onPress={() => setSheet('amount')}
           className="items-center justify-center active:opacity-60"
           style={{ height: 60 }}
         >
           <Text weight="semibold" tabular className="text-4xl" numberOfLines={1}>
-            {editable ? `${sign}${formatAmountInput(draft.amount)}` : displayAmount(tx).text}
+            {editable ? `${sign}${formatMoney(draftAmount(draft))}` : displayAmount(tx).text}
           </Text>
         </Pressable>
 
