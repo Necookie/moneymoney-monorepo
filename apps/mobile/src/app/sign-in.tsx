@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { GoogleMark } from '@/components/GoogleMark';
+import { Logo } from '@/components/Logo';
 import { Banner, Button, Field, Text } from '@/components/ui';
 import { colors } from '@/lib/theme';
 
@@ -158,21 +159,20 @@ export default function SignInScreen() {
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         <ScrollView
-          contentContainerClassName="flex-grow justify-between px-6 pb-8 pt-16"
+          contentContainerClassName="flex-grow justify-between px-4 pb-8 pt-6"
           keyboardShouldPersistTaps="handled"
         >
-          <View className="gap-3 rounded-card-lg bg-ink p-6">
-            <Text
-              weight="semibold"
-              className="text-display text-canvas"
-              style={{ letterSpacing: -1 }}
-            >
-              money money
-              <Text weight="semibold" className="text-display text-accent">
-                .
+          <View
+            className="justify-between bg-ink"
+            style={{ aspectRatio: 358 / 226, borderRadius: 20, padding: 22 }}
+          >
+            <Logo height={28} color={colors.card} periodColor={colors.accent} />
+            <View>
+              <Text weight="semibold" className="text-2xl text-card">
+                Money Money
               </Text>
-            </Text>
-            <Text className="text-lg text-on-dark">Know your money before you spend it.</Text>
+              <Text className="text-on-dark">Know your money before you spend it.</Text>
+            </View>
           </View>
 
           <View className="gap-4 py-10">
@@ -184,12 +184,10 @@ export default function SignInScreen() {
                   accessibilityState={{ disabled: googleBusy || busy, busy: googleBusy }}
                   disabled={googleBusy || busy}
                   onPress={continueWithGoogle}
-                  className={`h-14 flex-row items-center justify-center gap-3 rounded-button border border-border-strong bg-card px-4 ${googleBusy || busy ? 'opacity-50' : 'active:opacity-80'}`}
+                  className={`h-12 flex-row items-center justify-center gap-3 rounded-button border border-border-strong bg-card px-4 ${googleBusy || busy ? 'opacity-50' : 'active:opacity-80'}`}
                 >
                   {googleBusy ? <ActivityIndicator color={colors.ink} /> : <GoogleMark />}
-                  <Text weight="semibold" className="text-lg">
-                    Continue with Google
-                  </Text>
+                  <Text weight="semibold">Continue with Google</Text>
                 </Pressable>
                 <View className="flex-row items-center gap-3">
                   <View className="h-px flex-1 bg-border" />
