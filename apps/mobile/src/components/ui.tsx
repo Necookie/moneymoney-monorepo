@@ -691,9 +691,12 @@ export function ListRow({
   icon,
   onPress,
   chevron = !!onPress,
+  alert,
 }: {
   title: string;
   subtitle?: string;
+  /** The subtitle says something is wrong (overdue). */
+  alert?: boolean;
   right?: ReactNode;
   icon?: IconName;
   onPress?: () => void;
@@ -707,7 +710,7 @@ export function ListRow({
           {title}
         </Text>
         {subtitle ? (
-          <Text className="text-xs text-muted" numberOfLines={2}>
+          <Text className={`text-xs ${alert ? 'text-negative' : 'text-muted'}`} numberOfLines={2}>
             {subtitle}
           </Text>
         ) : null}
