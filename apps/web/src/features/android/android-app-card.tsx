@@ -9,7 +9,7 @@ import type { AndroidReleaseCatalog } from '../../../worker/android-releases';
 import { QrCode } from './qr-code';
 
 /** Stable link to the newest APK — what every QR code encodes. */
-export const INSTALL_LINK = 'https://moneymoney.dheynorlanda.me/download/android';
+export const INSTALL_LINK = 'https://mm.dheynorlanda.me/download/android';
 
 function formatSize(bytes: number): string {
   return bytes >= 1_048_576
