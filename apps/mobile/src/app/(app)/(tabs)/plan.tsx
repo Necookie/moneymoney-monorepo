@@ -30,6 +30,7 @@ import {
   Segmented,
   Sheet,
   Skeleton,
+  SmallButton,
   Text,
 } from '@/components/ui';
 import { FeatureGate } from '@/components/FeatureDisabled';
@@ -132,9 +133,9 @@ function ReminderPrompt() {
       body="A local notification at 9:00 AM the day before each planned payment. Nothing leaves your phone."
       action={
         <>
-          <Button
+          <SmallButton
             label="Turn on"
-            variant="primary"
+            onSoft
             onPress={async () => {
               const perm = await Notif.requestPermission();
               if (perm !== 'granted') return setState('denied');
@@ -144,7 +145,7 @@ function ReminderPrompt() {
               setState('hidden');
             }}
           />
-          <Button label="Not now" variant="ghost" onPress={() => setState('hidden')} />
+          <SmallButton label="Not now" onSoft onPress={() => setState('hidden')} />
         </>
       }
     />

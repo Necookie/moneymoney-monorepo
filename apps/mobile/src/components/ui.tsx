@@ -213,6 +213,41 @@ export function Button({
   );
 }
 
+/** 30px pill inside a 44px tap area, for actions that sit in a row. `onSoft` = on a gray panel. */
+export function SmallButton({
+  label,
+  onPress,
+  onSoft,
+  disabled,
+  accessibilityLabel,
+}: {
+  label: string;
+  onPress?: () => void;
+  onSoft?: boolean;
+  disabled?: boolean;
+  accessibilityLabel?: string;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel ?? label}
+      accessibilityState={{ disabled: !!disabled }}
+      disabled={disabled}
+      onPress={onPress}
+      className={`h-11 justify-center ${disabled ? 'opacity-50' : 'active:opacity-60'}`}
+    >
+      <View
+        className={`justify-center rounded-full px-3 ${onSoft ? 'bg-card' : 'bg-soft'}`}
+        style={{ height: 30 }}
+      >
+        <Text weight="semibold" className="text-xs">
+          {label}
+        </Text>
+      </View>
+    </Pressable>
+  );
+}
+
 export function IconButton({
   icon,
   label,
@@ -464,7 +499,7 @@ export function ErrorCard({ message, onRetry }: { message: string; onRetry?: () 
       icon="circle-alert"
       title="Couldn't load this"
       body={message}
-      action={onRetry ? <Button label="Try again" variant="secondary" onPress={onRetry} /> : null}
+      action={onRetry ? <SmallButton label="Try again" onSoft onPress={onRetry} /> : null}
     />
   );
 }

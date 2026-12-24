@@ -7,7 +7,7 @@ import { DemoBanner } from '@/components/DemoBanner';
 import { Icon } from '@/components/Icon';
 import { SyncIndicator } from '@/components/SyncIndicator';
 import { TransactionRow } from '@/components/TransactionRow';
-import { Banner, Button, Chip, Divider, EmptyState, Row, Text } from '@/components/ui';
+import { Banner, Button, Chip, Divider, EmptyState, Row, SmallButton, Text } from '@/components/ui';
 import { useLocalAccounts, useLocalCategories } from '@/hooks/useLocalData';
 import { useLocalQuery } from '@/hooks/useLocalQuery';
 import { countByType, queryTransactions, type TypeFilter } from '@/lib/db/queries';
@@ -131,7 +131,7 @@ export default function ActivityScreen() {
                   `${n.kind === 'conflict' ? 'Kept the server copy' : 'Rejected'} — ${n.message}`,
               )
               .join('\n')}
-            action={<Button label="Dismiss" variant="secondary" onPress={() => dismissNotices()} />}
+            action={<SmallButton label="Dismiss" onSoft onPress={() => dismissNotices()} />}
           />
         </View>
       ) : null}

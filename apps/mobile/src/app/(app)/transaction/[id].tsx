@@ -3,7 +3,17 @@ import { useState } from 'react';
 import { Alert, View } from 'react-native';
 import { Screen } from '@/components/Screen';
 import { displayAmount, SyncBadge } from '@/components/TransactionRow';
-import { Banner, Button, Card, Divider, EmptyState, Label, Row, Text } from '@/components/ui';
+import {
+  Banner,
+  Button,
+  Card,
+  Divider,
+  EmptyState,
+  Label,
+  Row,
+  SmallButton,
+  Text,
+} from '@/components/ui';
 import { useLocalAccounts, useLocalCategories } from '@/hooks/useLocalData';
 import { useLocalQuery } from '@/hooks/useLocalQuery';
 import { formatDate, TYPE_LABEL } from '@/lib/format';
@@ -110,10 +120,10 @@ export default function TransactionDetailScreen() {
           body={`${row.syncError ?? 'Unknown reason'}. Fix it and retry, or discard the local change.`}
           action={
             <>
-              <Button label="Retry" variant="secondary" onPress={() => retryTransaction(row.id)} />
-              <Button
+              <SmallButton label="Retry" onSoft onPress={() => retryTransaction(row.id)} />
+              <SmallButton
                 label="Discard"
-                variant="link"
+                onSoft
                 onPress={async () => {
                   await discardTransactionChanges(row.id);
                   router.back();
