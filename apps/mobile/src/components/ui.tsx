@@ -703,7 +703,7 @@ export function ListRow({
   chevron?: boolean;
 }) {
   const body = (
-    <View className="min-h-14 flex-row items-center gap-3 py-2">
+    <View className={`flex-row items-center gap-3 ${subtitle ? 'min-h-14 py-2' : 'min-h-12 py-1'}`}>
       {icon ? <RoundIcon name={icon} /> : null}
       <View className="flex-1">
         <Text weight="medium" numberOfLines={1}>
