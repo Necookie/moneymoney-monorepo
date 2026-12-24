@@ -1,22 +1,15 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
-import { Screen } from '@/components/Screen';
 import { FeatureGate } from '@/components/FeatureDisabled';
 import { ACCOUNT_TYPE_LABEL, NewAccountSheet } from '@/components/NewAccountSheet';
-import {
-  Button,
-  Card,
-  Divider,
-  EmptyState,
-  Label,
-  Money,
-  Row,
-  SectionTitle,
-  Text,
-} from '@/components/ui';
+import { Screen } from '@/components/Screen';
+import { Button, EmptyState, ListRow, MainNumber, SectionTitle, Text } from '@/components/ui';
 import { useLocalAccounts } from '@/hooks/useLocalData';
-import { formatMoney, timeAgo } from '@/lib/format';
-import { syncNow, useSyncStatus } from '@/lib/sync/runtime';
+import { accountIcon } from '@/lib/entryIcons';
+import { formatMoney } from '@/lib/format';
+import type { AccountWithLocal } from '@/lib/sync/balances';
+import { syncNow } from '@/lib/sync/runtime';
 
 export default function AccountsScreen() {
   return (
@@ -32,25 +25,63 @@ export default function AccountsScreen() {
   );
 }
 
+function AccountRow({ account }: { account: AccountWithLocal }) {
+  const details = [
+    ACCOUNT_TYPE_LABEL[account.type],
+    account.isDemo ? 'demo' : null,
+    account.unsyncedDelta !== 0
+      ? `${formatMoney(account.unsyncedDelta, { signed: true })} not synced yet`
+      : null,
+  ].filter(Boolean);
+  return (
+    <ListRow
+      icon={accountIcon(account.type)}
+      title={account.name}
+      subtitle={details.join(' · ')}
+      right={formatMoney(account.balance)}
+    />
+  );
+}
+
+function AccountGroup({
+  title,
+  total,
+  accounts,
+}: {
+  title: string;
+  total: number;
+  accounts: AccountWithLocal[];
+}) {
+  if (!accounts.length) return null;
+  return (
+    <View className="gap-1">
+      <SectionTitle right={formatMoney(total)}>{title}</SectionTitle>
+      <View>
+        {accounts.map((a) => (
+          <AccountRow key={a.id} account={a} />
+        ))}
+      </View>
+    </View>
+  );
+}
+
 function AccountsContent() {
   const local = useLocalAccounts();
-  const status = useSyncStatus();
   const [creating, setCreating] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const accounts = local.data?.accounts ?? [];
+  // Archived accounts still count toward the net balance, so they stay visible in their own group.
   const open = accounts.filter((a) => !a.archived);
+  const have = open.filter((a) => a.type !== 'credit');
+  const owe = open.filter((a) => a.type === 'credit');
   const archived = accounts.filter((a) => a.archived);
-
-  let assets = 0;
-  let liabilities = 0;
-  for (const a of accounts) {
-    if (a.type === 'credit') liabilities -= a.balance;
-    else assets += a.balance;
-  }
+  const sum = (list: AccountWithLocal[]) => list.reduce((total, a) => total + a.balance, 0);
+  const unsynced = local.data?.unsyncedCount ?? 0;
 
   return (
     <Screen
       title="Accounts"
+      contentClassName="gap-5"
       refreshing={refreshing}
       onRefresh={async () => {
         setRefreshing(true);
@@ -61,23 +92,37 @@ function AccountsContent() {
         }
       }}
     >
-      <Card className="gap-2">
-        <Label>Net position</Label>
-        <Money value={local.data?.net ?? 0} className="text-3xl" tone="auto" weight="semibold" />
-        <Row className="gap-4">
-          <Text className="text-sm text-muted">Assets {formatMoney(assets)}</Text>
-          <Text className="text-sm text-muted">Owed {formatMoney(liabilities)}</Text>
-        </Row>
-        {local.data?.unsyncedCount ? (
-          <Text className="text-xs text-warning">
-            Includes {local.data.unsyncedCount} unsynced change
-            {local.data.unsyncedCount === 1 ? '' : 's'} from this phone.
-          </Text>
-        ) : null}
-        <Text className="text-xs text-muted">
-          Server balances as of the last sync ({timeAgo(status.lastSyncedAt)}).
-        </Text>
-      </Card>
+      <MainNumber
+        label="Net balance"
+        value={local.data?.net}
+        caption={
+          <>
+            <Text className="text-xs text-muted">Recorded money only, no planned items</Text>
+            {unsynced ? (
+              <Text className="text-xs text-muted">
+                Includes {unsynced} change{unsynced === 1 ? '' : 's'} not synced yet
+              </Text>
+            ) : null}
+          </>
+        }
+      />
+
+      <View className="flex-row gap-2.5">
+        <Button
+          label="Transfer"
+          variant="secondary"
+          icon="arrow-left-right"
+          className="flex-1"
+          onPress={() => router.push('/quick-add?type=transfer')}
+        />
+        <Button
+          label="Add account"
+          variant="secondary"
+          icon="plus"
+          className="flex-1"
+          onPress={() => setCreating(true)}
+        />
+      </View>
 
       {!local.loading && accounts.length === 0 ? (
         <EmptyState
@@ -87,50 +132,10 @@ function AccountsContent() {
         />
       ) : null}
 
-      {open.length ? (
-        <Card className="gap-0 py-1">
-          {open.map((a, i) => (
-            <View key={a.id}>
-              {i > 0 ? <Divider /> : null}
-              <Row className="min-h-16 justify-between gap-3 py-2">
-                <View className="flex-1">
-                  <Text weight="medium" numberOfLines={1}>
-                    {a.name}
-                  </Text>
-                  <Text className="text-sm text-muted">
-                    {ACCOUNT_TYPE_LABEL[a.type]}
-                    {a.isDemo ? ' · demo' : ''}
-                  </Text>
-                </View>
-                <View className="items-end">
-                  <Money value={a.balance} tone={a.balance < 0 ? 'negative' : 'ink'} />
-                  {a.unsyncedDelta !== 0 ? (
-                    <Text tabular className="text-xs text-warning">
-                      {formatMoney(a.unsyncedDelta, { signed: true })} unsynced
-                    </Text>
-                  ) : null}
-                </View>
-              </Row>
-            </View>
-          ))}
-        </Card>
-      ) : null}
+      <AccountGroup title="You have" total={sum(have)} accounts={have} />
+      <AccountGroup title="You owe" total={-sum(owe)} accounts={owe} />
+      <AccountGroup title="Archived" total={sum(archived)} accounts={archived} />
 
-      {archived.length ? (
-        <>
-          <SectionTitle className="pt-2">Archived</SectionTitle>
-          <Card className="gap-0 py-1">
-            {archived.map((a) => (
-              <Row key={a.id} className="min-h-12 justify-between py-2">
-                <Text className="text-muted">{a.name}</Text>
-                <Money value={a.balance} tone="muted" />
-              </Row>
-            ))}
-          </Card>
-        </>
-      ) : null}
-
-      <Button label="Add account" variant="primary" icon="plus" onPress={() => setCreating(true)} />
       <NewAccountSheet visible={creating} onClose={() => setCreating(false)} />
     </Screen>
   );
