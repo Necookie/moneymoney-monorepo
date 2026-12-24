@@ -1,6 +1,6 @@
 import type { Account, Category, Transaction, TransactionPage } from '@mm/api-client';
 import type { TransactionType } from '@mm/types';
-import { formatMoney } from '@mm/finance-engine';
+import { addDays, frequentCategories } from '@mm/finance-engine';
 import { useMutation, useQueryClient, type InfiniteData } from '@tanstack/react-query';
 import { Link } from 'react-router';
 import {
@@ -13,7 +13,8 @@ import {
   type ReactNode,
 } from 'react';
 import { toast } from 'sonner';
-import { AccountSelect, CategorySelect, DateInput, MoneyInput } from '@/components/form-controls';
+import { AccountSelect, DateInput } from '@/components/form-controls';
+import { Icon } from '@/components/icons/icon';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogBody, DialogContent, DialogFooter } from '@/components/ui/dialog';
 import { Field } from '@/components/ui/field';
@@ -22,8 +23,17 @@ import { Segmented } from '@/components/ui/misc';
 import { useApi } from '@/lib/api';
 import { moneyToInput, parseTags, readMoney, TRANSACTION_TYPE_LABEL } from '@/lib/format';
 import { ErrorState, SkeletonRows } from '@/components/states';
-import { invalidateFinancial, qk, useAccounts, useLookups, useToday } from '@/lib/queries';
-import { newId } from '@/lib/utils';
+import { categoryIcon } from '@/lib/entry-icons';
+import { readLastAccount, rememberLastAccount } from '@/lib/last-account';
+import {
+  invalidateFinancial,
+  qk,
+  useAccounts,
+  useLookups,
+  useToday,
+  useTransactionsBetween,
+} from '@/lib/queries';
+import { cn, newId } from '@/lib/utils';
 
 interface DialogState {
   open: boolean;
@@ -71,22 +81,18 @@ export function TransactionDialogProvider({ children }: { children: ReactNode })
   );
 }
 
-const TYPE_OPTIONS: ReadonlyArray<{ value: TransactionType; label: string }> = [
-  { value: 'expense', label: 'Expense' },
-  { value: 'income', label: 'Income' },
-  { value: 'transfer', label: 'Transfer' },
-  { value: 'refund', label: 'Refund' },
-  { value: 'adjustment', label: 'Adjustment' },
-];
+const MAIN_TYPES: readonly TransactionType[] = ['expense', 'income', 'transfer'];
+const RARE_TYPES: readonly TransactionType[] = ['refund', 'adjustment'];
 
-const TYPE_HINT: Record<TransactionType, string> = {
-  expense: 'Money you spent.',
-  income: 'Money you received (salary, freelance, gifts…).',
-  transfer: 'Moving money between your own accounts — never counted as income or spending.',
-  refund: 'Money returned for an earlier expense; it reduces spending in its category.',
-  adjustment:
-    'Corrects an account balance to match reality. Use a negative amount to reduce the balance.',
+/** Only the kinds whose effect isn't obvious are explained. */
+const TYPE_HINT: Partial<Record<TransactionType, string>> = {
+  transfer: 'Between your own accounts. Not counted as income or spending.',
+  refund: 'Money back from an earlier expense. Lowers spending in its category.',
+  adjustment: 'Corrects a balance. Use a minus to lower it.',
 };
+
+/** Category tiles shown before "More". */
+const TILES = 3;
 
 type Errors = Partial<Record<'amount' | 'accountId' | 'counterAccountId' | 'occurredOn', string>>;
 
@@ -107,7 +113,7 @@ function TransactionForm({
   const accountsQuery = useAccounts();
   const { accounts, categories, isLoading } = useLookups();
   const activeAccounts = accounts.filter((a) => !a.archived);
-  const title = editing ? 'Edit transaction' : 'Add transaction';
+  const title = editing ? 'Edit entry' : 'Add';
 
   if (accountsQuery.isError) {
     return (
@@ -136,7 +142,7 @@ function TransactionForm({
 
   if (accounts.length > 0 && activeAccounts.length === 0 && !editing) {
     return (
-      <DialogContent title="Add transaction">
+      <DialogContent title="Add">
         <DialogBody>
           <p className="text-sm text-muted">
             All accounts are archived. Unarchive or add an account first.
@@ -155,11 +161,11 @@ function TransactionForm({
 
   if (accounts.length === 0) {
     return (
-      <DialogContent title="Add transaction" description="Transactions belong to an account.">
+      <DialogContent title="Add" description="Every entry belongs to an account.">
         <DialogBody>
           <p className="text-sm text-muted">
             Add your first account (cash, bank, e-wallet, savings or credit card) before recording
-            transactions.
+            money.
           </p>
         </DialogBody>
         <DialogFooter>
@@ -205,7 +211,11 @@ function TransactionFormBody({
   const [type, setType] = useState<TransactionType>(editing?.type ?? defaults?.type ?? 'expense');
   const [amount, setAmount] = useState(moneyToInput(editing?.amount));
   const [accountId, setAccountId] = useState(
-    editing?.accountId ?? defaults?.accountId ?? activeAccounts[0]?.id ?? '',
+    editing?.accountId ??
+      defaults?.accountId ??
+      activeAccounts.find((a) => a.id === readLastAccount())?.id ??
+      activeAccounts[0]?.id ??
+      '',
   );
   const [counterAccountId, setCounterAccountId] = useState(editing?.counterAccountId ?? '');
   const [categoryId, setCategoryId] = useState(editing?.categoryId ?? defaults?.categoryId ?? '');
@@ -214,9 +224,19 @@ function TransactionFormBody({
   const [tags, setTags] = useState((editing?.tags ?? []).join(', '));
   const [notes, setNotes] = useState(editing?.notes ?? '');
   const [errors, setErrors] = useState<Errors>({});
+  const [showMore, setShowMore] = useState(
+    !!editing && (editing.tags.length > 0 || !!editing.notes),
+  );
 
   const categoryKind =
     type === 'income' ? 'income' : type === 'transfer' || type === 'adjustment' ? null : 'expense';
+
+  // Runs after the dialog has closed, so it must not depend on this form staying mounted.
+  const undo = useMutation({
+    mutationFn: (id: string) => api.transactions.remove(id),
+    onSuccess: () => toast('Entry removed'),
+    onSettled: () => invalidateFinancial(qc),
+  });
 
   const save = useMutation({
     mutationFn: async (body: Parameters<typeof api.transactions.create>[0]) => {
@@ -268,9 +288,14 @@ function TransactionFormBody({
       ctx?.snapshot.forEach(([key, data]) => qc.setQueryData(key, data));
     },
     onSuccess: (tx) => {
-      toast.success(editing ? 'Transaction updated' : 'Transaction added', {
-        description: `${TRANSACTION_TYPE_LABEL[tx.type]} · ${formatMoney(tx.amount)}`,
-      });
+      const kind = TRANSACTION_TYPE_LABEL[tx.type];
+      if (editing) toast('Changes saved');
+      else {
+        rememberLastAccount(tx.accountId);
+        toast(`${kind} saved`, {
+          action: { label: 'Undo', onClick: () => undo.mutate(tx.id) },
+        });
+      }
       onDone();
     },
     onSettled: () => invalidateFinancial(qc),
@@ -291,7 +316,7 @@ function TransactionFormBody({
     // Actual ≠ projected: future money belongs in the planner (the picker's `max` is only a hint
     // and typed dates bypass it). Existing future-dated rows can still be edited as-is.
     else if (occurredOn > today && occurredOn !== editing?.occurredOn)
-      next.occurredOn = "Can't be in the future — plan it in the Financial Calendar instead";
+      next.occurredOn = "Can't be in the future. Plan it in the Calendar instead";
     setErrors(next);
     if (Object.keys(next).length > 0 || !parsed.ok) return;
 
@@ -309,50 +334,50 @@ function TransactionFormBody({
     });
   }
 
+  function changeType(next: TransactionType) {
+    setType(next);
+    setCategoryId('');
+    setErrors({});
+  }
+
   return (
-    <DialogContent
-      title={editing ? 'Edit transaction' : 'Add transaction'}
-      description={TYPE_HINT[type]}
-    >
+    <DialogContent title={editing ? 'Edit entry' : 'Add'}>
       <form onSubmit={submit} noValidate>
         <DialogBody>
           <Segmented
-            label="Transaction type"
+            label="Kind of entry"
             value={type}
-            onChange={(t) => {
-              setType(t);
-              setCategoryId('');
-              setErrors({});
-            }}
-            options={TYPE_OPTIONS}
-            size="sm"
-            className="self-start"
+            onChange={changeType}
+            options={(RARE_TYPES.includes(type) ? [...MAIN_TYPES, type] : MAIN_TYPES).map((t) => ({
+              value: t,
+              label: TRANSACTION_TYPE_LABEL[t],
+            }))}
           />
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Amount" htmlFor="tx-amount" error={errors.amount}>
-              <MoneyInput
-                id="tx-amount"
-                autoFocus
-                value={amount}
-                allowNegative={type === 'adjustment'}
-                aria-invalid={!!errors.amount}
-                onChange={(e) => setAmount(e.target.value)}
-              />
-            </Field>
-            <Field label="Date" htmlFor="tx-date" error={errors.occurredOn}>
-              <DateInput
-                id="tx-date"
-                value={occurredOn}
-                max={today}
-                onChange={(e) => setOccurredOn(e.target.value)}
-              />
-            </Field>
-          </div>
+          <AmountEntry
+            value={amount}
+            onChange={setAmount}
+            allowNegative={type === 'adjustment'}
+            error={errors.amount}
+            hint={TYPE_HINT[type]}
+          />
+
+          {categoryKind ? (
+            <CategoryTiles
+              key={categoryKind}
+              type={type}
+              today={today}
+              categories={categories.filter(
+                (c) => c.kind === categoryKind && (!c.archived || c.id === categoryId),
+              )}
+              value={categoryId}
+              onChange={setCategoryId}
+            />
+          ) : null}
 
           <div className="grid gap-4 sm:grid-cols-2">
             <Field
-              label={type === 'transfer' ? 'From account' : 'Account'}
+              label={type === 'transfer' ? 'From' : 'Account'}
               htmlFor="tx-account"
               error={errors.accountId}
             >
@@ -365,66 +390,218 @@ function TransactionFormBody({
               />
             </Field>
             {type === 'transfer' ? (
-              <Field label="To account" htmlFor="tx-counter" error={errors.counterAccountId}>
+              <Field label="To" htmlFor="tx-counter" error={errors.counterAccountId}>
                 <AccountSelect
                   id="tx-counter"
                   accounts={accounts.filter((a) => a.id !== accountId)}
                   value={counterAccountId}
                   onChange={setCounterAccountId}
-                  placeholder="Choose destination"
-                />
-              </Field>
-            ) : categoryKind ? (
-              <Field label="Category" htmlFor="tx-category">
-                <CategorySelect
-                  id="tx-category"
-                  categories={categories}
-                  kind={categoryKind}
-                  value={categoryId}
-                  onChange={setCategoryId}
+                  placeholder="Choose account"
                 />
               </Field>
             ) : null}
+            <Field label="Date" htmlFor="tx-date" error={errors.occurredOn}>
+              <DateInput
+                id="tx-date"
+                value={occurredOn}
+                max={today}
+                onChange={(e) => setOccurredOn(e.target.value)}
+              />
+            </Field>
+            <Field
+              label="Description"
+              htmlFor="tx-desc"
+              optional
+              className={type === 'transfer' ? undefined : 'sm:col-span-2'}
+            >
+              <Input
+                id="tx-desc"
+                value={description}
+                maxLength={200}
+                placeholder={type === 'transfer' ? 'Move to savings' : 'Groceries at SM'}
+                onChange={(e) => setDescription(e.target.value)}
+              />
+            </Field>
           </div>
 
-          <Field label="Description" htmlFor="tx-desc" optional>
-            <Input
-              id="tx-desc"
-              value={description}
-              maxLength={200}
-              placeholder={type === 'transfer' ? 'e.g. Move to savings' : 'e.g. Groceries at SM'}
-              onChange={(e) => setDescription(e.target.value)}
-            />
-          </Field>
-
-          <Field
-            label="Tags"
-            htmlFor="tx-tags"
-            optional
-            hint="Separate with commas, e.g. trip, work"
-          >
-            <Input id="tx-tags" value={tags} onChange={(e) => setTags(e.target.value)} />
-          </Field>
-
-          <Field label="Notes" htmlFor="tx-notes" optional>
-            <Textarea
-              id="tx-notes"
-              rows={2}
-              maxLength={2000}
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-            />
-          </Field>
+          {showMore ? (
+            <>
+              <Field label="Tags" htmlFor="tx-tags" optional hint="Separate with commas">
+                <Input id="tx-tags" value={tags} onChange={(e) => setTags(e.target.value)} />
+              </Field>
+              <Field label="Notes" htmlFor="tx-notes" optional>
+                <Textarea
+                  id="tx-notes"
+                  rows={2}
+                  maxLength={2000}
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                />
+              </Field>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-[12px] text-muted">Other kinds</span>
+                {RARE_TYPES.map((t) => (
+                  <Button key={t} size="sm" disabled={type === t} onClick={() => changeType(t)}>
+                    {TRANSACTION_TYPE_LABEL[t]}
+                  </Button>
+                ))}
+              </div>
+            </>
+          ) : (
+            <Button
+              variant="link"
+              size="sm"
+              className="self-start"
+              onClick={() => setShowMore(true)}
+            >
+              Tags, notes, refund or adjustment
+            </Button>
+          )}
         </DialogBody>
         <DialogFooter>
-          <Button variant="secondary" onClick={onDone}>
-            Cancel
-          </Button>
-          <Button type="submit" variant="primary" disabled={save.isPending}>
-            {save.isPending ? 'Saving…' : editing ? 'Save changes' : 'Add transaction'}
+          <Button
+            type="submit"
+            variant="primary"
+            size="lg"
+            className="w-full"
+            disabled={save.isPending}
+          >
+            {save.isPending
+              ? 'Saving…'
+              : editing
+                ? 'Save changes'
+                : `Save ${TRANSACTION_TYPE_LABEL[type].toLowerCase()}`}
           </Button>
         </DialogFooter>
       </form>
     </DialogContent>
+  );
+}
+
+/** The amount, large and centered. It has the cursor when the dialog opens. */
+function AmountEntry({
+  value,
+  onChange,
+  allowNegative,
+  error,
+  hint,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  allowNegative: boolean;
+  error?: string;
+  hint?: string;
+}) {
+  const note = error ?? hint;
+  return (
+    <div className="py-2 text-center">
+      <label
+        className={cn(
+          'tabular flex cursor-text items-baseline justify-center text-[36px] leading-11 font-semibold tracking-[-0.04em]',
+          !value && 'text-subtle',
+        )}
+      >
+        <span aria-hidden>₱</span>
+        <span className="sr-only">Amount</span>
+        <input
+          autoFocus
+          type="text"
+          // The decimal keypad has no minus key, so adjustments get the full keyboard.
+          inputMode={allowNegative ? 'text' : 'decimal'}
+          autoComplete="off"
+          placeholder="0"
+          maxLength={16}
+          value={value}
+          aria-invalid={!!error}
+          aria-describedby={note ? 'tx-amount-note' : undefined}
+          onChange={(e) => onChange(e.target.value)}
+          // Grows with the text so the sign and digits stay centered together.
+          style={{ width: `${Math.max(1, value.length) + 0.3}ch` }}
+          className="min-w-0 border-0 bg-transparent p-0 text-ink outline-none placeholder:text-subtle"
+        />
+      </label>
+      {note ? (
+        <p
+          id="tx-amount-note"
+          role={error ? 'alert' : undefined}
+          className={cn('mt-1 text-[12px] leading-4', error ? 'text-negative' : 'text-muted')}
+        >
+          {note}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+/** The most used categories first; the rest open in place. */
+function CategoryTiles({
+  type,
+  today,
+  categories,
+  value,
+  onChange,
+}: {
+  type: TransactionType;
+  today: string;
+  categories: Category[];
+  value: string;
+  onChange: (id: string) => void;
+}) {
+  const since = addDays(today, -90);
+  const recent = useTransactionsBetween(since, today);
+  const [all, setAll] = useState(false);
+  const sorted = useMemo(() => {
+    const order = frequentCategories(
+      recent.data ?? [],
+      type === 'refund' ? 'expense' : type,
+      since,
+    );
+    const rank = (c: Category) => {
+      const i = order.indexOf(c.id);
+      return i < 0 ? order.length : i;
+    };
+    return [...categories].sort((a, b) => rank(a) - rank(b));
+  }, [recent.data, categories, type, since]);
+
+  const collapsible = sorted.length > TILES + 1;
+  let shown = sorted;
+  if (collapsible && !all) {
+    shown = sorted.slice(0, TILES);
+    const chosen = sorted.find((c) => c.id === value);
+    if (chosen && !shown.includes(chosen)) shown = [...shown.slice(0, TILES - 1), chosen];
+  }
+  const tile =
+    'flex h-[72px] min-w-0 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-input px-1 text-[12px] leading-4 transition-colors';
+  return (
+    <div role="group" aria-label="Category" className="grid grid-cols-4 gap-2">
+      {shown.map((c) => {
+        const active = c.id === value;
+        return (
+          <button
+            key={c.id}
+            type="button"
+            aria-pressed={active}
+            onClick={() => onChange(active ? '' : c.id)}
+            className={cn(
+              tile,
+              active ? 'bg-ink font-semibold text-canvas' : 'bg-soft hover:bg-border',
+            )}
+          >
+            <Icon name={categoryIcon(c)} size={20} />
+            <span className="max-w-full truncate">{c.name}</span>
+          </button>
+        );
+      })}
+      {collapsible && !all ? (
+        <button
+          type="button"
+          onClick={() => setAll(true)}
+          className={cn(tile, 'bg-soft hover:bg-border')}
+        >
+          <Icon name="ellipsis" size={20} />
+          More
+        </button>
+      ) : null}
+    </div>
   );
 }
