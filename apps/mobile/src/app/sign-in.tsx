@@ -162,9 +162,13 @@ export default function SignInScreen() {
           keyboardShouldPersistTaps="handled"
         >
           <View className="gap-3 rounded-card-lg bg-ink p-6">
-            <Text weight="bold" className="text-display text-canvas" style={{ letterSpacing: -1 }}>
+            <Text
+              weight="semibold"
+              className="text-display text-canvas"
+              style={{ letterSpacing: -1 }}
+            >
               money money
-              <Text weight="bold" className="text-display text-accent">
+              <Text weight="semibold" className="text-display text-accent">
                 .
               </Text>
             </Text>

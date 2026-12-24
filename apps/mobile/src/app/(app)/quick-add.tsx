@@ -146,7 +146,7 @@ export default function QuickAddScreen() {
 
         <View className="items-center px-4 pb-2 pt-1">
           <Text
-            weight="bold"
+            weight="semibold"
             tabular
             className={`text-display ${centavos ? 'text-ink' : 'text-subtle'}`}
             numberOfLines={1}

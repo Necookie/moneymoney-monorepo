@@ -161,7 +161,7 @@ function AccountsContent() {
     >
       <Card className="gap-2">
         <Label>Net position</Label>
-        <Money value={local.data?.net ?? 0} className="text-3xl" tone="auto" weight="bold" />
+        <Money value={local.data?.net ?? 0} className="text-3xl" tone="auto" weight="semibold" />
         <Row className="gap-4">
           <Text className="text-sm text-muted">Assets {formatMoney(assets)}</Text>
           <Text className="text-sm text-muted">Owed {formatMoney(liabilities)}</Text>

@@ -81,7 +81,7 @@ export default function TransactionDetailScreen() {
   return (
     <Screen title={row.description || TYPE_LABEL[row.type]} back>
       <Card className="items-center gap-2 py-6">
-        <Text weight="bold" tabular className={`text-display ${amount.className}`}>
+        <Text weight="semibold" tabular className={`text-display ${amount.className}`}>
           {amount.text}
         </Text>
         <Row className="gap-2">

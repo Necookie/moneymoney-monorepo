@@ -20,7 +20,7 @@ export function FeatureDisabledScreen({
   return (
     <Screen title={title} back={back}>
       <Card className="items-center gap-3 py-8 text-center">
-        <Text weight="bold" className="text-xl text-ink">
+        <Text weight="semibold" className="text-xl text-ink">
           {featureName} is turned off
         </Text>
         <Text className="text-center text-sm text-muted">

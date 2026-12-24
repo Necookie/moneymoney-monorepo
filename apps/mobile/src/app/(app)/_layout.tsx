@@ -78,9 +78,9 @@ function LockScreen({ onUnlock }: { onUnlock: () => void }) {
   return (
     <SafeAreaView className="flex-1 items-center justify-center gap-6 bg-ink px-8">
       <Icon name="lock" size={36} color={colors.accent} />
-      <Text weight="bold" className="text-3xl text-canvas">
+      <Text weight="semibold" className="text-3xl text-canvas">
         money money
-        <Text weight="bold" className="text-3xl text-accent">
+        <Text weight="semibold" className="text-3xl text-accent">
           .
         </Text>
       </Text>
@@ -103,7 +103,7 @@ function PrivateInstance() {
   return (
     <SafeAreaView className="flex-1 justify-center gap-4 bg-canvas px-6">
       <Icon name="lock" size={32} />
-      <Text weight="bold" className="text-2xl">
+      <Text weight="semibold" className="text-2xl">
         This Money Money instance is private
       </Text>
       <Text className="text-muted">

@@ -104,7 +104,7 @@ export default function HomeScreen() {
           {actualBalance === undefined ? (
             <Skeleton className="h-10 w-48 bg-ink-soft" />
           ) : (
-            <Money value={actualBalance} className="text-display text-canvas" weight="bold" />
+            <Money value={actualBalance} className="text-display text-canvas" weight="semibold" />
           )}
           {unsynced > 0 ? (
             <Text className="text-xs text-subtle">
@@ -123,7 +123,7 @@ export default function HomeScreen() {
             ) : null}
           </Row>
           {d ? (
-            <Money value={d.safeToSpend} className="text-3xl text-accent" weight="bold" />
+            <Money value={d.safeToSpend} className="text-3xl text-accent" weight="semibold" />
           ) : (
             <Skeleton className="h-8 w-36 bg-ink-soft" />
           )}
@@ -342,7 +342,7 @@ export default function HomeScreen() {
                       : colors.negative,
               }}
             >
-              <Text weight="bold" tabular className="text-xl">
+              <Text weight="semibold" tabular className="text-xl">
                 {d.health.score}
               </Text>
             </View>
