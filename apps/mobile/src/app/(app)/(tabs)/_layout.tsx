@@ -8,6 +8,7 @@ export default function TabsLayout() {
   const tabs: NavTab[] = [
     { name: 'index', label: 'Home', icon: 'house' },
     { name: 'activity', label: 'Transactions', icon: 'receipt' },
+    { name: 'spending', label: 'Spending', icon: 'chart-pie' },
     ...(showAccounts ? [{ name: 'accounts', label: 'Accounts', icon: 'wallet' } as const] : []),
   ];
   return (
@@ -17,6 +18,7 @@ export default function TabsLayout() {
     >
       <Tabs.Screen name="index" />
       <Tabs.Screen name="activity" />
+      <Tabs.Screen name="spending" />
       <Tabs.Screen name="accounts" options={{ href: showAccounts ? undefined : null }} />
     </Tabs>
   );
