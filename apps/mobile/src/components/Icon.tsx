@@ -2,7 +2,9 @@
 import ArrowDownLeft from 'runeicons-react-native/arrow-down-left';
 import ArrowLeft from 'runeicons-react-native/arrow-left';
 import ArrowLeftRight from 'runeicons-react-native/arrow-left-right';
+import ArrowUpDown from 'runeicons-react-native/arrow-up-down';
 import ArrowUpRight from 'runeicons-react-native/arrow-up-right';
+import BookBookmark from 'runeicons-react-native/book-bookmark';
 import Calendar from 'runeicons-react-native/calendar';
 import ChartLine from 'runeicons-react-native/chart-line';
 import ChartPie from 'runeicons-react-native/chart-pie';
@@ -14,9 +16,14 @@ import CircleCheck from 'runeicons-react-native/circle-check';
 import Clock from 'runeicons-react-native/clock';
 import CloudUpload from 'runeicons-react-native/cloud-upload';
 import CreditCard from 'runeicons-react-native/credit-card';
+import FileText from 'runeicons-react-native/file-text';
+import Film from 'runeicons-react-native/film';
 import Flag from 'runeicons-react-native/flag';
+import Gift from 'runeicons-react-native/gift';
+import Heart from 'runeicons-react-native/heart';
 import House from 'runeicons-react-native/house';
 import Info from 'runeicons-react-native/info';
+import Laptop from 'runeicons-react-native/laptop';
 import ListFilter from 'runeicons-react-native/list-filter';
 import Lock from 'runeicons-react-native/lock';
 import LogOut from 'runeicons-react-native/log-out';
@@ -30,15 +37,31 @@ import Repeat from 'runeicons-react-native/repeat';
 import Search from 'runeicons-react-native/search';
 import Settings from 'runeicons-react-native/settings';
 import ShieldCheck from 'runeicons-react-native/shield-check';
+import ShoppingBag from 'runeicons-react-native/shopping-bag';
+import ShoppingCart from 'runeicons-react-native/shopping-cart';
 import SkipForward from 'runeicons-react-native/skip-forward';
 import Sparkles from 'runeicons-react-native/sparkles';
+import Tag from 'runeicons-react-native/tag';
 import Trash2 from 'runeicons-react-native/trash-2';
 import TrendingUp from 'runeicons-react-native/trending-up';
 import TriangleAlert from 'runeicons-react-native/triangle-alert';
 import Wallet from 'runeicons-react-native/wallet';
 import WifiLow from 'runeicons-react-native/wifi-low';
 import X from 'runeicons-react-native/x';
+import Zap from 'runeicons-react-native/zap';
 import { colors } from '@/lib/theme';
+import {
+  Backspace,
+  Bank,
+  Briefcase,
+  Bus,
+  Cash,
+  Contactless,
+  Ellipsis,
+  Food,
+  Plane,
+  Smartphone,
+} from './glyphs';
 
 const ICONS = {
   'arrow-down-left': ArrowDownLeft,
@@ -80,6 +103,27 @@ const ICONS = {
   wallet: Wallet,
   offline: WifiLow,
   x: X,
+  'arrow-up-down': ArrowUpDown,
+  backspace: Backspace,
+  bank: Bank,
+  book: BookBookmark,
+  briefcase: Briefcase,
+  bus: Bus,
+  cash: Cash,
+  contactless: Contactless,
+  ellipsis: Ellipsis,
+  film: Film,
+  food: Food,
+  gift: Gift,
+  heart: Heart,
+  laptop: Laptop,
+  note: FileText,
+  plane: Plane,
+  'shopping-bag': ShoppingBag,
+  'shopping-cart': ShoppingCart,
+  smartphone: Smartphone,
+  tag: Tag,
+  zap: Zap,
 } as const;
 
 export type IconName = keyof typeof ICONS;
