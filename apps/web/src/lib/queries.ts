@@ -4,6 +4,7 @@ import type {
   Category,
   ForecastResponse,
   Me,
+  Transaction,
   TransactionPage,
   TransactionQuery,
 } from '@mm/api-client';
@@ -147,6 +148,24 @@ export function useTransactions(filters: TransactionFilters, pageSize = 50) {
     initialPageParam: undefined,
     getNextPageParam: (last) => last.nextCursor ?? undefined,
     placeholderData: keepPreviousData,
+  });
+}
+
+/** Every transaction between two dates, page by page. For figures, not for long lists. */
+export function useTransactionsBetween(from: string, to: string) {
+  const api = useApi();
+  return useQuery({
+    queryKey: ['transactions', 'between', from, to],
+    queryFn: async () => {
+      const items: Transaction[] = [];
+      let cursor: string | undefined;
+      do {
+        const page = await api.transactions.list({ from, to, limit: 500, cursor });
+        items.push(...page.items);
+        cursor = page.nextCursor ?? undefined;
+      } while (cursor);
+      return items;
+    },
   });
 }
 

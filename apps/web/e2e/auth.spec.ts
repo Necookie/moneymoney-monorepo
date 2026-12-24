@@ -11,6 +11,7 @@ test.beforeEach(({ page }) => fakeClerk(page));
 const PROTECTED_ROUTES = [
   '/',
   '/transactions',
+  '/spending',
   '/calendar',
   '/forecast',
   '/budgets',
@@ -55,7 +56,7 @@ test.describe('sign-in page', () => {
     const response = await page.goto('/sign-in');
     expect(response?.status()).toBe(200);
     await expect(page).toHaveTitle(/money money\./);
-    await expect(page.getByText('money money', { exact: false }).first()).toBeVisible();
+    await expect(page.getByRole('img', { name: 'Money Money' })).toBeVisible();
     await expect(
       page.getByRole('heading', { name: 'Know your money before you spend it.' }),
     ).toBeVisible();

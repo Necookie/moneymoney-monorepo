@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
+  dayHeading,
   describeRecurrence,
   formatBps,
+  monthName,
   monthRange,
   moneyToInput,
   ordinal,
@@ -119,4 +121,14 @@ describe('small helpers', () => {
   it('parseTags', () => {
     assert.deepEqual(parseTags(' trip, #work,trip ,, '), ['trip', 'work']);
   });
+});
+
+describe('day and month names', () => {
+  it('names nearby days, then the weekday, and the year only when it differs', () => {
+    assert.equal(dayHeading('2026-12-22', '2026-12-22'), 'Today');
+    assert.equal(dayHeading('2026-12-21', '2026-12-22'), 'Yesterday');
+    assert.equal(dayHeading('2026-12-19', '2026-12-22'), 'Sat, Dec 19');
+    assert.equal(dayHeading('2025-12-19', '2026-12-22'), 'Fri, Dec 19, 2025');
+  });
+  it('spells out the month', () => assert.equal(monthName('2026-12-01'), 'December'));
 });

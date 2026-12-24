@@ -11,7 +11,7 @@ export interface Page {
 export const PAGES: readonly Page[] = [
   {
     path: '/',
-    title: 'Overview',
+    title: 'Home',
     load: () =>
       import('@/features/overview/overview-page').then((m) => ({ default: m.OverviewPage })),
   },
@@ -24,8 +24,14 @@ export const PAGES: readonly Page[] = [
       })),
   },
   {
+    path: '/spending',
+    title: 'Spending',
+    load: () =>
+      import('@/features/spending/spending-page').then((m) => ({ default: m.SpendingPage })),
+  },
+  {
     path: '/calendar',
-    title: 'Financial Calendar',
+    title: 'Calendar',
     load: () =>
       import('@/features/planner/calendar-page').then((m) => ({ default: m.CalendarPage })),
   },

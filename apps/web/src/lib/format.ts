@@ -18,6 +18,8 @@ import {
   parseMoney,
   toDecimalString,
   addMonthsClamped,
+  dayOfWeek,
+  diffDays,
   makeDate,
   daysInMonth,
 } from '@mm/finance-engine';
@@ -229,6 +231,38 @@ export function monthRange(key: string): { from: string; to: string } {
 
 /** "Mon"… for a 0-based weekday index starting Sunday. */
 export const WEEKDAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const;
+
+/** "Sat, Dec 26", with the year when it isn't this one. */
+export function weekdayDate(date: string, today: string): string {
+  const sameYear = date.slice(0, 4) === today.slice(0, 4);
+  return `${WEEKDAY_SHORT[dayOfWeek(date)]}, ${formatDate(date, !sameYear)}`;
+}
+
+/** Heading of a day of entries: "Today", "Yesterday", "Sat, Dec 19". */
+export function dayHeading(date: string, today: string): string {
+  const days = diffDays(today, date);
+  return Math.abs(days) <= 1 ? relativeDay(days) : weekdayDate(date, today);
+}
+
+const MONTHS = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+
+/** "December" for any date in that month. */
+export function monthName(date: string): string {
+  return MONTHS[Number(date.slice(5, 7)) - 1] ?? '';
+}
 
 /** Relative day phrase for upcoming items: "Today", "Tomorrow", "In 5 days", "3 days ago". */
 export function relativeDay(days: number): string {
