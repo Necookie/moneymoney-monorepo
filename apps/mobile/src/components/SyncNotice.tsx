@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { Pressable, View } from 'react-native';
 import { colors } from '@/lib/theme';
 import { syncNow, useSyncStatus, type SyncStatus } from '@/lib/sync/runtime';
@@ -20,7 +21,12 @@ export function describeSync(s: SyncStatus): SyncDisplay {
     };
   }
   if (s.running) return { label: 'Syncing…', icon: 'refresh', tone: 'muted' };
-  if (s.failed) return { label: `Failed ${s.failed}`, icon: 'circle-alert', tone: 'negative' };
+  if (s.failed)
+    return {
+      label: `${s.failed} change${s.failed === 1 ? '' : 's'} not accepted`,
+      icon: 'circle-alert',
+      tone: 'negative',
+    };
   if (s.lastError?.kind === 'forbidden') {
     return { label: 'Access denied', icon: 'lock', tone: 'negative' };
   }
@@ -40,13 +46,16 @@ export function SyncNotice() {
   const status = useSyncStatus();
   if (status.online && !status.failed && !status.lastError) return null;
   const d = describeSync(status);
+  // Syncing again won't fix a refused change; it has to be opened and corrected or discarded.
+  const review = status.online && status.failed > 0;
   return (
     <View className="px-4 pb-2">
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`Sync status: ${d.label}. Tap to sync now.`}
+        accessibilityLabel={`${d.label}. ${review ? 'Review' : 'Sync now'}`}
         onPress={() => {
-          syncNow({ force: true }).catch(() => undefined);
+          if (review) router.navigate('/activity');
+          else syncNow({ force: true }).catch(() => undefined);
         }}
         className="h-11 flex-row items-center gap-2 rounded-full bg-soft px-4 active:opacity-60"
       >
@@ -65,7 +74,7 @@ export function SyncNotice() {
         </Text>
         {status.online ? (
           <Text weight="semibold" className="text-xs">
-            Sync now
+            {review ? 'Review' : 'Sync now'}
           </Text>
         ) : null}
       </Pressable>
