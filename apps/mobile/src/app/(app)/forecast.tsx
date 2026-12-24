@@ -268,7 +268,7 @@ function ForecastContent() {
           <Text className="text-sm text-negative">{errorMessage(scenario.error)}</Text>
         ) : null}
         {scenario.data?.comparisons.map((c) => (
-          <View key={c.label} className="gap-1 rounded-input bg-canvas p-3">
+          <View key={c.label} className="gap-1 rounded-input bg-soft p-3">
             <Text weight="semibold">{c.label}</Text>
             <Stat label="Ending balance" value={c.result.endingBalance} />
             <Stat label="Lowest balance" value={c.result.lowest.balance} />

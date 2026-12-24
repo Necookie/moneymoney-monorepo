@@ -37,7 +37,7 @@ export interface TextProps extends Omit<RNTextProps, 'style' | 'children'> {
  * `className`, so defaults must only be added when the caller did not choose a value.
  */
 const TEXT_COLOR_RE =
-  /(^|\s)text-(ink|ink-soft|muted|subtle|card|canvas|accent|accent-ink|positive|negative|warning|info|projection)(\s|$)/;
+  /(^|\s)text-(ink|ink-soft|muted|subtle|card|canvas|accent|accent-ink|positive|negative|warning|info|projection|on-dark)(\s|$)/;
 const TEXT_SIZE_RE = /(^|\s)text-(xs|sm|base|lg|xl|2xl|3xl|display)(\s|$)/;
 export const hasTextColor = (cls = '') => TEXT_COLOR_RE.test(cls);
 const hasTextSize = (cls = '') => TEXT_SIZE_RE.test(cls);
@@ -538,7 +538,7 @@ export function ListRow({
   const body = (
     <View className="min-h-14 flex-row items-center gap-3 py-2">
       {icon ? (
-        <View className="h-10 w-10 items-center justify-center rounded-full bg-canvas">
+        <View className="h-10 w-10 items-center justify-center rounded-full bg-soft">
           <Icon name={icon} size={20} />
         </View>
       ) : null}

@@ -84,7 +84,7 @@ function LockScreen({ onUnlock }: { onUnlock: () => void }) {
           .
         </Text>
       </Text>
-      <Text className="text-center text-subtle">Locked to keep your finances private.</Text>
+      <Text className="text-center text-on-dark">Locked to keep your finances private.</Text>
       <Button
         label={label}
         variant="primary"
@@ -92,7 +92,7 @@ function LockScreen({ onUnlock }: { onUnlock: () => void }) {
         className="self-stretch"
         onPress={attempt}
       />
-      {message ? <Text className="text-center text-sm text-subtle">{message}</Text> : null}
+      {message ? <Text className="text-center text-sm text-on-dark">{message}</Text> : null}
     </SafeAreaView>
   );
 }

@@ -85,7 +85,7 @@ export function TransactionRow({
       onPress={onPress}
       className="min-h-16 flex-row items-center gap-3 py-2.5 active:opacity-70"
     >
-      <View className="h-10 w-10 items-center justify-center rounded-full bg-canvas">
+      <View className="h-10 w-10 items-center justify-center rounded-full bg-soft">
         <Icon name={TYPE_ICON[tx.type]} size={18} color={colors.inkSoft} />
       </View>
       <View className="flex-1 gap-0.5">

@@ -58,7 +58,7 @@ function OccurrenceRow({ o, onPress }: { o: OccurrenceDto; onPress: () => void }
       disabled={done}
       className={`min-h-16 flex-row items-center gap-3 py-2 ${done ? 'opacity-50' : 'active:opacity-70'}`}
     >
-      <View className="h-10 w-10 items-center justify-center rounded-full bg-canvas">
+      <View className="h-10 w-10 items-center justify-center rounded-full bg-soft">
         <Icon
           name={
             o.settled

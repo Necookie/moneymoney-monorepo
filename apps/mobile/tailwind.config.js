@@ -1,6 +1,6 @@
 /**
- * Mirrors `@mm/design-tokens` (packages/design-tokens/src/index.ts). Keep in sync — the token
- * package is ESM-only, so it is not required here to keep this config loadable by any Node.
+ * Class names for the palette in `src/lib/theme.ts`. Keep the two in sync: this file is loaded by
+ * plain Node, so it cannot import the TypeScript one.
  * @type {import('tailwindcss').Config}
  */
 module.exports = {
@@ -9,28 +9,30 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        canvas: '#F4F2F0',
+        canvas: '#FFFFFF',
         card: '#FFFFFF',
-        ink: '#0C0A08',
-        'ink-soft': '#2A2826',
-        'surface-dark': '#1A1919',
-        muted: '#6D6C6B',
-        subtle: '#9C9A98',
-        border: '#E5E7EB',
-        'border-strong': '#D4D2CF',
-        hover: '#EDEAE7',
+        ink: '#000000',
+        'ink-soft': '#000000',
+        'surface-dark': '#000000',
+        muted: '#595959',
+        subtle: '#949494',
+        'on-dark': '#D9D9D9',
+        border: '#D9D9D9',
+        'border-strong': '#949494',
+        soft: '#F2F2F2',
+        hover: '#F2F2F2',
         accent: '#E4F222',
-        'accent-ink': '#0C0A08',
+        'accent-ink': '#000000',
         'accent-hover': '#D6E40F',
-        positive: '#1F7A4D',
-        'positive-soft': '#E6F2EA',
+        positive: '#000000',
+        'positive-soft': '#F2F2F2',
         negative: '#B42318',
-        'negative-soft': '#FBEAE8',
-        warning: '#A15C07',
-        'warning-soft': '#FDF1DC',
-        info: '#1D4ED8',
-        'info-soft': '#E6ECFB',
-        projection: '#6D6C6B',
+        'negative-soft': '#F2F2F2',
+        warning: '#000000',
+        'warning-soft': '#F2F2F2',
+        info: '#000000',
+        'info-soft': '#F2F2F2',
+        projection: '#595959',
       },
       borderRadius: { button: '6px', input: '10px', card: '14px', 'card-lg': '16px' },
       fontFamily: {

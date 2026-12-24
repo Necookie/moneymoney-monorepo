@@ -172,7 +172,7 @@ export default function SignInScreen() {
                 .
               </Text>
             </Text>
-            <Text className="text-lg text-subtle">Know your money before you spend it.</Text>
+            <Text className="text-lg text-on-dark">Know your money before you spend it.</Text>
           </View>
 
           <View className="gap-4 py-10">

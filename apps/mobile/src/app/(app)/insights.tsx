@@ -64,7 +64,7 @@ function AlertCard({
             .join(' · ')}
         </Text>
       ) : null}
-      <View className="rounded-input bg-canvas p-3">
+      <View className="rounded-input bg-soft p-3">
         <Text className="text-sm">
           <Text weight="semibold" className="text-sm">
             Suggestion:{' '}

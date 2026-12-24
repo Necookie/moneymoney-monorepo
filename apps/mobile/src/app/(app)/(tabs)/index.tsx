@@ -100,24 +100,24 @@ export default function HomeScreen() {
       {/* Hero: actual vs safe to spend */}
       <Card dark className="gap-4">
         <View className="gap-1">
-          <Label className="text-subtle">Actual balance</Label>
+          <Label className="text-on-dark">Actual balance</Label>
           {actualBalance === undefined ? (
-            <Skeleton className="h-10 w-48 bg-ink-soft" />
+            <Skeleton className="h-10 w-48 bg-muted" />
           ) : (
             <Money value={actualBalance} className="text-display text-canvas" weight="semibold" />
           )}
           {unsynced > 0 ? (
-            <Text className="text-xs text-subtle">
+            <Text className="text-xs text-on-dark">
               Includes {unsynced} unsynced change{unsynced === 1 ? '' : 's'} from this phone
             </Text>
           ) : null}
         </View>
-        <View className="h-px bg-ink-soft" />
+        <View className="h-px bg-muted" />
         <View className="gap-1">
           <Row className="justify-between">
-            <Label className="text-subtle">Safe to spend</Label>
+            <Label className="text-on-dark">Safe to spend</Label>
             {d ? (
-              <Text className="text-xs text-subtle">
+              <Text className="text-xs text-on-dark">
                 keeps {formatMoney(d.safetyBuffer, { compactZeroCents: true })} buffer
               </Text>
             ) : null}
@@ -125,9 +125,9 @@ export default function HomeScreen() {
           {d ? (
             <Money value={d.safeToSpend} className="text-3xl text-accent" weight="semibold" />
           ) : (
-            <Skeleton className="h-8 w-36 bg-ink-soft" />
+            <Skeleton className="h-8 w-36 bg-muted" />
           )}
-          <Text className="text-xs text-subtle">
+          <Text className="text-xs text-on-dark">
             Counts confirmed income only. Likely and uncertain income is excluded until it arrives.
           </Text>
         </View>

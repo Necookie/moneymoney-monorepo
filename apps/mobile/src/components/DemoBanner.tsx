@@ -45,7 +45,7 @@ export function DemoBanner() {
         <Text weight="semibold" className="text-sm text-card">
           Demo data
         </Text>
-        <Text className="text-xs text-subtle">Not your real money</Text>
+        <Text className="text-xs text-on-dark">Not your real money</Text>
       </View>
       <Pressable
         accessibilityRole="button"
