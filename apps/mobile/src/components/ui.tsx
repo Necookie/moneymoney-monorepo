@@ -2,6 +2,7 @@ import * as Haptics from 'expo-haptics';
 import { type ReactNode } from 'react';
 import {
   ActivityIndicator,
+  KeyboardAvoidingView,
   Modal,
   Pressable,
   ScrollView,
@@ -613,24 +614,26 @@ export function Sheet({
   const insets = useSafeAreaInsets();
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <Pressable accessibilityLabel="Close" className="flex-1 bg-black/60" onPress={onClose} />
-      <View className="bg-black/60" style={{ maxHeight: '88%' }}>
-        <View
-          className="rounded-t-card-lg bg-canvas px-4 pt-2"
-          style={{ paddingBottom: Math.max(insets.bottom + 8, 24), flexShrink: 1 }}
-        >
-          <View className="mb-2 h-1 w-9 self-center rounded-full bg-border" />
-          <Row className="mb-2 justify-between">
-            <Text weight="semibold" className="flex-1 text-xl" accessibilityRole="header">
-              {title}
-            </Text>
-            <IconButton icon="x" label="Close" onPress={onClose} className="-mr-0.5" />
-          </Row>
-          <ScrollView keyboardShouldPersistTaps="handled" contentContainerClassName="gap-3 pb-1">
-            {children}
-          </ScrollView>
+      <KeyboardAvoidingView behavior="padding" className="flex-1">
+        <Pressable accessibilityLabel="Close" className="flex-1 bg-black/60" onPress={onClose} />
+        <View className="bg-black/60" style={{ maxHeight: '88%' }}>
+          <View
+            className="rounded-t-card-lg bg-canvas px-4 pt-2"
+            style={{ paddingBottom: Math.max(insets.bottom + 8, 24), flexShrink: 1 }}
+          >
+            <View className="mb-2 h-1 w-9 self-center rounded-full bg-border" />
+            <Row className="mb-2 justify-between">
+              <Text weight="semibold" className="flex-1 text-xl" accessibilityRole="header">
+                {title}
+              </Text>
+              <IconButton icon="x" label="Close" onPress={onClose} className="-mr-0.5" />
+            </Row>
+            <ScrollView keyboardShouldPersistTaps="handled" contentContainerClassName="gap-3 pb-1">
+              {children}
+            </ScrollView>
+          </View>
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }
