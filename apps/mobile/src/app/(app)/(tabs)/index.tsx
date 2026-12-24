@@ -277,11 +277,7 @@ export default function HomeScreen() {
         <Card className="gap-1">
           <Row className="justify-between pb-1">
             <Label>Upcoming</Label>
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => router.navigate('/plan')}
-              hitSlop={8}
-            >
+            <Pressable accessibilityRole="button" onPress={() => router.push('/plan')} hitSlop={8}>
               <Text weight="medium" className="text-sm">
                 See plan
               </Text>

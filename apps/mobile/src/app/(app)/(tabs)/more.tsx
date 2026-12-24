@@ -15,6 +15,13 @@ const SECTIONS: {
     title: 'Look ahead',
     items: [
       {
+        feature: 'calendar',
+        href: '/plan',
+        title: 'Calendar',
+        subtitle: 'Planned bills and income',
+        icon: 'calendar',
+      },
+      {
         feature: 'forecast',
         href: '/forecast',
         title: 'Forecast',

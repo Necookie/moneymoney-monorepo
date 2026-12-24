@@ -298,7 +298,6 @@ export default function PlanScreen() {
   return (
     <FeatureGate
       feature="calendar"
-      close={false}
       title="Calendar"
       featureName="Financial Calendar"
       description="Enable Financial Calendar in Settings to plan upcoming bills, salaries, and recurring schedules."
@@ -365,7 +364,8 @@ function PlanContent() {
 
   return (
     <Screen
-      title="Financial calendar"
+      title="Calendar"
+      close
       refreshing={refreshing}
       onRefresh={async () => {
         setRefreshing(true);
