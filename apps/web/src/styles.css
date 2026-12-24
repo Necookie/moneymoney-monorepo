@@ -1,11 +1,11 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import '@mm/design-tokens/tokens.css';
-@import '@fontsource-variable/inter';
+@import '@fontsource-variable/geist';
 
 /* Map the shared design tokens (CSS variables) onto Tailwind v4 theme utilities. */
 @theme inline {
-  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   --color-canvas: var(--mm-canvas);
   --color-card: var(--mm-card);
@@ -16,6 +16,8 @@
   --color-subtle: var(--mm-subtle);
   --color-border: var(--mm-border);
   --color-border-strong: var(--mm-border-strong);
+  --color-on-dark: var(--mm-on-dark);
+  --color-soft: var(--mm-soft);
   --color-hover: var(--mm-hover);
   --color-accent: var(--mm-accent);
   --color-accent-ink: var(--mm-accent-ink);
@@ -36,7 +38,7 @@
   --radius-card: var(--mm-radius-card);
   --radius-card-lg: var(--mm-radius-card-lg);
 
-  --shadow-popover: 0 8px 24px rgba(12, 10, 8, 0.08), 0 1px 2px rgba(12, 10, 8, 0.06);
+  --shadow-popover: 0 8px 24px rgba(0, 0, 0, 0.14);
 
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
 }
@@ -57,15 +59,15 @@
     background: var(--mm-canvas);
     color: var(--mm-ink);
     font-family: var(--font-sans);
-    font-size: 15px;
-    line-height: 22px;
+    font-size: 14px;
+    line-height: 20px;
+    letter-spacing: -0.006em;
     -webkit-font-smoothing: antialiased;
   }
 
   :focus-visible {
     outline: 2px solid var(--mm-ink);
     outline-offset: 2px;
-    box-shadow: 0 0 0 4px var(--mm-accent);
   }
 
   ::selection {
@@ -85,13 +87,21 @@
   font-feature-settings: 'tnum' 1;
 }
 
+/* Small gray label above a figure or a group of rows. */
 @utility section-label {
-  font-size: 11px;
+  font-size: 12px;
   line-height: 16px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-weight: 500;
   color: var(--mm-muted);
+}
+
+/* The one big number of a screen. */
+@utility main-number {
+  font-size: 28px;
+  line-height: 36px;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -14,17 +14,17 @@ import { PAGES } from './pages';
 
 const clerkAppearance = {
   variables: {
-    colorPrimary: '#0C0A08',
-    colorForeground: '#0C0A08',
-    colorMutedForeground: '#6D6C6B',
+    colorPrimary: '#000000',
+    colorForeground: '#000000',
+    colorMutedForeground: '#595959',
     colorBackground: '#FFFFFF',
     colorInput: '#FFFFFF',
-    colorInputForeground: '#0C0A08',
+    colorInputForeground: '#000000',
     colorDanger: '#B42318',
-    colorSuccess: '#1F7A4D',
-    colorWarning: '#A15C07',
-    fontFamily: "'Inter Variable', ui-sans-serif, system-ui, sans-serif",
-    borderRadius: '10px',
+    colorSuccess: '#000000',
+    colorWarning: '#000000',
+    fontFamily: "'Geist Variable', ui-sans-serif, system-ui, sans-serif",
+    borderRadius: '14px',
   },
 };
 
