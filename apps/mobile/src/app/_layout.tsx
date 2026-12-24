@@ -17,6 +17,7 @@ import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { Logo } from '@/components/Logo';
 import { Text } from '@/components/ui';
 import { isOfflineError } from '@/lib/api';
 import { config, isConfigured } from '@/lib/config';
@@ -113,9 +114,7 @@ function RootNavigator() {
 function MissingConfig() {
   return (
     <View className="flex-1 justify-center gap-3 bg-canvas px-6">
-      <Text weight="semibold" className="text-2xl">
-        money money.
-      </Text>
+      <Logo height={28} />
       <Text className="text-muted">
         This build is missing EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY. Set it in the EAS environment (or
         apps/mobile/.env for local development) and rebuild.
