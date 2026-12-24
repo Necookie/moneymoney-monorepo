@@ -467,6 +467,7 @@ export function Field({
     <View className={`gap-1.5 ${className ?? ''}`}>
       {label ? <Label>{label}</Label> : null}
       <TextInput
+        accessibilityLabel={label}
         placeholderTextColor={colors.subtle}
         className={`min-h-12 rounded-input border bg-card px-4 py-3 text-base text-ink ${error ? 'border-negative' : 'border-border-strong'}`}
         style={{ fontFamily: fonts.regular }}
