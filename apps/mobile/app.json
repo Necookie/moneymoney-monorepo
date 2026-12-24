@@ -7,8 +7,8 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
-    "backgroundColor": "#F4F2F0",
-    "primaryColor": "#0C0A08",
+    "backgroundColor": "#FFFFFF",
+    "primaryColor": "#000000",
     "description": "Know your money before you spend it.",
     "ios": {
       "bundleIdentifier": "dev.necookie.moneymoney",
@@ -21,7 +21,7 @@
       "package": "dev.necookie.moneymoney",
       "versionCode": 10003,
       "adaptiveIcon": {
-        "backgroundColor": "#0C0A08",
+        "backgroundColor": "#000000",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -54,7 +54,7 @@
         "expo-notifications",
         {
           "icon": "./assets/notification-icon.png",
-          "color": "#0C0A08",
+          "color": "#000000",
           "enableBackgroundRemoteNotifications": false
         }
       ],
@@ -67,7 +67,7 @@
           "image": "./assets/splash-icon.png",
           "imageWidth": 180,
           "resizeMode": "contain",
-          "backgroundColor": "#0C0A08"
+          "backgroundColor": "#000000"
         }
       ],
       "./plugins/with-release-signing",
