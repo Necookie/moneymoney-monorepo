@@ -1,5 +1,6 @@
 import { Tabs } from 'expo-router/js-tabs';
 import { NavBar, type NavTab } from '@/components/NavBar';
+import { ToastHost } from '@/components/ToastHost';
 import { useLocalSettings } from '@/hooks/useLocalData';
 
 export default function TabsLayout() {
@@ -13,7 +14,12 @@ export default function TabsLayout() {
   ];
   return (
     <Tabs
-      tabBar={(props) => <NavBar {...props} tabs={tabs} />}
+      tabBar={(props) => (
+        <>
+          <ToastHost />
+          <NavBar {...props} tabs={tabs} />
+        </>
+      )}
       screenOptions={{ headerShown: false }}
     >
       <Tabs.Screen name="index" />

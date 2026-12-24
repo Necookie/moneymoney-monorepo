@@ -8,8 +8,14 @@ import { AccountChips, CategoryChips, DateField } from '@/components/pickers';
 import { Button, Field, IconButton, Label, Row, Segmented, Text } from '@/components/ui';
 import { useLocalAccounts, useLocalCategories } from '@/hooks/useLocalData';
 import { centavosToInput, formatAmountInput } from '@/lib/amountInput';
-import { formatMoney, today, tryParseMoney } from '@/lib/format';
-import { addTransaction, editTransaction, getSyncRuntime } from '@/lib/sync/runtime';
+import { formatMoney, today, tryParseMoney, TYPE_LABEL } from '@/lib/format';
+import {
+  addTransaction,
+  editTransaction,
+  getSyncRuntime,
+  removeTransaction,
+} from '@/lib/sync/runtime';
+import { showToast } from '@/lib/toast';
 
 const LAST_ACCOUNT = 'lastAccountId';
 
@@ -120,7 +126,13 @@ export default function QuickAddScreen() {
     setSaving(true);
     try {
       if (id) await editTransaction(id, fields);
-      else await addTransaction(fields);
+      else {
+        const saved = await addTransaction(fields);
+        showToast({
+          message: `${TYPE_LABEL[type]} saved`,
+          action: { label: 'Undo', run: () => removeTransaction(saved.id) },
+        });
+      }
       const { storage } = await getSyncRuntime();
       await storage.setMeta(LAST_ACCOUNT, accountId);
       router.back();
