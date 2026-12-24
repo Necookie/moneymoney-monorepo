@@ -65,6 +65,12 @@ export function weekdayDate(date: string, ref: string = today()): string {
   return `${WEEKDAYS[dayOfWeek(date)]}, ${formatDate(date, date.slice(0, 4) !== ref.slice(0, 4))}`;
 }
 
+/** Heading of a day of entries: "Today", "Yesterday", "Sat, Dec 19". */
+export function dayHeading(date: string, ref: string = today()): string {
+  const relative = relativeDay(date, ref);
+  return /^[TY]/.test(relative) ? relative : weekdayDate(date, ref);
+}
+
 export function timeAgo(iso: string | null, now = Date.now()): string {
   if (!iso) return 'never';
   const s = Math.max(0, Math.round((now - Date.parse(iso)) / 1000));
