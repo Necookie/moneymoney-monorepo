@@ -37,11 +37,11 @@ jobs:
         run: pnpm turbo run typecheck
       - name: Unit & integration tests (engine, API on real Postgres via PGlite)
         run: pnpm turbo run test
-      - name: Build web (Next.js)
+      - name: Build web (Vite)
         env:
           # Build-time only placeholder: a syntactically valid publishable key with no secrets.
-          NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: pk_test_ZXhhbXBsZS5jbGVyay5hY2NvdW50cy5kZXYk
-          NEXT_PUBLIC_API_URL: https://api-moneymoney.dheynorlanda.me
+          VITE_CLERK_PUBLISHABLE_KEY: pk_test_ZXhhbXBsZS5jbGVyay5hY2NvdW50cy5kZXYk
+          VITE_API_URL: https://api-moneymoney.dheynorlanda.me
         run: pnpm turbo run build --filter=@mm/web
 
   api-image:

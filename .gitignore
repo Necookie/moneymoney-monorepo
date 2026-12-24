@@ -4,8 +4,6 @@ node_modules/
 # builds
 dist/
 build/
-.next/
-.open-next/
 .turbo/
 .wrangler/
 .expo/
@@ -37,6 +35,5 @@ Thumbs.db
 .idea/
 .vscode/*
 !.vscode/extensions.json
-.next-e2e/
 apps/mobile/credentials.json
 .secrets/

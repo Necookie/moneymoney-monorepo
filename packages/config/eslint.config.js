@@ -4,14 +4,7 @@ import tseslint from 'typescript-eslint';
 /** Shared flat ESLint config for Money Money TypeScript packages. */
 export default tseslint.config(
   {
-    ignores: [
-      '**/dist/**',
-      '**/.next/**',
-      '**/.open-next/**',
-      '**/node_modules/**',
-      '**/drizzle/**',
-      '**/.expo/**',
-    ],
+    ignores: ['**/dist/**', '**/node_modules/**', '**/drizzle/**', '**/.expo/**'],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,
