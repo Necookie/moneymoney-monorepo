@@ -109,7 +109,7 @@ function InsightsContent() {
   return (
     <Screen
       title="Insights"
-      back
+      close
       refreshing={alerts.isRefetching}
       onRefresh={() => alerts.refetch()}
     >

@@ -124,7 +124,7 @@ function ForecastContent() {
   return (
     <Screen
       title="Forecast"
-      back
+      close
       refreshing={forecast.isRefetching}
       onRefresh={() => forecast.refetch()}
     >

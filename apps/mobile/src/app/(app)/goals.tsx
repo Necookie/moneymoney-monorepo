@@ -199,7 +199,7 @@ function GoalsContent() {
   const list = (goals.data?.data ?? []).filter((g) => !g.archived);
 
   return (
-    <Screen title="Goals" back refreshing={goals.isRefetching} onRefresh={() => goals.refetch()}>
+    <Screen title="Goals" close refreshing={goals.isRefetching} onRefresh={() => goals.refetch()}>
       {goals.data?.fromCache ? (
         <Banner tone="neutral" icon="offline" title="Offline — last saved goals" />
       ) : null}

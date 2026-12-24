@@ -93,7 +93,7 @@ function AffordContent() {
   const v = r ? VERDICT[r.verdict] : null;
 
   return (
-    <Screen title="Can I afford this?" back>
+    <Screen title="Can I afford this?" close>
       <Card className="gap-3">
         <Field
           label="What is it?"

@@ -97,8 +97,7 @@ function BudgetsContent() {
   return (
     <Screen
       title="Budgets"
-      subtitle="This month"
-      back
+      close
       refreshing={budgets.isRefetching}
       onRefresh={() => budgets.refetch()}
     >

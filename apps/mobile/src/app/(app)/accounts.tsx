@@ -149,7 +149,7 @@ function AccountsContent() {
   return (
     <Screen
       title="Accounts"
-      back
+      close
       refreshing={refreshing}
       onRefresh={async () => {
         setRefreshing(true);

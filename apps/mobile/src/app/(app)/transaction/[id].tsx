@@ -50,7 +50,7 @@ export default function TransactionDetailScreen() {
   const row = tx.data;
   if (!tx.loading && !row) {
     return (
-      <Screen title="Transaction" back>
+      <Screen title="Transaction" close>
         <EmptyState
           icon="receipt"
           title="Not on this device"
@@ -61,7 +61,7 @@ export default function TransactionDetailScreen() {
   }
   if (!row)
     return (
-      <Screen title="Transaction" back>
+      <Screen title="Transaction" close>
         {null}
       </Screen>
     );
@@ -89,7 +89,7 @@ export default function TransactionDetailScreen() {
     ]);
 
   return (
-    <Screen title={row.description || TYPE_LABEL[row.type]} back>
+    <Screen title={row.description || TYPE_LABEL[row.type]} close>
       <Card className="items-center gap-2 py-6">
         <Text weight="semibold" tabular className={`text-display ${amount.className}`}>
           {amount.text}

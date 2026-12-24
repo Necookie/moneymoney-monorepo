@@ -271,7 +271,7 @@ export default function SettingsScreen() {
   };
 
   return (
-    <Screen title="Settings" back>
+    <Screen title="Settings" close>
       <SectionTitle className="pt-2">Sync</SectionTitle>
       <Card className="gap-2">
         <Row className="justify-between">

@@ -1,87 +1,77 @@
 import { type ReactNode } from 'react';
 import { router } from 'expo-router';
 import { RefreshControl, ScrollView, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors } from '@/lib/theme';
 import { DemoBanner } from './DemoBanner';
 import { IconButton, Text } from './ui';
 
+/**
+ * Same header on every screen: title on the left, at most one round button on the right.
+ */
+export function ScreenHeader({ title, right }: { title: string; right?: ReactNode }) {
+  return (
+    <View className="flex-row items-center justify-between px-4 pb-2 pt-3">
+      <Text
+        weight="semibold"
+        accessibilityRole="header"
+        className="flex-1 text-2xl"
+        numberOfLines={1}
+      >
+        {title}
+      </Text>
+      <View className="-mr-0.5 h-11 justify-center">{right}</View>
+    </View>
+  );
+}
+
 export interface ScreenProps {
   children: ReactNode;
-  title?: string;
-  subtitle?: string;
-  /** Header accessory (right side). */
+  title: string;
+  /** Round button of a main screen. Leave out on screens with `close`. */
   right?: ReactNode;
-  back?: boolean;
-  onBack?: () => void;
+  /** Opened over another screen: the button closes it. */
+  close?: boolean;
   refreshing?: boolean;
   onRefresh?: () => void;
-  scroll?: boolean;
-  /** Extra content above the title (banners). */
-  top?: ReactNode;
   contentClassName?: string;
 }
 
 export function Screen({
   children,
   title,
-  subtitle,
   right,
-  back,
-  onBack,
+  close,
   refreshing,
   onRefresh,
-  scroll = true,
-  top,
   contentClassName,
 }: ScreenProps) {
-  const header = (title || right || back) && (
-    <View className="flex-row items-center px-4 pb-2 pt-2" style={{ minHeight: 52 }}>
-      {back ? (
-        <IconButton
-          icon="arrow-left"
-          label="Back"
-          onPress={onBack ?? (() => router.back())}
-          className="-ml-2 mr-1"
-        />
-      ) : null}
-      <View className="flex-1">
-        {title ? (
-          <Text weight="semibold" className="text-2xl" numberOfLines={1}>
-            {title}
-          </Text>
-        ) : null}
-        {subtitle ? <Text className="text-sm text-muted">{subtitle}</Text> : null}
-      </View>
-      {right}
-    </View>
-  );
+  const insets = useSafeAreaInsets();
   return (
     <SafeAreaView edges={['top']} className="flex-1 bg-canvas">
       <DemoBanner />
-      {top}
-      {header}
-      {scroll ? (
-        <ScrollView
-          className="flex-1"
-          contentContainerClassName={`px-4 pb-32 gap-3 ${contentClassName ?? ''}`}
-          keyboardShouldPersistTaps="handled"
-          refreshControl={
-            onRefresh ? (
-              <RefreshControl
-                refreshing={!!refreshing}
-                onRefresh={onRefresh}
-                tintColor={colors.ink}
-                colors={[colors.ink]}
-              />
-            ) : undefined
-          }
-        >
-          {children}
-        </ScrollView>
-      ) : (
-        <View className={`flex-1 ${contentClassName ?? ''}`}>{children}</View>
-      )}
+      <ScreenHeader
+        title={title}
+        right={close ? <IconButton icon="x" label="Close" onPress={() => router.back()} /> : right}
+      />
+      <ScrollView
+        className="flex-1"
+        contentContainerClassName={`gap-4 px-4 ${contentClassName ?? ''}`}
+        contentContainerStyle={{ flexGrow: 1, paddingBottom: insets.bottom + 28 }}
+        keyboardShouldPersistTaps="handled"
+        refreshControl={
+          onRefresh ? (
+            <RefreshControl
+              refreshing={!!refreshing}
+              onRefresh={onRefresh}
+              tintColor={colors.ink}
+              colors={[colors.ink]}
+            />
+          ) : undefined
+        }
+      >
+        {children}
+      </ScrollView>
     </SafeAreaView>
   );
 }

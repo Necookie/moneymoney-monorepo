@@ -299,7 +299,7 @@ export default function PlanScreen() {
   return (
     <FeatureGate
       feature="calendar"
-      back={false}
+      close={false}
       title="Calendar"
       featureName="Financial Calendar"
       description="Enable Financial Calendar in Settings to plan upcoming bills, salaries, and recurring schedules."
