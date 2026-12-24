@@ -61,8 +61,8 @@ export function CalendarPage() {
   if (!features.calendar) {
     return (
       <FeatureDisabledState
-        featureName="Financial Calendar"
-        description="Enable Financial Calendar in Settings to plan upcoming bills, salaries, and recurring schedules."
+        featureName="Calendar"
+        description="Enable Calendar in Settings to plan upcoming bills, salaries, and recurring schedules."
       />
     );
   }
@@ -121,7 +121,7 @@ function CalendarContent() {
               <Icon name="inflow" size={16} />
               Add income
             </Button>
-            <Button variant="primary" onClick={() => setEditor({ kind: 'new', preset: 'expense' })}>
+            <Button onClick={() => setEditor({ kind: 'new', preset: 'expense' })}>
               <Icon name="plus" size={16} />
               Plan an item
             </Button>
@@ -181,19 +181,13 @@ function CalendarContent() {
         </div>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-3">
-        <SummaryTile
-          label="Expected in (confirmed & likely)"
-          value={sum(plannedIn)}
-          tone="positive"
-        />
-        <SummaryTile
-          label="Uncertain income (not counted as cash)"
-          value={sum(uncertainIn)}
-          tone="muted"
-        />
-        <SummaryTile label="Planned out" value={sum(plannedOut)} tone="neutral" />
-      </div>
+      <dl className="tabular flex flex-wrap gap-x-8 gap-y-2">
+        <PlannedTotal label="Planned out" value={sum(plannedOut)} />
+        <PlannedTotal label="Expected in" value={sum(plannedIn)} />
+        {uncertainIn.length ? (
+          <PlannedTotal label="Uncertain, not counted" value={sum(uncertainIn)} muted />
+        ) : null}
+      </dl>
 
       {occurrences.isError ? (
         <ErrorState error={occurrences.error} onRetry={() => void occurrences.refetch()} />
@@ -259,20 +253,14 @@ function CalendarContent() {
   );
 }
 
-function SummaryTile({
-  label,
-  value,
-  tone,
-}: {
-  label: string;
-  value: number;
-  tone: 'positive' | 'neutral' | 'muted';
-}) {
+function PlannedTotal({ label, value, muted }: { label: string; value: number; muted?: boolean }) {
   return (
-    <Card className="px-4 py-3">
-      <div className="section-label">{label}</div>
-      <Money value={value} tone={tone} className="mt-1 block text-[20px] font-semibold" />
-    </Card>
+    <div>
+      <dt className="text-[12px] leading-4 text-muted">{label}</dt>
+      <dd className={cn('font-semibold', muted && 'font-normal text-muted')}>
+        {formatMoney(value)}
+      </dd>
+    </div>
   );
 }
 
@@ -291,16 +279,17 @@ function OccurrencePill({ o, onSelect }: { o: OccurrenceDto; onSelect: () => voi
         o.skipped
           ? 'text-subtle line-through'
           : o.settled
-            ? 'bg-hover text-muted'
+            ? 'bg-soft text-muted'
             : inflow
               ? o.confidence === 'uncertain'
-                ? 'border border-dashed border-positive/40 text-positive/80'
-                : 'bg-positive-soft text-positive hover:brightness-95'
-              : 'bg-ink/[0.06] text-ink hover:bg-ink/10',
-        o.overdue && !o.settled && 'ring-1 ring-negative/50',
+                ? 'border border-dashed border-border-strong text-muted hover:bg-soft'
+                : 'border border-ink font-medium hover:bg-soft'
+              : 'border border-transparent bg-soft hover:bg-border',
+        o.overdue && !o.settled && 'text-negative',
       )}
     >
       {o.settled ? <Icon name="check" size={10} /> : null}
+      {inflow && !o.settled ? <span className="shrink-0">+</span> : null}
       <span className="truncate">{o.name}</span>
       <span className="tabular ml-auto hidden shrink-0 xl:inline">
         {formatMoney(o.amount, { compactZeroCents: true })}
@@ -334,9 +323,9 @@ function MonthView({
   return (
     <div className="flex flex-col gap-3">
       <Card className={cn('overflow-hidden', dimmed && 'opacity-60')}>
-        <div className="grid grid-cols-7 border-b bg-canvas/60">
+        <div className="grid grid-cols-7 border-b">
           {WEEKDAY_SHORT.map((d) => (
-            <div key={d} className="section-label px-2 py-2 text-center">
+            <div key={d} className="py-2 text-center text-[12px] text-muted">
               {d}
             </div>
           ))}
@@ -358,8 +347,8 @@ function MonthView({
                     aria-selected={day.date === activeDay}
                     className={cn(
                       'group relative flex min-h-14 flex-col gap-1 border-r p-1 last:border-r-0 sm:min-h-28 sm:p-1.5',
-                      !day.inMonth && 'bg-canvas/50',
-                      day.date === activeDay && 'bg-accent/15 sm:bg-transparent',
+                      !day.inMonth && 'text-subtle',
+                      day.date === activeDay && 'bg-soft sm:bg-transparent',
                     )}
                   >
                     <button
@@ -385,7 +374,7 @@ function MonthView({
                         type="button"
                         aria-label={`Plan an item on ${formatDate(day.date)}`}
                         onClick={() => onCreate(day.date)}
-                        className="hidden size-5 cursor-pointer items-center justify-center rounded text-muted opacity-0 group-hover:opacity-100 hover:bg-hover focus-visible:opacity-100 sm:flex"
+                        className="hidden size-5 cursor-pointer items-center justify-center rounded text-muted opacity-0 group-hover:opacity-100 hover:bg-soft focus-visible:opacity-100 sm:flex"
                       >
                         <Icon name="plus" size={12} />
                       </button>
@@ -403,7 +392,7 @@ function MonthView({
                               o.skipped || o.settled
                                 ? 'bg-subtle'
                                 : o.direction === 'inflow'
-                                  ? 'bg-positive'
+                                  ? 'border border-ink bg-card'
                                   : 'bg-ink',
                             )}
                           />
@@ -534,12 +523,12 @@ function OccurrenceRow({ o, onSelect }: { o: OccurrenceDto; onSelect: () => void
     <button
       type="button"
       onClick={onSelect}
-      className="flex w-full cursor-pointer items-center gap-3 rounded-[10px] border px-3 py-2.5 text-left transition-colors hover:bg-canvas/60"
+      className="flex w-full cursor-pointer items-center gap-3 rounded-input px-1 py-2 text-left transition-colors hover:bg-soft"
     >
       <span
         className={cn(
-          'flex size-8 shrink-0 items-center justify-center rounded-full',
-          inflow ? 'bg-positive-soft text-positive' : 'bg-hover',
+          'flex size-9 shrink-0 items-center justify-center rounded-full',
+          inflow ? 'border border-ink' : 'bg-soft',
         )}
       >
         <Icon name={inflow ? 'inflow' : 'outflow'} size={14} />
@@ -572,7 +561,7 @@ function OccurrenceRow({ o, onSelect }: { o: OccurrenceDto; onSelect: () => void
         <span
           className={cn(
             'tabular text-[14px] font-medium',
-            inflow ? (o.confidence === 'uncertain' ? 'text-muted' : 'text-positive') : 'text-ink',
+            inflow && (o.confidence === 'uncertain' ? 'text-muted' : 'font-semibold'),
             (o.settled || o.skipped) && 'opacity-60',
           )}
         >
@@ -660,7 +649,7 @@ function PlannedItems({
               { title: 'Bills & planned spending', items: outgoing },
             ].map((group) => (
               <div key={group.title} className="min-w-0">
-                <h3 className="section-label mb-2">{group.title}</h3>
+                <h3 className="mb-2 text-[12px] text-muted">{group.title}</h3>
                 {group.items.length === 0 ? (
                   <p className="text-sm text-muted">None yet.</p>
                 ) : (

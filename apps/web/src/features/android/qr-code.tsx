@@ -33,7 +33,7 @@ export function QrCode({
       shapeRendering="crispEdges"
       className="rounded-input border bg-white"
     >
-      <path d={path} fill="#0C0A08" />
+      <path d={path} fill="#000000" />
     </svg>
   );
 }

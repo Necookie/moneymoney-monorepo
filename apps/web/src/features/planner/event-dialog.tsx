@@ -539,8 +539,8 @@ export function EventDialogContent({
               />
             </Field>
           ) : (
-            <fieldset className="flex flex-col gap-4 rounded-[12px] border p-4">
-              <legend className="section-label px-1">Repeats</legend>
+            <fieldset className="flex flex-col gap-4 rounded-input border p-4">
+              <legend className="text-[12px] text-muted px-1">Repeats</legend>
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field label="Frequency" htmlFor="ev-freq">
                   <NativeSelect
@@ -671,7 +671,7 @@ export function EventDialogContent({
           )}
 
           {preview ? (
-            <p className="rounded-[10px] bg-hover px-3 py-2 text-[13px]">
+            <p className="rounded-input bg-soft px-3 py-2 text-[13px]">
               <span className="text-muted">Schedule: </span>
               <span className="font-medium">{preview}</span>
             </p>

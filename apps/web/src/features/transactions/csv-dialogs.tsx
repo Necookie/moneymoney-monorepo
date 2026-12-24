@@ -94,7 +94,7 @@ function ImportFlow({ onClose }: { onClose: () => void }) {
       description="We'll check the file first. Nothing is saved until you confirm."
     >
       <DialogBody>
-        <div className="rounded-[10px] border bg-canvas/60 p-3 text-[12px] text-muted">
+        <div className="rounded-input border bg-soft p-3 text-[12px] text-muted">
           <p className="font-medium text-ink-soft">Expected columns (header row required)</p>
           <code className="mt-1 block font-mono text-[11px] break-all text-ink">
             date,type,amount,account,to_account,category,description,notes,tags
@@ -113,7 +113,7 @@ function ImportFlow({ onClose }: { onClose: () => void }) {
               id="csv-file"
               type="file"
               accept=".csv,text/csv"
-              className="block w-full cursor-pointer rounded-input border border-border-strong bg-card text-sm file:mr-3 file:cursor-pointer file:border-0 file:bg-hover file:px-3 file:py-2.5 file:text-sm file:font-medium"
+              className="block w-full cursor-pointer rounded-input border border-border-strong bg-card text-sm file:mr-3 file:cursor-pointer file:border-0 file:bg-soft file:px-3 file:py-2.5 file:text-sm file:font-medium"
               onChange={(e) => void onFile(e.target.files?.[0])}
             />
           </Field>
@@ -181,7 +181,7 @@ function ImportPreview({ result }: { result: CsvImportResult }) {
         ) : null}
       </div>
       {result.errors.length > 0 ? (
-        <div className="rounded-[10px] border border-negative/30 bg-negative-soft/60 p-3">
+        <div className="rounded-input bg-soft p-3">
           <p className="text-[13px] font-medium text-negative">
             Fix these lines and upload the file again — nothing has been imported.
           </p>
@@ -195,9 +195,9 @@ function ImportPreview({ result }: { result: CsvImportResult }) {
         </div>
       ) : null}
       {result.preview.length > 0 ? (
-        <div className="max-h-64 overflow-auto rounded-[10px] border">
+        <div className="max-h-64 overflow-auto rounded-input border">
           <table className="w-full text-[12px]">
-            <thead className="sticky top-0 bg-canvas text-left text-muted">
+            <thead className="sticky top-0 bg-card text-left text-muted">
               <tr>
                 <th className="px-3 py-2 font-medium">Line</th>
                 <th className="px-3 py-2 font-medium">Date</th>

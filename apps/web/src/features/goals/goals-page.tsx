@@ -108,7 +108,7 @@ function GoalsContent() {
       <PageHeader
         title="Goals"
         actions={
-          <Button variant="primary" onClick={() => setEditing('new')}>
+          <Button onClick={() => setEditing('new')}>
             <Icon name="plus" size={16} />
             New goal
           </Button>
@@ -235,13 +235,13 @@ function GoalCard({
               <Badge tone="warning">Behind</Badge>
             ) : null}
             {g.archived ? <Badge tone="outline">Archived</Badge> : null}
-            {g.isDemo ? <Badge tone="warning">Demo</Badge> : null}
+            {g.isDemo ? <Badge tone="outline">Demo</Badge> : null}
           </div>
         </div>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" size="icon-sm" aria-label={`Actions for ${g.name}`}>
-              <Icon name="more" size={16} />
+              <Icon name="ellipsis" size={18} />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent>
@@ -262,7 +262,7 @@ function GoalCard({
               {g.archived ? 'Restore' : 'Archive'}
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem destructive onSelect={onDelete}>
+            <DropdownMenuItem onSelect={onDelete}>
               <Icon name="trash" size={14} />
               Delete
             </DropdownMenuItem>
@@ -272,7 +272,10 @@ function GoalCard({
 
       <div className="mt-5 flex flex-wrap items-baseline justify-between gap-2">
         <p>
-          <Money value={g.currentAmount} className="text-[24px] font-semibold tracking-tight" />
+          <Money
+            value={g.currentAmount}
+            className="text-[22px] font-semibold tracking-[-0.035em]"
+          />
           <span className="text-muted"> of </span>
           <Money value={g.targetAmount} className="text-muted" />
         </p>

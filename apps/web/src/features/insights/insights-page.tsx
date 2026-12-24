@@ -149,9 +149,7 @@ function AlertsSection() {
               <li
                 key={a.id}
                 className={cn(
-                  'flex flex-col gap-3 rounded-[12px] border p-4 sm:flex-row sm:items-start',
-                  a.severity === 'critical' && 'border-negative/30 bg-negative-soft/30',
-                  a.severity === 'warning' && 'border-warning/30 bg-warning-soft/30',
+                  'flex flex-col gap-3 rounded-card bg-soft p-4 sm:flex-row sm:items-start',
                 )}
               >
                 <Icon
@@ -277,11 +275,11 @@ function InsightCards({ d }: { d: Dashboard }) {
   }
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div className="grid gap-4 sm:grid-cols-2">
       {insights.map((i) => (
         <Card key={i.key} className="flex flex-col gap-3 p-5">
           <div className="flex items-center justify-between">
-            <span className="flex size-8 items-center justify-center rounded-full bg-hover">
+            <span className="flex size-8 items-center justify-center rounded-full bg-soft">
               <Icon name={i.icon} size={16} />
             </span>
             {i.spark ? <Sparkline values={i.spark} /> : null}
@@ -291,7 +289,7 @@ function InsightCards({ d }: { d: Dashboard }) {
             value={i.figure}
             signed={i.signed}
             tone={i.tone === 'neutral' ? 'neutral' : i.tone}
-            className="text-[20px] font-semibold tracking-tight"
+            className="text-[18px] font-semibold tracking-[-0.03em]"
           />
         </Card>
       ))}
@@ -371,7 +369,7 @@ function SpendingByCategory({ d }: { d: Dashboard }) {
                         { name: string; amount: number } | undefined;
                       if (!active || !row) return null;
                       return (
-                        <div className="rounded-[10px] border bg-card px-3 py-2 text-[12px] shadow-popover">
+                        <div className="rounded-input border bg-card px-3 py-2 text-[12px] shadow-popover">
                           <p className="font-medium">{row.name}</p>
                           <p className="tabular text-ink-soft">
                             {formatMoney(row.amount)} · {formatBps(basisPoints(row.amount, total))}
@@ -425,7 +423,7 @@ function HealthFactors({ d }: { d: Dashboard }) {
               <Icon
                 name={f.ok ? 'checkCircle' : 'alertCircle'}
                 size={18}
-                className={f.ok ? 'text-positive' : 'text-warning'}
+                className={f.ok ? undefined : 'text-negative'}
               />
               <span>{f.label}</span>
             </li>

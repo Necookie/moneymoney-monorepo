@@ -152,9 +152,7 @@ export function OccurrenceDialogContent({
         <div className="flex flex-wrap items-center gap-2">
           <span
             className={
-              inflow
-                ? 'tabular text-[24px] font-semibold text-positive'
-                : 'tabular text-[24px] font-semibold'
+              inflow ? 'tabular text-[22px] font-semibold ' : 'tabular text-[22px] font-semibold'
             }
           >
             {inflow ? '+' : '−'}
@@ -206,7 +204,7 @@ export function OccurrenceDialogContent({
           <form
             id="occ-form"
             onSubmit={submitPaid}
-            className="flex flex-col gap-4 rounded-[12px] border p-4"
+            className="flex flex-col gap-4 rounded-input border p-4"
           >
             <p className="text-[13px] text-muted">
               Creates an actual {inflow ? 'income' : 'expense'} transaction and settles this
@@ -252,7 +250,7 @@ export function OccurrenceDialogContent({
         ) : null}
 
         {mode === 'postpone' ? (
-          <div className="flex flex-col gap-3 rounded-[12px] border p-4">
+          <div className="flex flex-col gap-3 rounded-input border p-4">
             <Field label="New date" htmlFor="occ-new-date">
               <DateInput
                 id="occ-new-date"
@@ -271,7 +269,7 @@ export function OccurrenceDialogContent({
           <form
             id="occ-form"
             onSubmit={submitSplit}
-            className="flex flex-col gap-4 rounded-[12px] border p-4"
+            className="flex flex-col gap-4 rounded-input border p-4"
           >
             <p className="text-[13px] text-muted">
               Move part of this amount to another date as a separate planned item.

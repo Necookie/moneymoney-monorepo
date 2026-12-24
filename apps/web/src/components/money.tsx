@@ -27,7 +27,7 @@ export function Money({
         ? 'text-negative'
         : undefined
       : tone === 'positive'
-        ? 'text-positive'
+        ? 'font-semibold'
         : tone === 'negative'
           ? 'text-negative'
           : tone === 'muted'
@@ -57,13 +57,13 @@ export function Figure({
   className?: string;
 }) {
   const sizeClass = {
-    md: 'text-[20px] leading-7',
-    lg: 'text-[24px] leading-[30px]',
-    xl: 'text-[32px] leading-[38px] sm:text-[40px] sm:leading-[44px]',
+    md: 'text-[18px] leading-6',
+    lg: 'text-[22px] leading-7',
+    xl: 'text-[28px] leading-9',
   }[size];
   return (
     <div className={cn('min-w-0', className)}>
-      <div className="section-label">{label}</div>
+      <div className="text-[12px] leading-4 text-muted">{label}</div>
       <div className={cn('mt-1 font-semibold tracking-tight', sizeClass)}>
         <Money value={value} tone={tone} />
       </div>

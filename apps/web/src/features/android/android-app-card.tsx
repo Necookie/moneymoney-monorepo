@@ -64,7 +64,7 @@ export function AndroidAppCard() {
               <p className="font-medium text-ink">No Android build published yet</p>
               <p className="mt-1 text-muted">
                 Publish one with{' '}
-                <code className="rounded bg-hover px-1 py-0.5 text-[12px]">
+                <code className="rounded bg-soft px-1 py-0.5 text-[12px]">
                   pnpm --filter @mm/mobile release:android
                 </code>
                 . It appears here automatically.

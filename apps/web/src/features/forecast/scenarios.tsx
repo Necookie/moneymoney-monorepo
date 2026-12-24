@@ -180,7 +180,7 @@ export function ScenarioCard({ horizonDays, mode }: { horizonDays: number; mode:
       <CardContent className="flex flex-col gap-4">
         <ul className="flex flex-col gap-3">
           {drafts.map((d, i) => (
-            <li key={d.key} className="rounded-[12px] border p-4">
+            <li key={d.key} className="rounded-input border p-4">
               <div className="flex flex-wrap items-end gap-3">
                 <Field label={`Scenario ${i + 1}`} htmlFor={`sc-type-${d.key}`} className="w-52">
                   <NativeSelect
@@ -396,7 +396,7 @@ function RiskLabel({ r }: { r: ScenarioResponse['comparisons'][number]['result']
   ) : r.firstBelowBufferDate ? (
     <span className="text-warning">Below buffer {formatDate(r.firstBelowBufferDate, false)}</span>
   ) : (
-    <span className="text-positive">Above buffer</span>
+    <span>Above buffer</span>
   );
 }
 
@@ -414,7 +414,7 @@ function ComparisonTable({ data, horizon }: { data: ScenarioResponse; horizon: n
           return (
             <li
               key={`${c.label}-${i}`}
-              className={cn('rounded-[12px] border p-3 text-[13px]', baseline && 'bg-hover/50')}
+              className={cn('rounded-input border p-3 text-[13px]', baseline && 'bg-soft')}
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="min-w-0 truncate font-medium">{c.label}</span>
@@ -453,10 +453,10 @@ function ComparisonTable({ data, horizon }: { data: ScenarioResponse; horizon: n
           );
         })}
       </ul>
-      <div className="hidden overflow-x-auto rounded-[12px] border md:block">
+      <div className="hidden overflow-x-auto rounded-input border md:block">
         <table className="w-full min-w-[720px] text-[13px]">
           <caption className="sr-only">Scenario comparison over {horizon} days</caption>
-          <thead className="bg-canvas text-left">
+          <thead className="bg-card text-left">
             <tr>
               <th className="px-4 py-2.5 font-medium text-muted">Scenario</th>
               <th className="px-4 py-2.5 text-right font-medium text-muted">Ending balance</th>
@@ -471,7 +471,7 @@ function ComparisonTable({ data, horizon }: { data: ScenarioResponse; horizon: n
               const baseline = c.scenario.type === 'baseline';
               const r = c.result;
               return (
-                <tr key={`${c.label}-${i}`} className={cn(baseline && 'bg-hover/50 font-medium')}>
+                <tr key={`${c.label}-${i}`} className={cn(baseline && 'bg-soft font-medium')}>
                   <td className="px-4 py-3">
                     {c.label}
                     {baseline ? (
@@ -521,7 +521,7 @@ function Delta({ value }: { value: number }) {
     <span
       className={cn(
         'tabular font-medium',
-        value > 0 ? 'text-positive' : value < 0 ? 'text-negative' : 'text-muted',
+        value > 0 ? 'font-semibold' : value < 0 ? 'text-negative' : 'text-muted',
       )}
     >
       {formatMoney(value, { signed: true })}

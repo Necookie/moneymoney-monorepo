@@ -17,8 +17,7 @@ import { cn } from '@/lib/utils';
 const INK = 'var(--mm-ink)';
 const PROJECTION = 'var(--mm-projection)';
 const MUTED = 'var(--mm-muted)';
-const ACCENT_STRONG = '#A6B00A'; // darker chartreuse for a visible "Today" rule on white
-const WARNING = 'var(--mm-warning)';
+const BUFFER = 'var(--mm-border-strong)';
 
 /**
  * Cash-flow chart: actual history (solid ink area) vs projection (dashed muted line with a soft
@@ -57,8 +56,8 @@ export function CashFlowChart({
           <ComposedChart data={rows} margin={{ top: 16, right: 20, bottom: 0, left: 4 }}>
             <defs>
               <linearGradient id="mm-actual-fill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#0C0A08" stopOpacity={0.12} />
-                <stop offset="100%" stopColor="#0C0A08" stopOpacity={0.01} />
+                <stop offset="0%" stopColor={INK} stopOpacity={0.12} />
+                <stop offset="100%" stopColor={INK} stopOpacity={0.01} />
               </linearGradient>
             </defs>
             <CartesianGrid vertical={false} stroke="var(--mm-border)" />
@@ -112,17 +111,16 @@ export function CashFlowChart({
             {safetyBuffer > 0 ? (
               <ReferenceLine
                 y={safetyBuffer}
-                stroke={WARNING}
+                stroke={BUFFER}
                 strokeDasharray="2 3"
-                strokeOpacity={0.8}
                 ifOverflow="extendDomain"
               />
             ) : null}
             <ReferenceLine y={0} stroke="var(--mm-border-strong)" ifOverflow="hidden" />
             <ReferenceLine
               x={today}
-              stroke={ACCENT_STRONG}
-              strokeWidth={2}
+              stroke={INK}
+              strokeWidth={1}
               label={{
                 value: 'Today',
                 position: 'insideTopLeft',
@@ -161,7 +159,7 @@ function LegendSwatch({
       ) : null}
       {kind === 'band' ? <span className="h-2.5 w-4 rounded-sm bg-projection-soft" /> : null}
       {kind === 'buffer' ? (
-        <span className="h-0 w-4 border-t-2 border-dotted border-warning" />
+        <span className="h-0 w-4 border-t-2 border-dotted border-border-strong" />
       ) : null}
       {label}
     </span>
@@ -182,7 +180,7 @@ function CashFlowTooltip({
   if (!row) return null;
   const isFuture = row.date > today;
   return (
-    <div className="max-w-[300px] min-w-[220px] rounded-[10px] border bg-card p-3 text-[12px] shadow-popover">
+    <div className="max-w-[300px] min-w-[220px] rounded-input border bg-card p-3 text-[12px] shadow-popover">
       <div className="flex items-center justify-between gap-3">
         <span className="font-semibold text-ink">{formatDate(row.date)}</span>
         {row.date === today ? (
@@ -231,10 +229,7 @@ function CashFlowTooltip({
                 ) : null}
               </span>
               <span
-                className={cn(
-                  'tabular shrink-0',
-                  item.direction === 'inflow' ? 'text-positive' : 'text-ink',
-                )}
+                className={cn('tabular shrink-0', item.direction === 'inflow' && 'font-semibold')}
               >
                 {item.direction === 'inflow' ? '+' : '−'}
                 {formatMoney(Math.abs(item.amount))}

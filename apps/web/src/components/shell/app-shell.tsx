@@ -304,7 +304,7 @@ function PrivateInstanceScreen() {
   return (
     <main className="flex min-h-dvh items-center justify-center bg-canvas px-4">
       <div className="w-full max-w-md rounded-card-lg bg-card p-8 text-center">
-        <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-hover">
+        <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-soft">
           <Icon name="lock" size={22} />
         </div>
         <Logo className="mx-auto mt-5" />

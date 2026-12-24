@@ -39,7 +39,7 @@ export function ForecastPage() {
     return (
       <FeatureDisabledState
         featureName="Forecast"
-        description="Enable Cash Flow Forecast in Settings to explore daily projections and scenarios."
+        description="Enable Forecast in Settings to explore daily projections and scenarios."
       />
     );
   }
@@ -63,7 +63,7 @@ function ForecastContent({ showAffordability }: { showAffordability: boolean }) 
     <div className="flex flex-col gap-6">
       <PageHeader title="Forecast" />
 
-      <Card className="flex flex-col gap-3 p-4 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-wrap items-center gap-2">
           <Segmented
             label="Horizon"
@@ -84,12 +84,12 @@ function ForecastContent({ showAffordability }: { showAffordability: boolean }) 
             ]}
           />
         </div>
-        <label className="flex items-center gap-2 text-[13px] text-ink-soft">
+        <label className="flex items-center gap-2 text-[12px] text-muted">
           <Switch checked={includeBudgets} onCheckedChange={setIncludeBudgets} />
           Include day-to-day budgeted spending
         </label>
-      </Card>
-      <p className="-mt-3 text-[13px] text-muted">{MODE_HELP[mode]}</p>
+      </div>
+      <p className="-mt-3 text-[12px] leading-4 text-muted">{MODE_HELP[mode]}</p>
 
       {main.isError ? (
         <ErrorState error={main.error} onRetry={() => void main.refetch()} />
@@ -176,7 +176,7 @@ function KeyFigures({ f }: { f: ForecastResultDto }) {
             Below zero on {formatDate(f.firstShortfallDate)}
           </p>
         ) : (
-          <p className="flex items-center gap-1.5 text-sm text-positive">
+          <p className="flex items-center gap-1.5 text-sm">
             <Icon name="checkCircle" size={16} />
             Never below zero
           </p>
@@ -187,7 +187,7 @@ function KeyFigures({ f }: { f: ForecastResultDto }) {
             Below buffer on {formatDate(f.firstBelowBufferDate)}
           </p>
         ) : (
-          <p className="flex items-center gap-1.5 text-sm text-positive">
+          <p className="flex items-center gap-1.5 text-sm">
             <Icon name="checkCircle" size={16} />
             Stays above the {formatMoney(f.safetyBuffer)} buffer
           </p>
@@ -257,9 +257,9 @@ function DayByDay({ f }: { f: ForecastResultDto }) {
         {days.length === 0 ? (
           <p className="text-sm text-muted">No scheduled items in this horizon.</p>
         ) : (
-          <div className="max-h-[440px] overflow-auto rounded-[10px] border">
+          <div className="max-h-[440px] overflow-auto rounded-input border">
             <table className="w-full text-[13px]">
-              <thead className="sticky top-0 bg-canvas text-left">
+              <thead className="sticky top-0 bg-card text-left">
                 <tr>
                   <th className="px-3 py-2 font-medium text-muted">Date</th>
                   <th className="px-3 py-2 font-medium text-muted">Items</th>
@@ -269,10 +269,7 @@ function DayByDay({ f }: { f: ForecastResultDto }) {
               </thead>
               <tbody className="divide-y">
                 {days.map((p) => (
-                  <tr
-                    key={p.date}
-                    className={cn(p.balance < f.safetyBuffer && 'bg-warning-soft/40')}
-                  >
+                  <tr key={p.date} className={cn(p.balance < f.safetyBuffer && 'bg-soft')}>
                     <td className="tabular px-3 py-2 align-top whitespace-nowrap">
                       {formatDate(p.date, false)}
                     </td>
@@ -287,7 +284,7 @@ function DayByDay({ f }: { f: ForecastResultDto }) {
                               className="flex flex-wrap items-center gap-1.5"
                             >
                               <span
-                                className={i.direction === 'inflow' ? 'text-positive' : 'text-ink'}
+                                className={i.direction === 'inflow' ? 'font-semibold' : undefined}
                               >
                                 {i.direction === 'inflow' ? '+' : '−'}
                                 <span className="tabular">{formatMoney(Math.abs(i.amount))}</span>

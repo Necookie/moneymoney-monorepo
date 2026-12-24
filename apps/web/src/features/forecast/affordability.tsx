@@ -91,7 +91,7 @@ export function AffordabilityCard() {
     onSuccess: () => {
       setSaved(true);
       toast.success('Saved as a planned purchase', {
-        description: 'It now appears in your Financial Calendar and projections.',
+        description: 'It now appears in your Calendar and projections.',
       });
     },
     onSettled: () => invalidatePlanning(qc),
@@ -231,7 +231,7 @@ export function AffordabilityCard() {
                 onSave={() => savePlanned.mutate(request)}
               />
             ) : (
-              <div className="flex h-full min-h-48 flex-col items-center justify-center gap-2 rounded-[12px] border border-dashed p-6 text-center text-sm text-muted">
+              <div className="flex h-full min-h-48 flex-col items-center justify-center gap-2 rounded-input border border-dashed p-6 text-center text-sm text-muted">
                 <Icon name="sparkles" size={20} />
                 Enter a price and date to see whether it fits — today and against your future
                 obligations.
@@ -250,7 +250,7 @@ function Check({ ok, label }: { ok: boolean; label: string }) {
       <Icon
         name={ok ? 'checkCircle' : 'xCircle'}
         size={18}
-        className={cn('mt-0.5', ok ? 'text-positive' : 'text-negative')}
+        className={cn('mt-0.5', !ok && 'text-negative')}
       />
       <span>
         <span className="font-medium">{label}</span>
@@ -341,12 +341,7 @@ function Verdict({
         </div>
         <div>
           <dt className="text-muted">Emergency fund</dt>
-          <dd
-            className={cn(
-              'font-medium',
-              r.emergencyFund.compromised ? 'text-negative' : 'text-positive',
-            )}
-          >
+          <dd className={cn('font-medium', r.emergencyFund.compromised && 'text-negative')}>
             {r.emergencyFund.compromised
               ? `Short by ${formatMoney(r.emergencyFund.shortfall)}`
               : r.emergencyFund.reserved > 0
@@ -370,8 +365,8 @@ function Verdict({
 
       {r.affectedObligations.length > 0 ? (
         <div>
-          <p className="section-label mb-2">Obligations put at risk</p>
-          <ul className="divide-y rounded-[10px] border text-[13px]">
+          <p className="text-[12px] text-muted mb-2">Obligations put at risk</p>
+          <ul className="divide-y rounded-input border text-[13px]">
             {r.affectedObligations.map((o, i) => (
               <li
                 key={`${o.date}-${o.name}-${i}`}

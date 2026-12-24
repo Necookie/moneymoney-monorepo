@@ -1,4 +1,4 @@
-/** Pure month-grid helpers for the Financial Calendar (unit-tested with `node --test`). */
+/** Pure month-grid helpers for the Calendar (unit-tested with `node --test`). */
 import { addDays, dayOfWeek, endOfMonth } from '@mm/finance-engine';
 
 export interface GridDay {

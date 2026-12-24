@@ -116,7 +116,7 @@ function BudgetsContent() {
       <PageHeader
         title="Budgets"
         actions={
-          <Button variant="primary" onClick={() => setEditing('new')}>
+          <Button onClick={() => setEditing('new')}>
             <Icon name="plus" size={16} />
             Add budget
           </Button>
@@ -266,7 +266,7 @@ function BudgetCard({
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="icon-sm" aria-label={`Actions for ${title} budget`}>
-                  <Icon name="more" size={16} />
+                  <Icon name="ellipsis" size={18} />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent>
@@ -274,7 +274,7 @@ function BudgetCard({
                   <Icon name="edit" size={14} />
                   Change limit
                 </DropdownMenuItem>
-                <DropdownMenuItem destructive onSelect={onDelete}>
+                <DropdownMenuItem onSelect={onDelete}>
                   <Icon name="trash" size={14} />
                   Remove
                 </DropdownMenuItem>

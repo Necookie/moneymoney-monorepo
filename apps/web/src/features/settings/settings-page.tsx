@@ -46,12 +46,12 @@ function isValidTimeZone(tz: string): boolean {
 
 const FEATURE_METADATA: Record<AppFeature, { title: string; description: string }> = {
   calendar: {
-    title: 'Financial Calendar',
+    title: 'Calendar',
     description:
       'Track upcoming bills, salaries, and recurring expense schedules on a visual calendar.',
   },
   forecast: {
-    title: 'Cash Flow Forecast',
+    title: 'Forecast',
     description:
       'Explore daily balance projections across 7d, 30d, 90d, and 12m, plus what-if scenarios.',
   },
@@ -168,7 +168,7 @@ function FeaturesCard({ settings }: { settings: Settings }) {
                 <div className="flex flex-col gap-0.5">
                   <span className="text-[14px] font-medium text-ink">{meta.title}</span>
                   <span id={descId} className="text-[12px] text-muted">
-                    {blocked ? 'Turn on Cash Flow Forecast to use this.' : meta.description}
+                    {blocked ? 'Turn on Forecast to use this.' : meta.description}
                   </span>
                 </div>
                 <Switch
