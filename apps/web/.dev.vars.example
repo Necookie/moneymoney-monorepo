@@ -1,5 +1,3 @@
-# Local values for `pnpm preview` (Workers runtime via wrangler). Copy to `.dev.vars` (git-ignored).
-# Selects which Next.js .env files are loaded inside the Worker.
-NEXTJS_ENV=development
-# Server-side Clerk secret (never commit a real value).
-CLERK_SECRET_KEY=sk_test_replace_me
+# Optional Worker secrets for `pnpm preview`. Copy to `.dev.vars` (git-ignored).
+# Raises GitHub's rate limit when looking up Android releases; everything works without it.
+GITHUB_RELEASES_TOKEN=replace_me

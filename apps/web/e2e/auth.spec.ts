@@ -1,9 +1,12 @@
 import { expect, test } from '@playwright/test';
+import { fakeClerk } from './clerk';
 
 /**
  * Unauthenticated behaviour. Authenticated journeys need a real Clerk instance and test user —
  * see docs/deployment/cloudflare-web.md ("Authenticated E2E with Clerk testing tokens").
  */
+
+test.beforeEach(({ page }) => fakeClerk(page));
 
 const PROTECTED_ROUTES = [
   '/',
@@ -28,10 +31,22 @@ test.describe('signed-out visitors', () => {
     });
   }
 
-  test('protected responses never contain app data markup', async ({ request }) => {
-    const res = await request.get('/transactions', { maxRedirects: 0 });
-    expect([302, 303, 307, 308]).toContain(res.status());
-    expect(res.headers()['location']).toContain('/sign-in');
+  test('nothing is asked of the API before signing in', async ({ page }) => {
+    const calls: string[] = [];
+    page.on('request', (r) => {
+      if (new URL(r.url()).pathname.startsWith('/api/v1')) calls.push(r.url());
+    });
+    await page.goto('/transactions');
+    await expect(page).toHaveURL(/\/sign-in/);
+    expect(calls).toEqual([]);
+  });
+});
+
+test.describe('server routes', () => {
+  test('addresses outside the app are not answered with the app', async ({ request }) => {
+    const res = await request.get('/api/nope');
+    expect(res.status()).toBe(404);
+    expect(res.headers()['content-type']).toContain('application/json');
   });
 });
 

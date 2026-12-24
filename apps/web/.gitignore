@@ -1,9 +1,6 @@
-# Next.js / OpenNext / Wrangler build output
-.next/
-.next-e2e/
-.open-next/
+# Build output
+dist/
 .wrangler/
-next-env.d.ts
 *.tsbuildinfo
 # local secrets
 .env*.local
