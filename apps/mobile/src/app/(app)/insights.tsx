@@ -7,7 +7,6 @@ import { Screen } from '@/components/Screen';
 import { FeatureGate } from '@/components/FeatureDisabled';
 import {
   Banner,
-  Button,
   Card,
   Chip,
   EmptyState,
@@ -15,6 +14,7 @@ import {
   Row,
   Segmented,
   Skeleton,
+  SmallButton,
   Text,
 } from '@/components/ui';
 import { useCachedQuery } from '@/hooks/useCachedQuery';
@@ -64,16 +64,16 @@ function AlertCard({
             .join(' · ')}
         </Text>
       ) : null}
-      <View className="rounded-input bg-canvas p-3">
-        <Text className="text-sm">
-          <Text weight="semibold" className="text-sm">
-            Suggestion:{' '}
-          </Text>
-          {alert.suggestion}
+      <Text className="text-sm">
+        <Text weight="semibold" className="text-sm">
+          Try this:{' '}
         </Text>
-      </View>
+        {alert.suggestion}
+      </Text>
       {onDismiss ? (
-        <Button label="Dismiss" variant="secondary" loading={dismissing} onPress={onDismiss} />
+        <View className="-mb-2 -mt-1 self-start">
+          <SmallButton label="Dismiss" disabled={dismissing} onPress={onDismiss} />
+        </View>
       ) : null}
     </Card>
   );
@@ -89,6 +89,28 @@ export default function InsightsScreen() {
     >
       <InsightsContent />
     </FeatureGate>
+  );
+}
+
+const HEALTH_LABEL = {
+  strong: 'Strong',
+  stable: 'Stable',
+  watch: 'Watch',
+  at_risk: 'At risk',
+} as const;
+
+function HealthPanel() {
+  const dashboard = useCachedQuery(['dashboard'], () => getApi().dashboard());
+  const health = dashboard.data?.data.health;
+  if (!health) return null;
+  const atRisk = health.label === 'at_risk';
+  return (
+    <Card soft className="flex-row items-center justify-between py-3">
+      <Text weight="medium">Financial health</Text>
+      <Text weight="semibold" tabular className={atRisk ? 'text-negative' : 'text-ink'}>
+        {HEALTH_LABEL[health.label]}, {health.score} of 100
+      </Text>
+    </Card>
   );
 }
 
@@ -109,10 +131,11 @@ function InsightsContent() {
   return (
     <Screen
       title="Insights"
-      back
+      close
       refreshing={alerts.isRefetching}
       onRefresh={() => alerts.refetch()}
     >
+      <HealthPanel />
       <Segmented
         options={[
           { value: 'active', label: 'Active' },
@@ -122,7 +145,7 @@ function InsightsContent() {
         onChange={setStatus}
       />
       {alerts.data?.fromCache ? (
-        <Banner tone="neutral" icon="offline" title="Offline — last saved alerts" />
+        <Banner tone="neutral" icon="offline" title="Offline, showing the last saved warnings" />
       ) : null}
       {alerts.isError && !alerts.data ? (
         <ErrorCard message={errorMessage(alerts.error)} onRetry={() => alerts.refetch()} />

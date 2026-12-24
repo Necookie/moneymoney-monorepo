@@ -7,6 +7,7 @@ import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AccountChips, CategoryChips, DateField } from '@/components/pickers';
 import { FeatureGate } from '@/components/FeatureDisabled';
+import { ScreenHeader } from '@/components/Screen';
 import { Button, Chip, Field, IconButton, Label, Row, Segmented, Text } from '@/components/ui';
 import { useLocalAccounts, useLocalCategories } from '@/hooks/useLocalData';
 import { errorMessage, getApi } from '@/lib/api';
@@ -150,13 +151,10 @@ function NewPlannedItemContent() {
         className="flex-1"
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-        <Row className="justify-between px-2 pt-1">
-          <IconButton icon="x" label="Close" onPress={() => router.back()} />
-          <Text weight="semibold" className="text-lg">
-            New planned item
-          </Text>
-          <View className="w-11" />
-        </Row>
+        <ScreenHeader
+          title="Plan item"
+          right={<IconButton icon="x" label="Close" onPress={() => router.back()} />}
+        />
         <ScrollView
           contentContainerClassName="gap-4 px-4 pb-6 pt-2"
           keyboardShouldPersistTaps="handled"
@@ -169,7 +167,7 @@ function NewPlannedItemContent() {
             value={direction}
             onChange={pickDirection}
           />
-          <View className="flex-row flex-wrap gap-2">
+          <View className="flex-row flex-wrap gap-x-2">
             {(direction === 'inflow' ? IN_KINDS : OUT_KINDS).map((k) => (
               <Chip
                 key={k.value}
@@ -220,7 +218,7 @@ function NewPlannedItemContent() {
           />
           <View className="gap-1.5">
             <Label>Repeats</Label>
-            <View className="flex-row flex-wrap gap-2">
+            <View className="flex-row flex-wrap gap-x-2">
               {FREQS.map((f) => (
                 <Chip
                   key={f.value}
@@ -254,7 +252,7 @@ function NewPlannedItemContent() {
           ) : null}
           {frequency !== 'none' ? (
             <View className="gap-2">
-              <Row className="flex-wrap gap-2">
+              <Row className="flex-wrap gap-x-2">
                 <Chip label="No end date" selected={!hasEnd} onPress={() => setHasEnd(false)} />
                 <Chip label="Ends on a date" selected={hasEnd} onPress={() => setHasEnd(true)} />
               </Row>
@@ -301,7 +299,7 @@ function NewPlannedItemContent() {
             paid.
           </Text>
           {error ? <Text className="text-sm text-negative">{error}</Text> : null}
-          <Button label="Add to plan" variant="primary" size="lg" loading={busy} onPress={save} />
+          <Button label="Add to plan" variant="primary" loading={busy} onPress={save} />
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>

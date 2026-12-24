@@ -1,40 +1,141 @@
 import type { Account, Category } from '@mm/api-client';
-import { router } from 'expo-router';
+import type { TransactionType } from '@mm/types';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { FlatList, RefreshControl, ScrollView, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { DemoBanner } from '@/components/DemoBanner';
 import { Icon } from '@/components/Icon';
-import { SyncIndicator } from '@/components/SyncIndicator';
-import { TransactionRow } from '@/components/TransactionRow';
-import { Banner, Button, Chip, Divider, EmptyState, Row, Text } from '@/components/ui';
+import { ScreenHeader } from '@/components/Screen';
+import { SyncNotice } from '@/components/SyncNotice';
+import { entryTitle, RemovedRow, TransactionRow } from '@/components/TransactionRow';
+import {
+  Banner,
+  Button,
+  Chip,
+  EmptyState,
+  IconButton,
+  Label,
+  MainNumber,
+  SmallButton,
+  Text,
+} from '@/components/ui';
 import { useLocalAccounts, useLocalCategories } from '@/hooks/useLocalData';
 import { useLocalQuery } from '@/hooks/useLocalQuery';
-import { countByType, queryTransactions, type TypeFilter } from '@/lib/db/queries';
-import { relativeDay, today } from '@/lib/format';
+import { useNavBarSpace } from '@/hooks/useNavBarSpace';
+import { useUndoneEntries } from '@/hooks/useUndoneEntries';
+import { isAiEntry } from '@/lib/aiEntries';
+import { queryTransactions } from '@/lib/db/queries';
+import { dayHeading, formatMoney, today } from '@/lib/format';
+import { monthFlow } from '@/lib/ledger';
 import { dismissNotices, syncNow, useSyncStatus } from '@/lib/sync/runtime';
 import type { LocalTransaction } from '@/lib/sync/types';
 import { colors, fonts } from '@/lib/theme';
 
-const FILTERS: { value: TypeFilter; label: string }[] = [
+type Filter = 'all' | 'expense' | 'income' | 'transfer';
+
+const FILTERS: { value: Filter; label: string; types?: TransactionType[] }[] = [
   { value: 'all', label: 'All' },
-  { value: 'expense', label: 'Expenses' },
-  { value: 'income', label: 'Income' },
-  { value: 'transfer', label: 'Transfers' },
-  { value: 'refund', label: 'Refunds' },
+  // Refunds give back spending, so they belong with it.
+  { value: 'expense', label: 'Expenses', types: ['expense', 'refund'] },
+  { value: 'income', label: 'Income', types: ['income'] },
+  { value: 'transfer', label: 'Transfers', types: ['transfer'] },
 ];
 
-type ListItem = { kind: 'header'; date: string } | { kind: 'tx'; tx: LocalTransaction };
+type ListItem =
+  { kind: 'day'; date: string } | { kind: 'entry'; tx: LocalTransaction; removed: boolean };
+
+/** Day headings and entries, newest first, with undone entries left in their place. */
+function groupByDay(
+  entries: readonly LocalTransaction[],
+  undone: readonly LocalTransaction[],
+): ListItem[] {
+  const removedIds = new Set(undone.map((tx) => tx.id));
+  const rows = [...entries.filter((tx) => !removedIds.has(tx.id)), ...undone];
+  if (undone.length) {
+    rows.sort(
+      (a, b) => b.occurredOn.localeCompare(a.occurredOn) || b.createdAt.localeCompare(a.createdAt),
+    );
+  }
+  const out: ListItem[] = [];
+  let last = '';
+  for (const tx of rows) {
+    if (tx.occurredOn !== last) {
+      out.push({ kind: 'day', date: tx.occurredOn });
+      last = tx.occurredOn;
+    }
+    out.push({ kind: 'entry', tx, removed: removedIds.has(tx.id) });
+  }
+  return out;
+}
+
+function SearchField({ value, onChange }: { value: string; onChange: (q: string) => void }) {
+  return (
+    <View className="px-4 pb-2">
+      <View className="h-12 flex-row items-center gap-2 rounded-full bg-soft px-4">
+        <Icon name="search" size={18} color={colors.muted} />
+        <TextInput
+          autoFocus
+          value={value}
+          onChangeText={onChange}
+          placeholder="Description, category or account"
+          placeholderTextColor={colors.muted}
+          className="flex-1 text-base text-ink"
+          style={{ fontFamily: fonts.regular }}
+          returnKeyType="search"
+          accessibilityLabel="Search transactions"
+        />
+      </View>
+    </View>
+  );
+}
+
+/** Changes the server refused or overrode since the last look. */
+function NoticesBanner() {
+  const { notices } = useSyncStatus();
+  if (!notices.length) return null;
+  return (
+    <Banner
+      tone="warning"
+      icon="triangle-alert"
+      title={`${notices.length} change${notices.length === 1 ? '' : 's'} not applied as entered`}
+      body={notices
+        .slice(0, 3)
+        .map((n) => `${n.kind === 'conflict' ? 'Kept the server copy' : 'Rejected'}: ${n.message}`)
+        .join('\n')}
+      action={<SmallButton label="Dismiss" onSoft onPress={() => dismissNotices()} />}
+    />
+  );
+}
 
 export default function ActivityScreen() {
-  const [type, setType] = useState<TypeFilter>('all');
+  const t = today();
+  const navBarSpace = useNavBarSpace();
+  /** Set when opened from an account row. */
+  const { account: accountId } = useLocalSearchParams<{ account?: string }>();
+  const [filter, setFilter] = useState<Filter>('all');
+  const [searching, setSearching] = useState(false);
   const [q, setQ] = useState('');
   const [refreshing, setRefreshing] = useState(false);
-  const status = useSyncStatus();
+
+  const types = FILTERS.find((f) => f.value === filter)?.types;
+  const { undone, undo, putBack } = useUndoneEntries();
   const accounts = useLocalAccounts();
   const categories = useLocalCategories();
-  const list = useLocalQuery((s) => queryTransactions(s.db, { type, q, limit: 500 }), [type, q]);
-  const counts = useLocalQuery((s) => countByType(s.db), []);
+  const list = useLocalQuery(
+    (s) => queryTransactions(s.db, { types, accountId: accountId || undefined, q, limit: 500 }),
+    [filter, accountId, q],
+  );
+  const flow = useLocalQuery(
+    async (s) => {
+      const entries = await s.listTransactions();
+      return monthFlow(
+        entries.filter((tx) => !tx.deletedAt),
+        t,
+      );
+    },
+    [t],
+  );
 
   const accountMap = useMemo(
     () => new Map<string, Account>((accounts.data?.accounts ?? []).map((a) => [a.id, a])),
@@ -44,19 +145,19 @@ export default function ActivityScreen() {
     () => new Map<string, Category>((categories.data ?? []).map((c) => [c.id, c])),
     [categories.data],
   );
+  const items = useMemo(() => {
+    const shown = q
+      ? []
+      : undone.filter(
+          (tx) =>
+            (!types || types.includes(tx.type)) &&
+            (!accountId || tx.accountId === accountId || tx.counterAccountId === accountId),
+        );
+    return groupByDay(list.data ?? [], shown);
+  }, [list.data, undone, q, types, accountId]);
 
-  const items = useMemo<ListItem[]>(() => {
-    const out: ListItem[] = [];
-    let last = '';
-    for (const tx of list.data ?? []) {
-      if (tx.occurredOn !== last) {
-        out.push({ kind: 'header', date: tx.occurredOn });
-        last = tx.occurredOn;
-      }
-      out.push({ kind: 'tx', tx });
-    }
-    return out;
-  }, [list.data]);
+  const titleOf = (tx: LocalTransaction) =>
+    entryTitle(tx, tx.categoryId ? categoryMap.get(tx.categoryId) : undefined);
 
   const refresh = async () => {
     setRefreshing(true);
@@ -67,79 +168,31 @@ export default function ActivityScreen() {
     }
   };
 
-  const t = today();
-
   return (
     <SafeAreaView edges={['top']} className="flex-1 bg-canvas">
       <DemoBanner />
-      <Row className="justify-between px-4 pb-2 pt-2">
-        <Text weight="semibold" className="text-2xl">
-          Transactions
-        </Text>
-        <SyncIndicator />
-      </Row>
-      <View className="gap-2 px-4 pb-2">
-        <View className="min-h-12 flex-row items-center gap-2 rounded-input border border-border-strong bg-card px-3">
-          <Icon name="search" size={18} color={colors.muted} />
-          <TextInput
-            value={q}
-            onChangeText={setQ}
-            placeholder="Search description, category, account"
-            placeholderTextColor={colors.subtle}
-            className="flex-1 text-base text-ink"
-            style={{ fontFamily: fonts.regular }}
-            returnKeyType="search"
-            accessibilityLabel="Search transactions"
+      <ScreenHeader
+        title="Transactions"
+        right={
+          <IconButton
+            icon={searching ? 'x' : 'search'}
+            label={searching ? 'Close search' : 'Search'}
+            onPress={() => {
+              setSearching(!searching);
+              setQ('');
+            }}
           />
-          {q ? (
-            <Text
-              className="text-sm text-muted"
-              onPress={() => setQ('')}
-              accessibilityRole="button"
-            >
-              Clear
-            </Text>
-          ) : null}
-        </View>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerClassName="gap-2"
-        >
-          {FILTERS.map((f) => (
-            <Chip
-              key={f.value}
-              label={f.label}
-              count={counts.data?.[f.value]}
-              selected={type === f.value}
-              onPress={() => setType(f.value)}
-            />
-          ))}
-        </ScrollView>
-      </View>
-
-      {status.notices.length > 0 ? (
-        <View className="px-4 pb-2">
-          <Banner
-            tone="warning"
-            icon="triangle-alert"
-            title={`${status.notices.length} change${status.notices.length === 1 ? '' : 's'} not applied as entered`}
-            body={status.notices
-              .slice(0, 3)
-              .map(
-                (n) =>
-                  `${n.kind === 'conflict' ? 'Kept the server copy' : 'Rejected'} — ${n.message}`,
-              )
-              .join('\n')}
-            action={<Button label="Dismiss" variant="secondary" onPress={() => dismissNotices()} />}
-          />
-        </View>
-      ) : null}
+        }
+      />
+      <SyncNotice />
+      {searching ? <SearchField value={q} onChange={setQ} /> : null}
 
       <FlatList
         data={items}
-        keyExtractor={(item) => (item.kind === 'header' ? `h${item.date}` : item.tx.id)}
-        contentContainerClassName="px-4 pb-32"
+        keyExtractor={(item) => (item.kind === 'day' ? `day:${item.date}` : item.tx.id)}
+        contentContainerClassName="px-4"
+        contentContainerStyle={{ paddingBottom: navBarSpace }}
+        keyboardShouldPersistTaps="handled"
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
@@ -148,19 +201,69 @@ export default function ActivityScreen() {
             colors={[colors.ink]}
           />
         }
+        ListHeaderComponent={
+          <View className="gap-2">
+            {searching ? null : (
+              <MainNumber
+                label="Net this month"
+                value={flow.data?.net}
+                signed
+                caption={
+                  flow.data
+                    ? `${formatMoney(flow.data.income)} in, ${formatMoney(flow.data.spent)} out`
+                    : ' '
+                }
+              />
+            )}
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerClassName="gap-1.5"
+              keyboardShouldPersistTaps="handled"
+            >
+              {FILTERS.map((f) => (
+                <Chip
+                  key={f.value}
+                  label={f.label}
+                  selected={filter === f.value}
+                  onPress={() => setFilter(f.value)}
+                />
+              ))}
+            </ScrollView>
+            {accountId ? (
+              <View className="flex-row items-center justify-between rounded-card bg-soft pl-4 pr-2.5">
+                <Text className="flex-1" numberOfLines={1}>
+                  Only {accountMap.get(accountId)?.name ?? 'one account'}
+                </Text>
+                <SmallButton
+                  label="Show all"
+                  onSoft
+                  onPress={() => router.setParams({ account: '' })}
+                />
+              </View>
+            ) : null}
+            <NoticesBanner />
+          </View>
+        }
         renderItem={({ item }) =>
-          item.kind === 'header' ? (
-            <View className="pb-1 pt-4">
-              <Text weight="semibold" className="text-sm text-muted">
-                {relativeDay(item.date, t)}
-              </Text>
-              <Divider className="mt-1" />
-            </View>
+          item.kind === 'day' ? (
+            <Label className="pb-1 pt-3">{dayHeading(item.date, t)}</Label>
+          ) : item.removed ? (
+            <RemovedRow title={titleOf(item.tx)} onPutBack={() => putBack(item.tx)} />
           ) : (
             <TransactionRow
               tx={item.tx}
               accounts={accountMap}
               categories={categoryMap}
+              right={
+                isAiEntry(item.tx) ? (
+                  <SmallButton
+                    label="Undo"
+                    accessibilityLabel={`Undo ${titleOf(item.tx)}`}
+                    onPress={() => undo(item.tx)}
+                  />
+                ) : null
+              }
               onPress={() =>
                 router.push({ pathname: '/transaction/[id]', params: { id: item.tx.id } })
               }
@@ -168,21 +271,14 @@ export default function ActivityScreen() {
           )
         }
         ListEmptyComponent={
-          list.loading ? undefined : q || type !== 'all' ? (
+          list.loading ? undefined : q || accountId || filter !== 'all' ? (
             <EmptyState icon="search" title="No matches" body="Try another search or filter." />
           ) : (
             <EmptyState
               icon="receipt"
               title="No transactions yet"
-              body="Log your first expense or income. It saves instantly, even offline."
-              action={
-                <Button
-                  label="Quick add"
-                  variant="primary"
-                  icon="plus"
-                  onPress={() => router.push('/quick-add')}
-                />
-              }
+              body="Add your first expense or income. It saves right away, even offline."
+              action={<Button label="Add" icon="plus" onPress={() => router.push('/quick-add')} />}
             />
           )
         }

@@ -2,6 +2,7 @@ import * as Haptics from 'expo-haptics';
 import { type ReactNode } from 'react';
 import {
   ActivityIndicator,
+  KeyboardAvoidingView,
   Modal,
   Pressable,
   ScrollView,
@@ -16,6 +17,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { formatMoney } from '@/lib/format';
+import { splitMoney } from '@/lib/moneyParts';
 import { colors, fonts } from '@/lib/theme';
 import { Icon, type IconName } from './Icon';
 
@@ -37,8 +39,8 @@ export interface TextProps extends Omit<RNTextProps, 'style' | 'children'> {
  * `className`, so defaults must only be added when the caller did not choose a value.
  */
 const TEXT_COLOR_RE =
-  /(^|\s)text-(ink|ink-soft|muted|subtle|card|canvas|accent|accent-ink|positive|negative|warning|info|projection)(\s|$)/;
-const TEXT_SIZE_RE = /(^|\s)text-(xs|sm|base|lg|xl|2xl|3xl|display)(\s|$)/;
+  /(^|\s)text-(ink|ink-soft|muted|subtle|card|canvas|accent|accent-ink|positive|negative|warning|info|projection|on-dark)(\s|$)/;
+const TEXT_SIZE_RE = /(^|\s)text-(2xs|xs|sm|base|lg|xl|2xl|3xl|4xl|display)(\s|$)/;
 export const hasTextColor = (cls = '') => TEXT_COLOR_RE.test(cls);
 const hasTextSize = (cls = '') => TEXT_SIZE_RE.test(cls);
 
@@ -65,16 +67,41 @@ export function Text({
   );
 }
 
-/** Small uppercase, letter-spaced section label. */
+/** Small gray label above a field, a day of entries or a figure. */
 export function Label({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <Text
       weight="medium"
-      className={`text-xs uppercase ${hasTextColor(className) ? '' : 'text-muted'} ${className ?? ''}`}
-      style={{ letterSpacing: 0.8 }}
+      className={`text-xs ${hasTextColor(className) ? '' : 'text-muted'} ${className ?? ''}`}
     >
       {children}
     </Text>
+  );
+}
+
+/** Heading of a group of rows, with an optional total or link on the right. */
+export function SectionTitle({
+  children,
+  right,
+  className,
+}: {
+  children: ReactNode;
+  right?: ReactNode;
+  className?: string;
+}) {
+  return (
+    <View className={`min-h-6 flex-row items-center justify-between ${className ?? ''}`}>
+      <Text weight="semibold" accessibilityRole="header">
+        {children}
+      </Text>
+      {typeof right === 'string' ? (
+        <Text weight="semibold" tabular>
+          {right}
+        </Text>
+      ) : (
+        right
+      )}
+    </View>
   );
 }
 
@@ -117,22 +144,59 @@ export function Money({
   );
 }
 
+/** The one big figure of a screen: label, 28px amount with small gray centavos, caption. */
+export function MainNumber({
+  label,
+  value,
+  signed,
+  caption,
+}: {
+  label: string;
+  /** Centavos; undefined while loading. */
+  value: number | undefined;
+  signed?: boolean;
+  caption?: ReactNode;
+}) {
+  const parts = value === undefined ? null : splitMoney(value, { signed });
+  return (
+    <View>
+      <Text className="text-xs text-muted">{label}</Text>
+      {parts ? (
+        <Text weight="semibold" tabular className="text-3xl" numberOfLines={1} adjustsFontSizeToFit>
+          {parts.whole}
+          <Text weight="semibold" tabular className="text-xl text-muted">
+            {parts.cents}
+          </Text>
+        </Text>
+      ) : (
+        <Skeleton className="my-1 h-7 w-40" />
+      )}
+      {typeof caption === 'string' ? (
+        <Text className="text-xs text-muted">{caption}</Text>
+      ) : (
+        caption
+      )}
+    </View>
+  );
+}
+
 // ── Layout ───────────────────────────────────────────────────────────────────────────────────
 
+/** Outlined group on the white background; `soft` is a flat gray panel instead. */
 export function Card({
   children,
   className,
   style,
-  dark,
+  soft,
 }: {
   children: ReactNode;
   className?: string;
   style?: StyleProp<ViewStyle>;
-  dark?: boolean;
+  soft?: boolean;
 }) {
   return (
     <View
-      className={`rounded-card border p-4 ${dark ? 'border-surface-dark bg-surface-dark' : 'border-border bg-card'} ${className ?? ''}`}
+      className={`rounded-card p-4 ${soft ? 'bg-soft' : 'border border-border bg-card'} ${className ?? ''}`}
       style={style}
     >
       {children}
@@ -153,31 +217,41 @@ export function Row({ children, className }: { children: ReactNode; className?: 
 export interface ButtonProps {
   label: string;
   onPress?: () => void;
-  variant?: 'primary' | 'dark' | 'secondary' | 'ghost' | 'danger';
+  /**
+   * One `primary` per screen. `ghost` is a plain text button, `link` an underlined one for quiet
+   * destructive openers. `danger` is only for the button that finally deletes something.
+   */
+  variant?: 'primary' | 'secondary' | 'ghost' | 'link' | 'danger';
   icon?: IconName;
   disabled?: boolean;
   loading?: boolean;
   className?: string;
-  size?: 'md' | 'lg';
 }
+
+const BUTTON_STYLES = {
+  primary: { box: 'bg-accent', text: 'text-accent-ink', icon: colors.accentInk },
+  secondary: { box: 'bg-soft', text: 'text-ink', icon: colors.ink },
+  ghost: { box: 'bg-transparent', text: 'text-ink', icon: colors.ink },
+  link: { box: 'bg-transparent', text: 'text-ink underline', icon: colors.ink },
+  danger: { box: 'bg-negative', text: 'text-card', icon: colors.card },
+} as const;
+/** Disabled is an empty outline, so it can't be mistaken for a real button. */
+const BUTTON_DISABLED = {
+  box: 'border border-dashed border-border-strong bg-transparent',
+  text: 'text-muted',
+  icon: colors.muted,
+} as const;
 
 export function Button({
   label,
   onPress,
-  variant = 'dark',
+  variant = 'primary',
   icon,
   disabled,
   loading,
   className,
-  size = 'md',
 }: ButtonProps) {
-  const styles = {
-    primary: { box: 'bg-accent', text: 'text-accent-ink', icon: colors.accentInk },
-    dark: { box: 'bg-ink', text: 'text-card', icon: colors.card },
-    secondary: { box: 'bg-card border border-border-strong', text: 'text-ink', icon: colors.ink },
-    ghost: { box: 'bg-transparent', text: 'text-ink', icon: colors.ink },
-    danger: { box: 'bg-card border border-negative', text: 'text-negative', icon: colors.negative },
-  }[variant];
+  const styles = disabled && !loading ? BUTTON_DISABLED : BUTTON_STYLES[variant];
   const inactive = disabled || loading;
   return (
     <Pressable
@@ -189,96 +263,132 @@ export function Button({
         Haptics.selectionAsync().catch(() => undefined);
         onPress?.();
       }}
-      className={`flex-row items-center justify-center gap-2 rounded-button px-4 ${size === 'lg' ? 'h-14' : 'h-12'} ${styles.box} ${inactive ? 'opacity-50' : 'active:opacity-80'} ${className ?? ''}`}
+      className={`h-12 flex-row items-center justify-center gap-2 rounded-button px-5 ${styles.box} ${loading ? 'opacity-60' : 'active:opacity-80'} ${className ?? ''}`}
     >
       {loading ? (
         <ActivityIndicator color={styles.icon} />
       ) : icon ? (
         <Icon name={icon} size={18} color={styles.icon} />
       ) : null}
-      <Text
-        weight="semibold"
-        className={`${styles.text} ${size === 'lg' ? 'text-lg' : 'text-base'}`}
-      >
+      <Text weight="semibold" className={styles.text} numberOfLines={1}>
         {label}
       </Text>
     </Pressable>
   );
 }
 
+/** 30px pill inside a 44px tap area, for actions that sit in a row. `onSoft` = on a gray panel. */
+export function SmallButton({
+  label,
+  onPress,
+  onSoft,
+  disabled,
+  accessibilityLabel,
+}: {
+  label: string;
+  onPress?: () => void;
+  onSoft?: boolean;
+  disabled?: boolean;
+  accessibilityLabel?: string;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel ?? label}
+      accessibilityState={{ disabled: !!disabled }}
+      disabled={disabled}
+      onPress={onPress}
+      className={`h-11 justify-center ${disabled ? 'opacity-50' : 'active:opacity-60'}`}
+    >
+      <View
+        className={`justify-center rounded-full px-3 ${onSoft ? 'bg-card' : 'bg-soft'}`}
+        style={{ height: 30 }}
+      >
+        <Text weight="semibold" className="text-xs">
+          {label}
+        </Text>
+      </View>
+    </Pressable>
+  );
+}
+
+/** 40px round button inside a 44px tap area. `plain` drops the gray circle. */
 export function IconButton({
   icon,
   label,
   onPress,
   className,
   color,
+  plain,
 }: {
   icon: IconName;
   label: string;
   onPress?: () => void;
   className?: string;
   color?: string;
+  plain?: boolean;
 }) {
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
-      hitSlop={6}
+      hitSlop={4}
       onPress={onPress}
-      className={`h-11 w-11 items-center justify-center rounded-full active:bg-hover ${className ?? ''}`}
+      className={`h-11 w-11 items-center justify-center active:opacity-60 ${className ?? ''}`}
     >
-      <Icon name={icon} color={color} />
+      <View
+        className={`h-10 w-10 items-center justify-center rounded-full ${plain ? '' : 'bg-soft'}`}
+      >
+        <Icon name={icon} size={20} color={color} />
+      </View>
     </Pressable>
   );
 }
 
+/** Round gray holder for the icon at the start of a row. */
+export function RoundIcon({
+  name,
+  size = 36,
+  onSoft,
+}: {
+  name: IconName;
+  size?: 36 | 48;
+  onSoft?: boolean;
+}) {
+  return (
+    <View
+      className={`items-center justify-center rounded-full ${onSoft ? 'bg-card' : 'bg-soft'}`}
+      style={{ width: size, height: size }}
+    >
+      <Icon name={name} size={size === 48 ? 20 : 18} />
+    </View>
+  );
+}
+
+/**
+ * Choice pill (32px in a 44px tap area), or a small status tag when it has no `onPress`.
+ * Status is always spelled out in the label; only `negative` adds colour.
+ */
 export function Chip({
   label,
   selected,
   onPress,
-  count,
   tone,
 }: {
   label: string;
   selected?: boolean;
   onPress?: () => void;
-  count?: number;
   tone?: 'positive' | 'warning' | 'negative' | 'muted';
 }) {
-  const toneBox =
-    tone === 'positive'
-      ? 'bg-positive-soft border-positive-soft'
-      : tone === 'warning'
-        ? 'bg-warning-soft border-warning-soft'
-        : tone === 'negative'
-          ? 'bg-negative-soft border-negative-soft'
-          : null;
-  const toneText =
-    tone === 'positive'
-      ? 'text-positive'
-      : tone === 'warning'
-        ? 'text-warning'
-        : tone === 'negative'
-          ? 'text-negative'
-          : 'text-muted';
-  const box = selected ? 'bg-ink border-ink' : (toneBox ?? 'bg-card border-border');
-  const text = selected ? 'text-card' : tone ? toneText : 'text-ink';
-  const content = (
-    <>
-      <Text weight="medium" className={`text-sm ${text}`}>
-        {label}
-      </Text>
-      {count !== undefined ? (
-        <Text tabular className={`text-sm ${selected ? 'text-accent' : 'text-muted'}`}>
-          {count}
-        </Text>
-      ) : null}
-    </>
-  );
   if (!onPress) {
     return (
-      <View className={`flex-row items-center gap-1.5 rounded-full border px-2.5 py-1 ${box}`}>
-        {content}
+      <View className="rounded-full bg-soft px-2.5 py-1">
+        <Text
+          weight="medium"
+          className={`text-xs ${tone === 'negative' ? 'text-negative' : tone === 'muted' ? 'text-muted' : 'text-ink'}`}
+        >
+          {label}
+        </Text>
       </View>
     );
   }
@@ -287,13 +397,23 @@ export function Chip({
       accessibilityRole="button"
       accessibilityState={{ selected: !!selected }}
       onPress={onPress}
-      className={`min-h-11 flex-row items-center gap-1.5 rounded-full border px-4 ${box} active:opacity-80`}
+      className="h-11 justify-center active:opacity-60"
     >
-      {content}
+      <View
+        className={`h-8 justify-center rounded-full border px-3.5 ${selected ? 'border-ink bg-ink' : 'border-border-strong bg-card'}`}
+      >
+        <Text
+          weight={selected ? 'semibold' : 'regular'}
+          className={`text-xs ${selected ? 'text-card' : 'text-ink'}`}
+        >
+          {label}
+        </Text>
+      </View>
     </Pressable>
   );
 }
 
+/** Two to four choices on a gray track; the chosen one is a solid black pill. */
 export function Segmented<T extends string>({
   options,
   value,
@@ -304,7 +424,7 @@ export function Segmented<T extends string>({
   onChange: (v: T) => void;
 }) {
   return (
-    <View className="flex-row rounded-input border border-border bg-card p-1">
+    <View className="h-11 flex-row rounded-full bg-soft px-0.5">
       {options.map((o) => {
         const active = o.value === value;
         return (
@@ -316,11 +436,19 @@ export function Segmented<T extends string>({
               Haptics.selectionAsync().catch(() => undefined);
               onChange(o.value);
             }}
-            className={`h-11 flex-1 items-center justify-center rounded-button ${active ? 'bg-ink' : ''}`}
+            className="h-11 flex-1 py-[3px]"
           >
-            <Text weight="medium" className={`text-sm ${active ? 'text-card' : 'text-ink'}`}>
-              {o.label}
-            </Text>
+            <View
+              className={`flex-1 items-center justify-center rounded-full ${active ? 'bg-ink' : ''}`}
+            >
+              <Text
+                weight={active ? 'semibold' : 'regular'}
+                numberOfLines={1}
+                className={`text-sm ${active ? 'text-card' : 'text-ink'}`}
+              >
+                {o.label}
+              </Text>
+            </View>
           </Pressable>
         );
       })}
@@ -339,13 +467,14 @@ export function Field({
     <View className={`gap-1.5 ${className ?? ''}`}>
       {label ? <Label>{label}</Label> : null}
       <TextInput
+        accessibilityLabel={label}
         placeholderTextColor={colors.subtle}
-        className={`min-h-12 rounded-input border bg-card px-3 text-base text-ink ${error ? 'border-negative' : 'border-border-strong'}`}
+        className={`min-h-12 rounded-input border bg-card px-4 py-3 text-base text-ink ${error ? 'border-negative' : 'border-border-strong'}`}
         style={{ fontFamily: fonts.regular }}
         {...input}
       />
-      {error ? <Text className="text-sm text-negative">{error}</Text> : null}
-      {!error && hint ? <Text className="text-sm text-muted">{hint}</Text> : null}
+      {error ? <Text className="text-xs text-negative">{error}</Text> : null}
+      {!error && hint ? <Text className="text-xs text-muted">{hint}</Text> : null}
     </View>
   );
 }
@@ -369,10 +498,10 @@ export function Toggle({
       disabled={disabled}
       onPress={() => onChange(!value)}
       hitSlop={8}
-      className={`h-8 w-14 justify-center rounded-full px-1 ${value ? 'bg-ink' : 'bg-border-strong'} ${disabled ? 'opacity-40' : ''}`}
+      className={`h-7 w-12 justify-center rounded-full px-[3px] ${value ? 'bg-ink' : 'bg-border-strong'} ${disabled ? 'opacity-40' : ''}`}
     >
       <View
-        className={`h-6 w-6 rounded-full ${value ? 'bg-accent' : 'bg-card'}`}
+        className="h-[22px] w-[22px] rounded-full bg-card"
         style={{ alignSelf: value ? 'flex-end' : 'flex-start' }}
       />
     </Pressable>
@@ -381,6 +510,7 @@ export function Toggle({
 
 // ── Feedback ─────────────────────────────────────────────────────────────────────────────────
 
+/** Notice on a soft-gray panel. Only `negative` is coloured; the icon and words do the rest. */
 export function Banner({
   tone = 'info',
   icon,
@@ -394,29 +524,16 @@ export function Banner({
   body?: string;
   action?: ReactNode;
 }) {
-  const box = {
-    info: 'bg-info-soft',
-    warning: 'bg-warning-soft',
-    negative: 'bg-negative-soft',
-    positive: 'bg-positive-soft',
-    neutral: 'bg-hover',
-  }[tone];
-  const color = {
-    info: colors.info,
-    warning: colors.warning,
-    negative: colors.negative,
-    positive: colors.positive,
-    neutral: colors.ink,
-  }[tone];
+  const color = tone === 'negative' ? colors.negative : colors.ink;
   return (
-    <View className={`flex-row gap-3 rounded-card p-3 ${box}`}>
+    <View className="flex-row gap-3 rounded-card bg-soft px-4 py-3">
       {icon ? <Icon name={icon} size={20} color={color} /> : null}
-      <View className="flex-1 gap-0.5">
-        <Text weight="semibold" className="text-sm" style={{ color }}>
+      <View className="flex-1">
+        <Text weight="medium" style={{ color }}>
           {title}
         </Text>
-        {body ? <Text className="text-sm text-ink-soft">{body}</Text> : null}
-        {action ? <View className="mt-2 flex-row gap-2">{action}</View> : null}
+        {body ? <Text className="text-xs text-muted">{body}</Text> : null}
+        {action ? <View className="flex-row gap-2">{action}</View> : null}
       </View>
     </View>
   );
@@ -447,7 +564,7 @@ export function EmptyState({
 
 export function Skeleton({ className }: { className?: string }) {
   const cls = className ?? 'h-4 w-full';
-  return <View className={`rounded-button ${/(^|\s)bg-/.test(cls) ? '' : 'bg-hover'} ${cls}`} />;
+  return <View className={`rounded-input ${/(^|\s)bg-/.test(cls) ? '' : 'bg-hover'} ${cls}`} />;
 }
 
 export function ErrorCard({ message, onRetry }: { message: string; onRetry?: () => void }) {
@@ -457,29 +574,27 @@ export function ErrorCard({ message, onRetry }: { message: string; onRetry?: () 
       icon="circle-alert"
       title="Couldn't load this"
       body={message}
-      action={onRetry ? <Button label="Try again" variant="secondary" onPress={onRetry} /> : null}
+      action={onRetry ? <SmallButton label="Try again" onSoft onPress={onRetry} /> : null}
     />
   );
 }
 
 export function ProgressBar({
   value,
-  tone = 'ink',
+  over,
 }: {
   /** 0..1 (clamped) */
   value: number;
-  tone?: 'ink' | 'positive' | 'warning' | 'negative';
+  /** Past the limit: the bar turns red. */
+  over?: boolean;
 }) {
   const pct = Math.max(0, Math.min(1, value)) * 100;
-  const bg = {
-    ink: 'bg-ink',
-    positive: 'bg-positive',
-    warning: 'bg-warning',
-    negative: 'bg-negative',
-  }[tone];
   return (
-    <View className="h-2 overflow-hidden rounded-full bg-hover">
-      <View className={`h-2 rounded-full ${bg}`} style={{ width: `${pct}%` }} />
+    <View className="h-1.5 overflow-hidden rounded-full bg-border">
+      <View
+        className={`h-1.5 rounded-full ${over ? 'bg-negative' : 'bg-ink'}`}
+        style={{ width: `${pct}%` }}
+      />
     </View>
   );
 }
@@ -499,24 +614,83 @@ export function Sheet({
 }) {
   const insets = useSafeAreaInsets();
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable accessibilityLabel="Close" className="flex-1 bg-black/30" onPress={onClose} />
-      <View
-        className="rounded-t-card-lg bg-canvas px-4 pt-3"
-        style={{ paddingBottom: Math.max(insets.bottom, 16), maxHeight: '88%' }}
-      >
-        <View className="mb-2 items-center">
-          <View className="h-1 w-10 rounded-full bg-border-strong" />
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+      <KeyboardAvoidingView behavior="padding" className="flex-1">
+        <Pressable accessibilityLabel="Close" className="flex-1 bg-black/60" onPress={onClose} />
+        <View className="bg-black/60" style={{ maxHeight: '88%' }}>
+          <View
+            className="rounded-t-card-lg bg-canvas px-4 pt-2"
+            style={{ paddingBottom: Math.max(insets.bottom + 8, 24), flexShrink: 1 }}
+          >
+            <View className="mb-2 h-1 w-9 self-center rounded-full bg-border" />
+            <Row className="mb-2 justify-between">
+              <Text weight="semibold" className="flex-1 text-xl" accessibilityRole="header">
+                {title}
+              </Text>
+              <IconButton icon="x" label="Close" onPress={onClose} className="-mr-0.5" />
+            </Row>
+            <ScrollView keyboardShouldPersistTaps="handled" contentContainerClassName="gap-3 pb-1">
+              {children}
+            </ScrollView>
+          </View>
         </View>
-        <Row className="mb-3 justify-between">
-          <Text weight="semibold" className="text-lg">
-            {title}
-          </Text>
-          <IconButton icon="x" label="Close" onPress={onClose} />
-        </Row>
-        <ScrollView keyboardShouldPersistTaps="handled" contentContainerClassName="gap-3 pb-2">
-          {children}
-        </ScrollView>
+      </KeyboardAvoidingView>
+    </Modal>
+  );
+}
+
+/** Asks once more before something is deleted or lost. */
+export function ConfirmSheet({
+  visible,
+  title,
+  body,
+  confirmLabel,
+  cancelLabel,
+  busy,
+  tone = 'danger',
+  onConfirm,
+  onCancel,
+}: {
+  visible: boolean;
+  title: string;
+  body: string;
+  confirmLabel: string;
+  cancelLabel: string;
+  busy?: boolean;
+  /** Red is for deleting; use `neutral` when nothing recorded is lost. */
+  tone?: 'danger' | 'neutral';
+  onConfirm: () => void;
+  onCancel: () => void;
+}) {
+  const insets = useSafeAreaInsets();
+  return (
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
+      <Pressable
+        accessibilityLabel={cancelLabel}
+        className="flex-1 bg-black/60"
+        onPress={onCancel}
+      />
+      <View className="bg-black/60">
+        <View
+          accessibilityRole="alert"
+          className="gap-3 rounded-t-card-lg bg-canvas px-4 pt-2"
+          style={{ paddingBottom: Math.max(insets.bottom + 8, 24) }}
+        >
+          <View className="h-1 w-9 self-center rounded-full bg-border" />
+          <View className="items-center gap-1.5 pb-2 pt-3">
+            <Text weight="semibold" className="text-center text-lg">
+              {title}
+            </Text>
+            <Text className="text-center text-muted">{body}</Text>
+          </View>
+          <Button
+            label={confirmLabel}
+            variant={tone === 'danger' ? 'danger' : 'secondary'}
+            loading={busy}
+            onPress={onConfirm}
+          />
+          <Button label={cancelLabel} variant="ghost" onPress={onCancel} />
+        </View>
       </View>
     </Modal>
   );
@@ -528,37 +702,46 @@ export function ListRow({
   right,
   icon,
   onPress,
+  chevron = !!onPress,
+  alert,
 }: {
   title: string;
   subtitle?: string;
+  /** The subtitle says something is wrong (overdue). */
+  alert?: boolean;
   right?: ReactNode;
   icon?: IconName;
   onPress?: () => void;
+  chevron?: boolean;
 }) {
   const body = (
-    <View className="min-h-14 flex-row items-center gap-3 py-2">
-      {icon ? (
-        <View className="h-10 w-10 items-center justify-center rounded-full bg-canvas">
-          <Icon name={icon} size={20} />
-        </View>
-      ) : null}
+    <View className={`flex-row items-center gap-3 ${subtitle ? 'min-h-14 py-2' : 'min-h-12 py-1'}`}>
+      {icon ? <RoundIcon name={icon} /> : null}
       <View className="flex-1">
         <Text weight="medium" numberOfLines={1}>
           {title}
         </Text>
         {subtitle ? (
-          <Text className="text-sm text-muted" numberOfLines={2}>
+          <Text className={`text-xs ${alert ? 'text-negative' : 'text-muted'}`} numberOfLines={2}>
             {subtitle}
           </Text>
         ) : null}
       </View>
-      {right}
-      {onPress && !right ? <Icon name="chevron-right" size={18} color={colors.subtle} /> : null}
+      {typeof right === 'string' ? (
+        <Text weight="semibold" tabular>
+          {right}
+        </Text>
+      ) : (
+        right
+      )}
+      {chevron ? (
+        <Icon name="chevron-right" size={16} color={colors.muted} strokeWidth={2} />
+      ) : null}
     </View>
   );
   if (!onPress) return body;
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} className="active:opacity-70">
+    <Pressable accessibilityRole="button" onPress={onPress} className="active:opacity-60">
       {body}
     </Pressable>
   );

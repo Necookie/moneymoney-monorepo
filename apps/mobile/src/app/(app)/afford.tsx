@@ -16,7 +16,7 @@ const VERDICT: Record<
   AffordabilityResponse['verdict'],
   { title: string; tone: 'positive' | 'warning' | 'negative'; icon: IconName }
 > = {
-  comfortable: { title: 'Yes — comfortably', tone: 'positive', icon: 'circle-check' },
+  comfortable: { title: 'Yes, comfortably', tone: 'positive', icon: 'circle-check' },
   tight: { title: 'Yes, but it gets tight', tone: 'warning', icon: 'triangle-alert' },
   compromises_emergency_fund: {
     title: 'Only by dipping into your emergency fund',
@@ -31,19 +31,13 @@ const VERDICT: Record<
   not_affordable_today: { title: 'Not affordable today', tone: 'negative', icon: 'circle-alert' },
 };
 
-const TONE = {
-  positive: { box: 'bg-positive-soft', color: colors.positive },
-  warning: { box: 'bg-warning-soft', color: colors.warning },
-  negative: { box: 'bg-negative-soft', color: colors.negative },
-};
-
 function Check({ ok, label }: { ok: boolean; label: string }) {
   return (
     <Row className="min-h-10 gap-2">
       <Icon
         name={ok ? 'circle-check' : 'circle-alert'}
         size={18}
-        color={ok ? colors.positive : colors.negative}
+        color={ok ? colors.ink : colors.negative}
       />
       <Text className="flex-1">{label}</Text>
     </Row>
@@ -93,8 +87,8 @@ function AffordContent() {
   const v = r ? VERDICT[r.verdict] : null;
 
   return (
-    <Screen title="Can I afford this?" back>
-      <Card className="gap-3">
+    <Screen title="Can I afford this?" close>
+      <View className="gap-4">
         <Field
           label="What is it?"
           value={name}
@@ -129,23 +123,26 @@ function AffordContent() {
         <Button
           label="Check"
           variant="primary"
-          size="lg"
+
           loading={check.isPending}
           onPress={() => check.mutate()}
         />
         {check.error ? (
           <Text className="text-sm text-negative">{errorMessage(check.error)}</Text>
         ) : null}
-      </Card>
+      </View>
 
       {r && v ? (
         <Card className="gap-3">
-          <View className={`flex-row items-center gap-3 rounded-input p-3 ${TONE[v.tone].box}`}>
-            <Icon name={v.icon} size={24} color={TONE[v.tone].color} />
+          <View className="flex-row items-center gap-3">
+            <Icon
+              name={v.icon}
+              size={24}
+              color={v.tone === 'negative' ? colors.negative : colors.ink}
+            />
             <Text
               weight="semibold"
-              className="flex-1 text-lg"
-              style={{ color: TONE[v.tone].color }}
+              className={`flex-1 text-xl ${v.tone === 'negative' ? 'text-negative' : 'text-ink'}`}
             >
               {v.title}
             </Text>
@@ -223,7 +220,7 @@ function AffordContent() {
             </View>
           ) : null}
           <Text className="text-xs text-muted">
-            Nothing was saved. Add it as a planned purchase in Plan if you decide to go ahead.
+            Nothing was saved. Add it as a planned purchase in Calendar if you decide to go ahead.
           </Text>
         </Card>
       ) : null}

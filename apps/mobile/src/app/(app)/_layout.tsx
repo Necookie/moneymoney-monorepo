@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AppState, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Icon } from '@/components/Icon';
+import { Logo } from '@/components/Logo';
 import { Button, Text } from '@/components/ui';
 import { registerBackgroundSync } from '@/lib/backgroundSync';
 import { authenticate, getLockCapability, isLockEnabled } from '@/lib/biometrics';
@@ -77,22 +78,16 @@ function LockScreen({ onUnlock }: { onUnlock: () => void }) {
 
   return (
     <SafeAreaView className="flex-1 items-center justify-center gap-6 bg-ink px-8">
-      <Icon name="lock" size={36} color={colors.accent} />
-      <Text weight="bold" className="text-3xl text-canvas">
-        money money
-        <Text weight="bold" className="text-3xl text-accent">
-          .
-        </Text>
-      </Text>
-      <Text className="text-center text-subtle">Locked to keep your finances private.</Text>
+      <Logo height={36} color={colors.card} periodColor={colors.accent} />
+      <Text className="text-center text-on-dark">Locked to keep your finances private.</Text>
       <Button
         label={label}
         variant="primary"
-        size="lg"
+
         className="self-stretch"
         onPress={attempt}
       />
-      {message ? <Text className="text-center text-sm text-subtle">{message}</Text> : null}
+      {message ? <Text className="text-center text-sm text-on-dark">{message}</Text> : null}
     </SafeAreaView>
   );
 }
@@ -103,7 +98,7 @@ function PrivateInstance() {
   return (
     <SafeAreaView className="flex-1 justify-center gap-4 bg-canvas px-6">
       <Icon name="lock" size={32} />
-      <Text weight="bold" className="text-2xl">
+      <Text weight="semibold" className="text-2xl">
         This Money Money instance is private
       </Text>
       <Text className="text-muted">
@@ -115,7 +110,7 @@ function PrivateInstance() {
         variant="secondary"
         onPress={() => syncNow({ force: true }).catch(() => undefined)}
       />
-      <Button label="Sign out" variant="dark" onPress={() => signOutEverywhere(clerk, qc)} />
+      <Button label="Sign out" variant="primary" onPress={() => signOutEverywhere(clerk, qc)} />
     </SafeAreaView>
   );
 }

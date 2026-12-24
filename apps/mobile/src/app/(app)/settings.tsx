@@ -10,8 +10,18 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Alert, View } from 'react-native';
 import { Screen } from '@/components/Screen';
-import { describeSync } from '@/components/SyncIndicator';
-import { Banner, Button, Card, Divider, Field, Label, Row, Text, Toggle } from '@/components/ui';
+import { describeSync } from '@/components/SyncNotice';
+import {
+  Banner,
+  Button,
+  Card,
+  Divider,
+  Field,
+  Row,
+  SectionTitle,
+  Text,
+  Toggle,
+} from '@/components/ui';
 import { useCachedQuery } from '@/hooks/useCachedQuery';
 import { useLocalSettings } from '@/hooks/useLocalData';
 import { errorMessage, getApi } from '@/lib/api';
@@ -261,8 +271,8 @@ export default function SettingsScreen() {
   };
 
   return (
-    <Screen title="Settings" back>
-      <Label className="px-1 pt-2">Sync</Label>
+    <Screen title="Settings" close>
+      <SectionTitle className="pt-2">Sync</SectionTitle>
       <Card className="gap-2">
         <Row className="justify-between">
           <Text weight="semibold">{sync.label}</Text>
@@ -277,7 +287,7 @@ export default function SettingsScreen() {
         <Text className="text-sm text-muted">Background sync: {bgStatus}</Text>
         <Button
           label="Sync now"
-          variant="dark"
+          variant="secondary"
           icon="refresh"
           loading={syncing}
           onPress={async () => {
@@ -299,7 +309,7 @@ export default function SettingsScreen() {
         ) : null}
       </Card>
 
-      <Label className="px-1 pt-2">Features</Label>
+      <SectionTitle className="pt-2">Features</SectionTitle>
       <Card className="gap-0 py-1">
         {FEATURE_KEYS.map((key, i) => {
           const meta = FEATURE_METADATA[key];
@@ -318,7 +328,7 @@ export default function SettingsScreen() {
         })}
       </Card>
 
-      <Label className="px-1 pt-2">Security & alerts</Label>
+      <SectionTitle className="pt-2">Security & alerts</SectionTitle>
       <Card className="gap-0 py-1">
         <SettingRow
           title="App lock"
@@ -345,7 +355,7 @@ export default function SettingsScreen() {
         />
       </Card>
 
-      <Label className="px-1 pt-2">Safety buffer</Label>
+      <SectionTitle className="pt-2">Safety buffer</SectionTitle>
       <Card className="gap-2">
         <Text className="text-sm text-muted">
           Money kept aside when calculating Safe to spend
@@ -370,7 +380,7 @@ export default function SettingsScreen() {
         />
       </Card>
 
-      <Label className="px-1 pt-2">Demo data</Label>
+      <SectionTitle className="pt-2">Demo data</SectionTitle>
       <Card className="gap-2">
         {settings.data?.demoMode ? (
           <>
@@ -382,7 +392,7 @@ export default function SettingsScreen() {
             />
             <Button
               label="Remove demo data"
-              variant="danger"
+              variant="link"
               loading={demo.isPending}
               onPress={() => confirmDemo('clear')}
             />
@@ -405,7 +415,7 @@ export default function SettingsScreen() {
         ) : null}
       </Card>
 
-      <Label className="px-1 pt-2">Account</Label>
+      <SectionTitle className="pt-2">Account</SectionTitle>
       <Card className="gap-2">
         <Text>
           {me.data?.data.email ?? clerk.user?.primaryEmailAddress?.emailAddress ?? 'Signed in'}
@@ -413,7 +423,7 @@ export default function SettingsScreen() {
         <Text className="text-sm text-muted">
           Timezone {settings.data?.timezone ?? 'Asia/Manila'} · {settings.data?.currency ?? 'PHP'}
         </Text>
-        <Button label="Sign out" variant="danger" icon="log-out" onPress={confirmSignOut} />
+        <Button label="Sign out" variant="link" icon="log-out" onPress={confirmSignOut} />
       </Card>
 
       <AppVersionCard />
@@ -430,7 +440,7 @@ function AppVersionCard() {
   const { installed, latest, update, checking, error, recheck } = useAppUpdate();
   return (
     <>
-      <Label className="px-1 pt-2">App version</Label>
+      <SectionTitle className="pt-2">App version</SectionTitle>
       <Card className="gap-2">
         <Text weight="semibold">Installed {installed ?? 'development build'}</Text>
         <Text className="text-sm text-muted">

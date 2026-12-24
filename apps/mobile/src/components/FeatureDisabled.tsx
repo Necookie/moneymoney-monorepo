@@ -9,18 +9,18 @@ export function FeatureDisabledScreen({
   title,
   featureName,
   description,
-  back = true,
+  close = true,
 }: {
   title: string;
   featureName: string;
   description: string;
-  /** Show a back button (stack screens); tab roots have nothing to go back to. */
-  back?: boolean;
+  /** Show the close button (stack screens); tab roots have nothing to close. */
+  close?: boolean;
 }) {
   return (
-    <Screen title={title} back={back}>
+    <Screen title={title} close={close}>
       <Card className="items-center gap-3 py-8 text-center">
-        <Text weight="bold" className="text-xl text-ink">
+        <Text weight="semibold" className="text-xl text-ink">
           {featureName} is turned off
         </Text>
         <Text className="text-center text-sm text-muted">
@@ -50,7 +50,7 @@ export function FeatureGate({
   title: string;
   featureName: string;
   description: string;
-  back?: boolean;
+  close?: boolean;
   children: ReactNode;
 }) {
   const settings = useLocalSettings();

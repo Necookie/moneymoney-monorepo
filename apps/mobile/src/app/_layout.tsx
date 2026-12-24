@@ -5,10 +5,9 @@ import '@/lib/backgroundSync';
 import { ClerkProvider, useAuth } from '@clerk/expo';
 import { resourceCache } from '@clerk/expo/resource-cache';
 import { tokenCache } from '@clerk/expo/token-cache';
-import { Inter_400Regular } from '@expo-google-fonts/inter/400Regular';
-import { Inter_500Medium } from '@expo-google-fonts/inter/500Medium';
-import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
-import { Inter_700Bold } from '@expo-google-fonts/inter/700Bold';
+import { Geist_400Regular } from '@expo-google-fonts/geist/400Regular';
+import { Geist_500Medium } from '@expo-google-fonts/geist/500Medium';
+import { Geist_600SemiBold } from '@expo-google-fonts/geist/600SemiBold';
 import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
@@ -18,6 +17,7 @@ import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { Logo } from '@/components/Logo';
 import { Text } from '@/components/ui';
 import { isOfflineError } from '@/lib/api';
 import { config, isConfigured } from '@/lib/config';
@@ -114,9 +114,7 @@ function RootNavigator() {
 function MissingConfig() {
   return (
     <View className="flex-1 justify-center gap-3 bg-canvas px-6">
-      <Text weight="bold" className="text-2xl">
-        money money.
-      </Text>
+      <Logo height={28} />
       <Text className="text-muted">
         This build is missing EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY. Set it in the EAS environment (or
         apps/mobile/.env for local development) and rebuild.
@@ -127,10 +125,9 @@ function MissingConfig() {
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
-    Inter_400Regular,
-    Inter_500Medium,
-    Inter_600SemiBold,
-    Inter_700Bold,
+    Geist_400Regular,
+    Geist_500Medium,
+    Geist_600SemiBold,
   });
 
   useEffect(() => {

@@ -16,9 +16,10 @@ import {
   Divider,
   ErrorCard,
   Field,
-  Label,
+  MainNumber,
   Money,
   Row,
+  SectionTitle,
   Segmented,
   Skeleton,
   Text,
@@ -59,9 +60,9 @@ function Stat({
   signed?: boolean;
 }) {
   return (
-    <Row className="min-h-10 justify-between">
-      <Text className="text-sm text-muted">{label}</Text>
-      <Money value={value} tone={tone ?? 'auto'} signed={signed} className="text-sm" />
+    <Row className="min-h-11 justify-between">
+      <Text className="text-muted">{label}</Text>
+      <Money value={value} tone={tone ?? 'auto'} signed={signed} weight="medium" />
     </Row>
   );
 }
@@ -124,51 +125,56 @@ function ForecastContent() {
   return (
     <Screen
       title="Forecast"
-      back
+      close
       refreshing={forecast.isRefetching}
       onRefresh={() => forecast.refetch()}
     >
-      <Segmented options={MODES} value={mode} onChange={setMode} />
-      <Segmented options={HORIZONS} value={range} onChange={setRange} />
+      <MainNumber
+        label={f ? `Projected on ${formatDate(f.endDate, false)}` : 'Projected balance'}
+        value={f?.endingBalance}
+        caption="A projection from your plans, not money you have"
+      />
+      <View className="gap-2">
+        <Segmented options={MODES} value={mode} onChange={setMode} />
+        <Segmented options={HORIZONS} value={range} onChange={setRange} />
+      </View>
       {forecast.data?.fromCache ? (
-        <Banner tone="neutral" icon="offline" title="Offline — last saved forecast" />
+        <Banner tone="neutral" icon="offline" title="Offline, showing the last saved forecast" />
       ) : null}
       {forecast.isError && !forecast.data ? (
         <ErrorCard message={errorMessage(forecast.error)} onRetry={() => forecast.refetch()} />
       ) : null}
 
-      <Card className="gap-3">
-        {forecast.data && f ? (
-          <CashFlowChart
-            actual={forecast.data.data.history}
-            projected={f.points.map((p) => ({ date: p.date, balance: p.balance }))}
-            today={f.asOf}
-            buffer={f.safetyBuffer}
-          />
-        ) : (
-          <Skeleton className="h-48 w-full" />
-        )}
-        {f ? (
-          <View>
-            <Stat label="Starting (actual)" value={f.startingBalance} tone="ink" />
-            <Divider />
-            <Stat label={`Projected on ${formatDate(f.endDate, false)}`} value={f.endingBalance} />
-            <Divider />
-            <Row className="min-h-10 justify-between">
-              <Text className="text-sm text-muted">Lowest point</Text>
-              <Text
-                tabular
-                weight="semibold"
-                className={`text-sm ${f.lowest.balance < 0 ? 'text-negative' : 'text-ink'}`}
-              >
-                {formatMoney(f.lowest.balance)} · {formatDate(f.lowest.date, false)}
-              </Text>
-            </Row>
-            <Divider />
-            <Stat label="Safe to spend" value={f.safeToSpend} />
-          </View>
-        ) : null}
-      </Card>
+      {forecast.data && f ? (
+        <CashFlowChart
+          actual={forecast.data.data.history}
+          projected={f.points.map((p) => ({ date: p.date, balance: p.balance }))}
+          today={f.asOf}
+          buffer={f.safetyBuffer}
+        />
+      ) : (
+        <Skeleton className="h-48 w-full" />
+      )}
+      {f ? (
+        <Card soft className="py-1">
+          <Stat label="Safe to spend today" value={f.safeToSpend} />
+          <Divider />
+          <Stat label="Set aside as a buffer" value={f.safetyBuffer} />
+          <Divider />
+          <Stat label="Balance now" value={f.startingBalance} tone="ink" />
+          <Divider />
+          <Row className="min-h-11 justify-between">
+            <Text className="text-muted">Lowest point</Text>
+            <Text
+              tabular
+              weight="medium"
+              className={f.lowest.balance < 0 ? 'text-negative' : 'text-ink'}
+            >
+              {formatMoney(f.lowest.balance)} on {formatDate(f.lowest.date, false)}
+            </Text>
+          </Row>
+        </Card>
+      ) : null}
 
       {f?.firstShortfallDate ? (
         <Banner
@@ -212,9 +218,9 @@ function ForecastContent() {
         </Card>
       ) : null}
 
-      <Label className="px-1 pt-2">What if…</Label>
+      <SectionTitle className="pt-2">What if…</SectionTitle>
       <Card className="gap-3">
-        <View className="flex-row flex-wrap gap-2">
+        <View className="flex-row flex-wrap gap-x-2">
           {SCENARIOS.map((s) => (
             <Chip
               key={s.value}
@@ -260,7 +266,7 @@ function ForecastContent() {
         ) : null}
         <Button
           label="Compare"
-          variant="dark"
+          variant="secondary"
           loading={scenario.isPending}
           onPress={() => scenario.mutate()}
         />
@@ -268,7 +274,7 @@ function ForecastContent() {
           <Text className="text-sm text-negative">{errorMessage(scenario.error)}</Text>
         ) : null}
         {scenario.data?.comparisons.map((c) => (
-          <View key={c.label} className="gap-1 rounded-input bg-canvas p-3">
+          <View key={c.label} className="gap-1 rounded-input bg-soft p-3">
             <Text weight="semibold">{c.label}</Text>
             <Stat label="Ending balance" value={c.result.endingBalance} />
             <Stat label="Lowest balance" value={c.result.lowest.balance} />

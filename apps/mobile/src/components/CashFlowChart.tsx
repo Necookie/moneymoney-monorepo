@@ -116,8 +116,7 @@ export function CashFlowChart({
                 x2={PAD.left + geo.w}
                 y1={geo.zeroY}
                 y2={geo.zeroY}
-                stroke={colors.negative}
-                strokeOpacity={0.4}
+                stroke={colors.borderStrong}
                 strokeWidth={1}
               />
             ) : null}

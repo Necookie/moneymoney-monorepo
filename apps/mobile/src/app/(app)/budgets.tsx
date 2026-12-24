@@ -97,13 +97,12 @@ function BudgetsContent() {
   return (
     <Screen
       title="Budgets"
-      subtitle="This month"
-      back
+      close
       refreshing={budgets.isRefetching}
       onRefresh={() => budgets.refetch()}
     >
       {budgets.data?.fromCache ? (
-        <Banner tone="neutral" icon="offline" title="Offline — last saved budgets" />
+        <Banner tone="neutral" icon="offline" title="Offline, showing the last saved budgets" />
       ) : null}
       {budgets.isError && !budgets.data ? (
         <ErrorCard message={errorMessage(budgets.error)} onRetry={() => budgets.refetch()} />
@@ -149,13 +148,7 @@ function BudgetsContent() {
               </Row>
               <ProgressBar
                 value={b.status.utilizationBps / 10_000}
-                tone={
-                  b.status.state === 'exceeded'
-                    ? 'negative'
-                    : b.status.state === 'ok'
-                      ? 'ink'
-                      : 'warning'
-                }
+                over={b.status.state === 'exceeded'}
               />
               <Text className="text-sm text-muted">
                 {formatMoney(b.status.dailyAllowance)}/day for {b.status.remainingDays} days ·
@@ -189,7 +182,9 @@ function BudgetsContent() {
         {editing === 'new' ? (
           <View className="gap-1.5">
             <Label>Category</Label>
-            <Text className="text-xs text-muted">&quot;None&quot; = a limit for all spending.</Text>
+            <Text className="text-xs text-muted">
+              Choose &quot;None&quot; to set a limit for all spending.
+            </Text>
             <CategoryChips
               categories={categories.data ?? []}
               kind="expense"
@@ -210,12 +205,12 @@ function BudgetsContent() {
         ) : null}
         <Button
           label="Save"
-          variant="dark"
+          variant="primary"
           loading={save.isPending}
           onPress={() => save.mutate()}
         />
         {editing && editing !== 'new' ? (
-          <Button label="Delete budget" variant="danger" onPress={() => remove(editing)} />
+          <Button label="Delete budget" variant="link" onPress={() => remove(editing)} />
         ) : null}
       </Sheet>
     </Screen>

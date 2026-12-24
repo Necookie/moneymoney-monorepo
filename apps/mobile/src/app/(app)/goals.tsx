@@ -88,7 +88,7 @@ function AllocateSheet({ goal, onClose }: { goal: Goal | null; onClose: () => vo
       ) : null}
       <Button
         label="Save allocation"
-        variant="dark"
+        variant="primary"
         loading={allocate.isPending}
         onPress={() => allocate.mutate()}
       />
@@ -131,7 +131,7 @@ function NewGoalSheet({ visible, onClose }: { visible: boolean; onClose: () => v
   return (
     <Sheet visible={visible} onClose={onClose} title="New goal">
       <Field label="Name" value={name} onChangeText={setName} maxLength={120} />
-      <View className="flex-row flex-wrap gap-2">
+      <View className="flex-row flex-wrap gap-x-2">
         {KINDS.map((k) => (
           <Chip
             key={k.value}
@@ -171,7 +171,7 @@ function NewGoalSheet({ visible, onClose }: { visible: boolean; onClose: () => v
       ) : null}
       <Button
         label="Create goal"
-        variant="dark"
+        variant="primary"
         loading={create.isPending}
         onPress={() => create.mutate()}
       />
@@ -199,9 +199,9 @@ function GoalsContent() {
   const list = (goals.data?.data ?? []).filter((g) => !g.archived);
 
   return (
-    <Screen title="Goals" back refreshing={goals.isRefetching} onRefresh={() => goals.refetch()}>
+    <Screen title="Goals" close refreshing={goals.isRefetching} onRefresh={() => goals.refetch()}>
       {goals.data?.fromCache ? (
-        <Banner tone="neutral" icon="offline" title="Offline — last saved goals" />
+        <Banner tone="neutral" icon="offline" title="Offline, showing the last saved goals" />
       ) : null}
       {goals.isError && !goals.data ? (
         <ErrorCard message={errorMessage(goals.error)} onRetry={() => goals.refetch()} />
@@ -211,7 +211,7 @@ function GoalsContent() {
         <EmptyState
           icon="flag"
           title="No goals yet"
-          body="Start with an emergency fund — 3 to 6 months of expenses."
+          body="Start with an emergency fund of 3 to 6 months of expenses."
         />
       ) : null}
       {list.map((g) => (
@@ -238,10 +238,7 @@ function GoalsContent() {
                 of {formatMoney(g.targetAmount)} · {percent(g.projection.progressBps)}
               </Text>
             </Row>
-            <ProgressBar
-              value={g.projection.progressBps / 10_000}
-              tone={g.projection.complete ? 'positive' : 'ink'}
-            />
+            <ProgressBar value={g.projection.progressBps / 10_000} />
             <Text className="text-sm text-muted">
               {g.projection.complete
                 ? 'Target reached.'
@@ -256,7 +253,7 @@ function GoalsContent() {
                     .filter(Boolean)
                     .join(' · ')}
             </Text>
-            <Label className="pt-1">Tap to allocate</Label>
+            <Label className="pt-1">Tap to set money aside</Label>
           </Card>
         </Pressable>
       ))}

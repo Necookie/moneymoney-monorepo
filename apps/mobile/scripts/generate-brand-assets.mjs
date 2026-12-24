@@ -1,7 +1,6 @@
 /**
  * One-off generator for the app icon, adaptive icon layers, splash and notification icon:
- * the "mm." wordmark drawn from geometric primitives (signed distance fields), 4×4 supersampled,
- * encoded as PNG with node:zlib only (no dependencies).
+ * the dot-matrix "m." mark drawn from geometric primitives, 4×4 supersampled, encoded as PNG with node:zlib only (no dependencies).
  *
  *   node apps/mobile/scripts/generate-brand-assets.mjs
  *
@@ -13,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { deflateSync } from 'node:zlib';
 
 const OUT = join(dirname(fileURLToPath(import.meta.url)), '..', 'assets');
-const INK = [0x0c, 0x0a, 0x08];
+const INK = [0x00, 0x00, 0x00];
 const ACCENT = [0xe4, 0xf2, 0x22];
 const WHITE = [0xff, 0xff, 0xff];
 
@@ -55,66 +54,68 @@ function encodePng(width, height, rgba) {
   ]);
 }
 
-// ── Wordmark geometry (units: x-height = 1) ─────────────────────────────────────────────────
+// ── Mark geometry ───────────────────────────────────────────────────────────────────────────
+// Same dots as src/lib/dotLogo.ts, in grid cells: the letter "m" on 5×5 and a full stop.
+const M_ROWS = ['11110', '10101', '10101', '10101', '10101'];
+const DOT_RADIUS = 0.42;
+const PERIOD = [6.5, 4.5];
+const DOTS = M_ROWS.flatMap((row, y) =>
+  [...row].flatMap((dot, x) => (dot === '1' ? [[x + 0.5, y + 0.5]] : [])),
+);
+const near = (px, py, [cx, cy]) => Math.hypot(px - cx, py - cy) <= DOT_RADIUS;
+
+/** Dot-matrix "m.": 1 = letter, 2 = full stop. */
+const dotMark = {
+  width: 7,
+  height: 5,
+  at: (px, py) => (near(px, py, PERIOD) ? 2 : DOTS.some((d) => near(px, py, d)) ? 1 : 0),
+};
+
+// Solid "m" for the status bar, where dots would blur together. x-height = 1.
 const S = 0.26; // stroke
 const R = 0.5; // arch outer radius
-const H = 1; // x-height
-const DOT = 0.2; // period radius
-const GAP = 0.16; // letter spacing
-const M_W = 4 * R - S; // width of one "m"
-const TOTAL_W = M_W * 2 + GAP * 2 + DOT * 2;
-
-function archInside(px, py, cx, cy) {
-  if (py > cy) return false;
-  const d = Math.hypot(px - cx, py - cy);
-  return d <= R && d >= R - S;
-}
-function mInside(px, py, x0) {
-  // y grows downward; top of x-height at y=0, baseline at y=H.
-  if (py < 0 || py > H) return false;
-  const stems = [x0, x0 + 2 * R - S, x0 + 4 * R - 2 * S];
-  for (const sx of stems) if (px >= sx && px <= sx + S && py >= R) return true;
-  if (px >= x0 && px <= x0 + S) return true; // left stem runs full height
-  return archInside(px, py, x0 + R, R) || archInside(px, py, x0 + 3 * R - S, R);
-}
-function glyphInside(px, py) {
-  if (mInside(px, py, 0)) return true;
-  if (mInside(px, py, M_W + GAP)) return true;
-  const dx = M_W * 2 + GAP * 2 + DOT;
-  return Math.hypot(px - dx, py - (H - DOT)) <= DOT;
-}
+const solidMark = {
+  width: 4 * R - S,
+  height: 1,
+  at: (px, py) => {
+    if (py < 0 || py > 1) return 0;
+    const stems = [0, 2 * R - S, 4 * R - 2 * S];
+    if (stems.some((x) => px >= x && px <= x + S && py >= R)) return 1;
+    if (px >= 0 && px <= S) return 1; // left stem runs full height
+    const arch = (cx) => {
+      const d = Math.hypot(px - cx, py - R);
+      return py <= R && d <= R && d >= R - S;
+    };
+    return arch(R) || arch(3 * R - S) ? 1 : 0;
+  },
+};
 
 /**
- * Render the mark centred, `scale` = mark width as a fraction of the canvas width.
- * `bg` null = transparent.
+ * Render a mark centred, `scale` = mark width as a fraction of the canvas width.
+ * `colors` = [letter, full stop]; `bg` null = transparent.
  */
-function render(size, { bg, fg, scale }) {
+function render(size, { mark = dotMark, bg, colors, scale }) {
   const rgba = Buffer.alloc(size * size * 4);
-  const unit = (size * scale) / TOTAL_W;
-  const ox = (size - TOTAL_W * unit) / 2;
-  const oy = (size - H * unit) / 2;
+  const unit = (size * scale) / mark.width;
+  const ox = (size - mark.width * unit) / 2;
+  const oy = (size - mark.height * unit) / 2;
   const SS = 4;
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
-      let hits = 0;
+      const hits = [0, 0, 0];
       for (let sy = 0; sy < SS; sy++) {
         for (let sx = 0; sx < SS; sx++) {
           const gx = (x + (sx + 0.5) / SS - ox) / unit;
           const gy = (y + (sy + 0.5) / SS - oy) / unit;
-          if (glyphInside(gx, gy)) hits++;
+          hits[mark.at(gx, gy)]++;
         }
       }
-      const a = hits / (SS * SS);
+      const a = (hits[1] + hits[2]) / (SS * SS);
+      const fg = hits[2] > hits[1] ? colors[1] : colors[0];
       const i = (y * size + x) * 4;
-      if (bg) {
-        for (let c = 0; c < 3; c++) rgba[i + c] = Math.round(bg[c] * (1 - a) + fg[c] * a);
-        rgba[i + 3] = 255;
-      } else {
-        rgba[i] = fg[0];
-        rgba[i + 1] = fg[1];
-        rgba[i + 2] = fg[2];
-        rgba[i + 3] = Math.round(a * 255);
-      }
+      for (let c = 0; c < 3; c++)
+        rgba[i + c] = bg ? Math.round(bg[c] * (1 - a) + fg[c] * a) : fg[c];
+      rgba[i + 3] = bg ? 255 : Math.round(a * 255);
     }
   }
   return encodePng(size, size, rgba);
@@ -131,15 +132,21 @@ function solid(size, color) {
   return encodePng(size, size, rgba);
 }
 
+const BRAND = [WHITE, ACCENT];
 const files = {
-  'icon.png': render(1024, { bg: INK, fg: ACCENT, scale: 0.62 }),
+  'icon.png': render(1024, { bg: INK, colors: BRAND, scale: 0.62 }),
   // Adaptive icon: the launcher masks to ~66% of the canvas, so keep the mark inside it.
-  'android-icon-foreground.png': render(1024, { bg: null, fg: ACCENT, scale: 0.42 }),
+  'android-icon-foreground.png': render(1024, { bg: null, colors: BRAND, scale: 0.42 }),
   'android-icon-background.png': solid(1024, INK),
-  'android-icon-monochrome.png': render(1024, { bg: null, fg: WHITE, scale: 0.42 }),
-  'splash-icon.png': render(1024, { bg: null, fg: ACCENT, scale: 0.9 }),
+  'android-icon-monochrome.png': render(1024, { bg: null, colors: [WHITE, WHITE], scale: 0.42 }),
+  'splash-icon.png': render(1024, { bg: null, colors: BRAND, scale: 0.6 }),
   // Android status-bar icon: white on transparent.
-  'notification-icon.png': render(96, { bg: null, fg: WHITE, scale: 0.82 }),
+  'notification-icon.png': render(96, {
+    mark: solidMark,
+    bg: null,
+    colors: [WHITE, WHITE],
+    scale: 0.82,
+  }),
 };
 for (const [name, png] of Object.entries(files)) {
   writeFileSync(join(OUT, name), png);
