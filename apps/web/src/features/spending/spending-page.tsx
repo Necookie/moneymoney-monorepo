@@ -76,7 +76,7 @@ export function SpendingPage() {
             <Skeleton className="h-36" />
           )}
           {entries.data && features.budgets && selected === thisMonth ? (
-            <BudgetPanel spent={selected.total} today={today} />
+            <BudgetPanel today={today} />
           ) : null}
         </div>
         <div className="min-w-0 lg:pt-4">
@@ -145,11 +145,11 @@ function MonthBars({
   );
 }
 
-/** This month's overall budget against what is recorded. */
-function BudgetPanel({ spent, today }: { spent: number; today: string }) {
+/** This month's budget. Without an overall limit, only the budgeted categories count. */
+function BudgetPanel({ today }: { today: string }) {
   const dashboard = useDashboard();
   if (!dashboard.data) return null;
-  const limit = dashboard.data.budget?.limit ?? 0;
+  const { limit = 0, spent = 0 } = dashboard.data.budget ?? {};
   if (limit <= 0) {
     return (
       <Panel className="flex h-12 items-center justify-between pr-2.5 pl-4">

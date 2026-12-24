@@ -72,11 +72,11 @@ function MonthBars({
   );
 }
 
-/** This month's overall budget against what the phone has recorded. */
-function BudgetPanel({ spent, date }: { spent: number; date: string }) {
+/** This month's budget, as of the last sync. Only budgeted spending counts against it. */
+function BudgetPanel({ date }: { date: string }) {
   const dashboard = useCachedQuery(['dashboard'], () => getApi().dashboard());
   if (!dashboard.data) return null;
-  const limit = dashboard.data.data.budget?.limit ?? 0;
+  const { limit = 0, spent = 0 } = dashboard.data.data.budget ?? {};
   if (limit <= 0) {
     return (
       <Card soft className="flex-row items-center justify-between py-0">
@@ -190,7 +190,7 @@ export default function SpendingScreen() {
       ) : (
         <Skeleton className="h-36 w-full" />
       )}
-      {showBudget && entries.data ? <BudgetPanel spent={selected.total} date={t} /> : null}
+      {showBudget && entries.data ? <BudgetPanel date={t} /> : null}
       {byCategory.length ? (
         <View>
           {byCategory.map((c) => (

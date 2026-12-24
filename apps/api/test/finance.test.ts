@@ -541,6 +541,10 @@ describe('budgets, goals & alerts', () => {
     const b = await t.owner.post('/budgets', { categoryId: foodId, amount: peso(1_000) });
     expect(b.status).toBe(201);
     expect(b.body.status.state).toBe('exceeded');
+    // With no overall limit, spending outside budgeted categories must not count against it.
+    const dash = (await t.owner.get('/dashboard')).body;
+    expect(dash.month.netSpending).toBeGreaterThan(b.body.status.spent);
+    expect(dash.budget).toMatchObject({ limit: peso(1_000), spent: b.body.status.spent });
     const alerts1 = (await t.owner.get('/alerts')).body;
     const exceeded = alerts1.filter((a: { rule: string }) => a.rule === 'budget_exceeded');
     expect(exceeded).toHaveLength(1);

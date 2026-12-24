@@ -29,10 +29,13 @@ export const dashboardRoutes: FastifyPluginAsyncZod = async (app) => {
       const upcoming = upcomingAll.filter((o) => o.date <= addDays(snap.today, 30)).slice(0, 12);
 
       const overall = snap.budgetRows.find((b) => b.categoryId === null);
-      const categoryLimits = snap.budgetRows
-        .filter((b) => b.categoryId !== null)
-        .reduce((s, b) => s + b.amount, 0);
+      const categoryBudgets = snap.budgetRows.filter((b) => b.categoryId !== null);
+      const categoryLimits = categoryBudgets.reduce((s, b) => s + b.amount, 0);
       const budgetLimit = overall?.amount ?? (categoryLimits > 0 ? categoryLimits : null);
+      // Without an overall limit, only spending in the budgeted categories counts against it.
+      const budgetSpent = overall
+        ? snap.month.netSpending
+        : categoryBudgets.reduce((s, b) => s + (snap.spendByCategory.get(b.categoryId) ?? 0), 0);
       const remainingDays = Math.max(
         1,
         Number(snap.month.end.slice(8)) - Number(snap.today.slice(8)) + 1,
@@ -42,11 +45,11 @@ export const dashboardRoutes: FastifyPluginAsyncZod = async (app) => {
           ? null
           : {
               limit: budgetLimit,
-              spent: snap.month.netSpending,
-              remaining: budgetLimit - snap.month.netSpending,
+              spent: budgetSpent,
+              remaining: budgetLimit - budgetSpent,
               dailyAllowance: Math.max(
                 0,
-                Math.floor((budgetLimit - snap.month.netSpending) / remainingDays),
+                Math.floor((budgetLimit - budgetSpent) / remainingDays),
               ),
             };
 
