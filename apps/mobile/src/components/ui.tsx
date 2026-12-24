@@ -617,7 +617,7 @@ export function Sheet({
       <View className="bg-black/60" style={{ maxHeight: '88%' }}>
         <View
           className="rounded-t-card-lg bg-canvas px-4 pt-2"
-          style={{ paddingBottom: Math.max(insets.bottom + 8, 24), maxHeight: '100%' }}
+          style={{ paddingBottom: Math.max(insets.bottom + 8, 24), flexShrink: 1 }}
         >
           <View className="mb-2 h-1 w-9 self-center rounded-full bg-border" />
           <Row className="mb-2 justify-between">
