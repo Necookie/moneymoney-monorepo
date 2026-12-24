@@ -59,7 +59,7 @@ const SECTIONS: {
         feature: 'insights',
         href: '/insights',
         title: 'Insights',
-        subtitle: 'Spending warnings',
+        subtitle: 'Health and spending warnings',
         icon: 'triangle-alert',
       },
     ],

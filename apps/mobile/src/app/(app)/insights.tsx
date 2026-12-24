@@ -92,6 +92,28 @@ export default function InsightsScreen() {
   );
 }
 
+const HEALTH_LABEL = {
+  strong: 'Strong',
+  stable: 'Stable',
+  watch: 'Watch',
+  at_risk: 'At risk',
+} as const;
+
+function HealthPanel() {
+  const dashboard = useCachedQuery(['dashboard'], () => getApi().dashboard());
+  const health = dashboard.data?.data.health;
+  if (!health) return null;
+  const atRisk = health.label === 'at_risk';
+  return (
+    <Card soft className="flex-row items-center justify-between py-3">
+      <Text weight="medium">Financial health</Text>
+      <Text weight="semibold" tabular className={atRisk ? 'text-negative' : 'text-ink'}>
+        {HEALTH_LABEL[health.label]}, {health.score} of 100
+      </Text>
+    </Card>
+  );
+}
+
 function InsightsContent() {
   const qc = useQueryClient();
   const [status, setStatus] = useState<'active' | 'dismissed'>('active');
@@ -113,6 +135,7 @@ function InsightsContent() {
       refreshing={alerts.isRefetching}
       onRefresh={() => alerts.refetch()}
     >
+      <HealthPanel />
       <Segmented
         options={[
           { value: 'active', label: 'Active' },
