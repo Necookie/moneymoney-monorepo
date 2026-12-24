@@ -10,7 +10,11 @@
   "account_id": "668f78c5a9581c5051bd60a4985d6166",
   "workers_dev": false,
   "preview_urls": false,
-  "routes": [{ "pattern": "moneymoney.dheynorlanda.me", "custom_domain": true }],
+  "routes": [
+    { "pattern": "mm.dheynorlanda.me", "custom_domain": true },
+    // The first address. Installed Android apps still get their updates from it.
+    { "pattern": "moneymoney.dheynorlanda.me", "custom_domain": true },
+  ],
   "main": "worker/index.ts",
   "compatibility_date": "2026-11-01",
   "assets": {
