@@ -10,6 +10,7 @@ import { SyncNotice } from '@/components/SyncNotice';
 import { TransactionRow } from '@/components/TransactionRow';
 import { Banner, Button, Chip, Divider, EmptyState, SmallButton, Text } from '@/components/ui';
 import { useLocalAccounts, useLocalCategories } from '@/hooks/useLocalData';
+import { useNavBarSpace } from '@/hooks/useNavBarSpace';
 import { useLocalQuery } from '@/hooks/useLocalQuery';
 import { queryTransactions, type TypeFilter } from '@/lib/db/queries';
 import { relativeDay, today } from '@/lib/format';
@@ -32,6 +33,7 @@ export default function ActivityScreen() {
   const [q, setQ] = useState('');
   const [refreshing, setRefreshing] = useState(false);
   const status = useSyncStatus();
+  const navBarSpace = useNavBarSpace();
   const accounts = useLocalAccounts();
   const categories = useLocalCategories();
   const list = useLocalQuery((s) => queryTransactions(s.db, { type, q, limit: 500 }), [type, q]);
@@ -134,7 +136,8 @@ export default function ActivityScreen() {
       <FlatList
         data={items}
         keyExtractor={(item) => (item.kind === 'header' ? `h${item.date}` : item.tx.id)}
-        contentContainerClassName="px-4 pb-32"
+        contentContainerClassName="px-4"
+        contentContainerStyle={{ paddingBottom: navBarSpace }}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}

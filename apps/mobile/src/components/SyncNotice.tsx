@@ -63,9 +63,11 @@ export function SyncNotice() {
         >
           {d.label}
         </Text>
-        <Text weight="semibold" className="text-xs">
-          Sync now
-        </Text>
+        {status.online ? (
+          <Text weight="semibold" className="text-xs">
+            Sync now
+          </Text>
+        ) : null}
       </Pressable>
     </View>
   );

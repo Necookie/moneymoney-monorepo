@@ -2,6 +2,7 @@ import { type ReactNode } from 'react';
 import { router } from 'expo-router';
 import { RefreshControl, ScrollView, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useNavBarSpace } from '@/hooks/useNavBarSpace';
 import { colors } from '@/lib/theme';
 import { DemoBanner } from './DemoBanner';
 import { SyncNotice } from './SyncNotice';
@@ -48,6 +49,7 @@ export function Screen({
   contentClassName,
 }: ScreenProps) {
   const insets = useSafeAreaInsets();
+  const navBarSpace = useNavBarSpace();
   return (
     <SafeAreaView edges={['top']} className="flex-1 bg-canvas">
       <DemoBanner />
@@ -59,7 +61,10 @@ export function Screen({
       <ScrollView
         className="flex-1"
         contentContainerClassName={`gap-4 px-4 ${contentClassName ?? ''}`}
-        contentContainerStyle={{ flexGrow: 1, paddingBottom: insets.bottom + 28 }}
+        contentContainerStyle={{
+          flexGrow: 1,
+          paddingBottom: close ? insets.bottom + 28 : navBarSpace,
+        }}
         keyboardShouldPersistTaps="handled"
         refreshControl={
           onRefresh ? (
