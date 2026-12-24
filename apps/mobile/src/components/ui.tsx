@@ -38,7 +38,7 @@ export interface TextProps extends Omit<RNTextProps, 'style' | 'children'> {
  */
 const TEXT_COLOR_RE =
   /(^|\s)text-(ink|ink-soft|muted|subtle|card|canvas|accent|accent-ink|positive|negative|warning|info|projection|on-dark)(\s|$)/;
-const TEXT_SIZE_RE = /(^|\s)text-(xs|sm|base|lg|xl|2xl|3xl|display)(\s|$)/;
+const TEXT_SIZE_RE = /(^|\s)text-(2xs|xs|sm|base|lg|xl|2xl|3xl|4xl|display)(\s|$)/;
 export const hasTextColor = (cls = '') => TEXT_COLOR_RE.test(cls);
 const hasTextSize = (cls = '') => TEXT_SIZE_RE.test(cls);
 
