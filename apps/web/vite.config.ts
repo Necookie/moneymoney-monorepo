@@ -1,7 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
-import { defineConfig, type Plugin } from 'vite';
+import { defineConfig, type Plugin, type ResolvedConfig } from 'vite';
 import type { handleRoute } from './worker/index.ts';
 
 /**
@@ -34,8 +34,21 @@ function workerRoutes(): Plugin {
   };
 }
 
+/** Without the key the site builds fine but nobody can sign in, so stop before it can be deployed. */
+function requireClerkKey(): Plugin {
+  return {
+    name: 'mm-require-clerk-key',
+    apply: 'build',
+    configResolved({ env }: ResolvedConfig) {
+      if (!env.VITE_CLERK_PUBLISHABLE_KEY) {
+        throw new Error('VITE_CLERK_PUBLISHABLE_KEY is missing. See apps/web/.env.example.');
+      }
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), tailwindcss(), workerRoutes()],
+  plugins: [react(), tailwindcss(), workerRoutes(), requireClerkKey()],
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
