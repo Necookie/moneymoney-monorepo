@@ -1,19 +1,11 @@
 import type { OccurrenceDto } from '@mm/api-client';
-import {
-  addDays,
-  endOfMonth,
-  formatDate,
-  formatMonth,
-  startOfMonth,
-  toDecimalString,
-} from '@mm/finance-engine';
+import { addDays, endOfMonth, formatDate, startOfMonth, toDecimalString } from '@mm/finance-engine';
 import { useQueryClient } from '@tanstack/react-query';
 import * as Crypto from 'expo-crypto';
 import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { Alert, Pressable, View } from 'react-native';
 import { ConfidenceChip } from '@/components/finance';
-import { Icon } from '@/components/Icon';
 import { AccountChips, MonthCalendar } from '@/components/pickers';
 import { Screen } from '@/components/Screen';
 import {
@@ -25,6 +17,8 @@ import {
   ErrorCard,
   Field,
   Label,
+  MainNumber,
+  RoundIcon,
   Row,
   Segmented,
   Sheet,
@@ -36,10 +30,16 @@ import { FeatureGate } from '@/components/FeatureDisabled';
 import { useCachedQuery } from '@/hooks/useCachedQuery';
 import { useLocalAccounts, useLocalUpcoming } from '@/hooks/useLocalData';
 import { errorMessage, getApi } from '@/lib/api';
-import { formatMoney, relativeDay, today, tryParseMoney } from '@/lib/format';
+import {
+  dayHeading,
+  formatMoney,
+  monthName,
+  relativeDay,
+  today,
+  tryParseMoney,
+} from '@/lib/format';
 import * as Notif from '@/lib/notifications';
 import { getSyncRuntime, syncNow } from '@/lib/sync/runtime';
-import { colors } from '@/lib/theme';
 
 type PlanView = 'timeline' | 'month';
 
@@ -56,29 +56,25 @@ function OccurrenceRow({ o, onPress }: { o: OccurrenceDto; onPress: () => void }
       accessibilityLabel={`${o.name}, ${formatMoney(o.amount)}, ${formatDate(o.date)}`}
       onPress={onPress}
       disabled={done}
-      className={`min-h-16 flex-row items-center gap-3 py-2 ${done ? 'opacity-50' : 'active:opacity-70'}`}
+      className={`min-h-14 flex-row items-center gap-3 py-1.5 ${done ? 'opacity-50' : 'active:opacity-70'}`}
     >
-      <View className="h-10 w-10 items-center justify-center rounded-full bg-soft">
-        <Icon
-          name={
-            o.settled
-              ? 'circle-check'
-              : o.skipped
-                ? 'skip-forward'
-                : inflow
-                  ? 'arrow-down-left'
-                  : 'arrow-up-right'
-          }
-          size={18}
-          color={o.overdue && !done ? colors.negative : colors.inkSoft}
-        />
-      </View>
+      <RoundIcon
+        name={
+          o.settled
+            ? 'circle-check'
+            : o.skipped
+              ? 'skip-forward'
+              : inflow
+                ? 'arrow-down-left'
+                : 'arrow-up-right'
+        }
+      />
       <View className="flex-1 gap-0.5">
         <Text weight="medium" numberOfLines={1}>
           {o.name}
         </Text>
         <Row className="flex-wrap gap-1.5">
-          <Text className={`text-sm ${o.overdue && !done ? 'text-negative' : 'text-muted'}`}>
+          <Text className={`text-xs ${o.overdue && !done ? 'text-negative' : 'text-muted'}`}>
             {o.settled
               ? 'Paid'
               : o.skipped
@@ -97,10 +93,8 @@ function OccurrenceRow({ o, onPress }: { o: OccurrenceDto; onPress: () => void }
       </View>
       <Text
         tabular
-        weight="semibold"
-        className={
-          inflow ? (o.confidence === 'uncertain' ? 'text-muted' : 'text-positive') : 'text-ink'
-        }
+        weight={inflow ? 'semibold' : 'medium'}
+        className={inflow && o.confidence === 'uncertain' ? 'text-muted' : 'text-ink'}
       >
         {formatMoney(inflow ? o.amount : -o.amount, { signed: inflow })}
       </Text>
@@ -204,7 +198,7 @@ function OccurrenceSheet({ o, onClose }: { o: OccurrenceDto | null; onClose: () 
         </Text>
       </Row>
       <Text className="text-xs text-muted">
-        Planned — affects projections only until marked paid.
+        Planned. It changes projections only, until it is marked paid.
       </Text>
       {mode === 'menu' ? (
         <View className="gap-2">
@@ -377,6 +371,15 @@ function PlanContent() {
         }
       }}
     >
+      <MainNumber
+        label={
+          view === 'timeline'
+            ? 'Planned to go out in 90 days'
+            : `Planned to go out in ${monthName(month)}`
+        }
+        value={occ.data || localUpcoming.data ? totals.outflow : undefined}
+        caption={`${formatMoney(totals.inflow)} confirmed to come in. Planned items don't change your balance.`}
+      />
       <Segmented
         options={[
           { value: 'timeline', label: 'Timeline' },
@@ -406,26 +409,6 @@ function PlanContent() {
       {occ.isError && !localUpcoming.data?.length ? (
         <ErrorCard message={errorMessage(occ.error)} onRetry={() => occ.refetch()} />
       ) : null}
-
-      <Card className="flex-row gap-4">
-        <View className="flex-1 gap-0.5">
-          <Label>Planned out</Label>
-          <Text tabular weight="semibold" className="text-lg">
-            {formatMoney(totals.outflow)}
-          </Text>
-        </View>
-        <View className="flex-1 gap-0.5">
-          <Label>Confirmed in</Label>
-          <Text tabular weight="semibold" className="text-lg text-positive">
-            {formatMoney(totals.inflow)}
-          </Text>
-        </View>
-      </Card>
-      <Text className="text-xs text-muted">
-        {view === 'timeline' ? 'Next 90 days. ' : `${formatMonth(month.slice(0, 7))}. `}
-        Planned items don&apos;t change your actual balance. Unconfirmed income is not counted
-        above.
-      </Text>
 
       {view === 'month' ? (
         <Card>
@@ -457,18 +440,16 @@ function PlanContent() {
           body="Add your salary, bills and planned purchases to see what's coming."
         />
       ) : (
-        <Card className="gap-0 py-2">
+        <View className="gap-3">
           {groups.map((g) => (
             <View key={g.date}>
-              <Text weight="semibold" className="pt-2 text-sm text-muted">
-                {relativeDay(g.date, t)}
-              </Text>
+              <Label>{dayHeading(g.date, t)}</Label>
               {g.items.map((o) => (
                 <OccurrenceRow key={occKey(o)} o={o} onPress={() => setActive(o)} />
               ))}
             </View>
           ))}
-        </Card>
+        </View>
       )}
       <OccurrenceSheet o={active} onClose={() => setActive(null)} />
     </Screen>
