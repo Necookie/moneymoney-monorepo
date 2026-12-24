@@ -98,7 +98,7 @@ export default function HomeScreen() {
       ) : null}
 
       {/* Hero: actual vs safe to spend */}
-      <Card dark className="gap-4">
+      <Card className="gap-4 bg-ink">
         <View className="gap-1">
           <Label className="text-on-dark">Actual balance</Label>
           {actualBalance === undefined ? (

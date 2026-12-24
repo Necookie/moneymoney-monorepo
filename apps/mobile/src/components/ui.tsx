@@ -181,20 +181,21 @@ export function MainNumber({
 
 // ── Layout ───────────────────────────────────────────────────────────────────────────────────
 
+/** Outlined group on the white background; `soft` is a flat gray panel instead. */
 export function Card({
   children,
   className,
   style,
-  dark,
+  soft,
 }: {
   children: ReactNode;
   className?: string;
   style?: StyleProp<ViewStyle>;
-  dark?: boolean;
+  soft?: boolean;
 }) {
   return (
     <View
-      className={`rounded-card border p-4 ${dark ? 'border-surface-dark bg-surface-dark' : 'border-border bg-card'} ${className ?? ''}`}
+      className={`rounded-card p-4 ${soft ? 'bg-soft' : 'border border-border bg-card'} ${className ?? ''}`}
       style={style}
     >
       {children}
@@ -654,37 +655,43 @@ export function ListRow({
   right,
   icon,
   onPress,
+  chevron = !!onPress,
 }: {
   title: string;
   subtitle?: string;
   right?: ReactNode;
   icon?: IconName;
   onPress?: () => void;
+  chevron?: boolean;
 }) {
   const body = (
     <View className="min-h-14 flex-row items-center gap-3 py-2">
-      {icon ? (
-        <View className="h-10 w-10 items-center justify-center rounded-full bg-soft">
-          <Icon name={icon} size={20} />
-        </View>
-      ) : null}
+      {icon ? <RoundIcon name={icon} /> : null}
       <View className="flex-1">
         <Text weight="medium" numberOfLines={1}>
           {title}
         </Text>
         {subtitle ? (
-          <Text className="text-sm text-muted" numberOfLines={2}>
+          <Text className="text-xs text-muted" numberOfLines={2}>
             {subtitle}
           </Text>
         ) : null}
       </View>
-      {right}
-      {onPress && !right ? <Icon name="chevron-right" size={18} color={colors.subtle} /> : null}
+      {typeof right === 'string' ? (
+        <Text weight="semibold" tabular>
+          {right}
+        </Text>
+      ) : (
+        right
+      )}
+      {chevron ? (
+        <Icon name="chevron-right" size={16} color={colors.muted} strokeWidth={2} />
+      ) : null}
     </View>
   );
   if (!onPress) return body;
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} className="active:opacity-70">
+    <Pressable accessibilityRole="button" onPress={onPress} className="active:opacity-60">
       {body}
     </Pressable>
   );
