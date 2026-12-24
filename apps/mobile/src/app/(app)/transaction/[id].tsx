@@ -113,7 +113,7 @@ export default function TransactionDetailScreen() {
               <Button label="Retry" variant="secondary" onPress={() => retryTransaction(row.id)} />
               <Button
                 label="Discard"
-                variant="danger"
+                variant="link"
                 onPress={async () => {
                   await discardTransactionChanges(row.id);
                   router.back();
@@ -169,14 +169,14 @@ export default function TransactionDetailScreen() {
           ) : (
             <Button
               label="Edit"
-              variant="dark"
+              variant="primary"
               icon="pencil"
               onPress={() => router.push({ pathname: '/quick-add', params: { id: row.id } })}
             />
           )}
           <Button
             label="Delete"
-            variant="danger"
+            variant="link"
             icon="trash"
             loading={busy}
             onPress={confirmDelete}

@@ -88,7 +88,7 @@ function LockScreen({ onUnlock }: { onUnlock: () => void }) {
       <Button
         label={label}
         variant="primary"
-        size="lg"
+
         className="self-stretch"
         onPress={attempt}
       />
@@ -115,7 +115,7 @@ function PrivateInstance() {
         variant="secondary"
         onPress={() => syncNow({ force: true }).catch(() => undefined)}
       />
-      <Button label="Sign out" variant="dark" onPress={() => signOutEverywhere(clerk, qc)} />
+      <Button label="Sign out" variant="primary" onPress={() => signOutEverywhere(clerk, qc)} />
     </SafeAreaView>
   );
 }

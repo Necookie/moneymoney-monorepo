@@ -210,12 +210,12 @@ function BudgetsContent() {
         ) : null}
         <Button
           label="Save"
-          variant="dark"
+          variant="primary"
           loading={save.isPending}
           onPress={() => save.mutate()}
         />
         {editing && editing !== 'new' ? (
-          <Button label="Delete budget" variant="danger" onPress={() => remove(editing)} />
+          <Button label="Delete budget" variant="link" onPress={() => remove(editing)} />
         ) : null}
       </Sheet>
     </Screen>

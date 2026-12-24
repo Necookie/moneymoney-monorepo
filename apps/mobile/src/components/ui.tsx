@@ -153,31 +153,41 @@ export function Row({ children, className }: { children: ReactNode; className?: 
 export interface ButtonProps {
   label: string;
   onPress?: () => void;
-  variant?: 'primary' | 'dark' | 'secondary' | 'ghost' | 'danger';
+  /**
+   * One `primary` per screen. `ghost` is a plain text button, `link` an underlined one for quiet
+   * destructive openers. `danger` is only for the button that finally deletes something.
+   */
+  variant?: 'primary' | 'secondary' | 'ghost' | 'link' | 'danger';
   icon?: IconName;
   disabled?: boolean;
   loading?: boolean;
   className?: string;
-  size?: 'md' | 'lg';
 }
+
+const BUTTON_STYLES = {
+  primary: { box: 'bg-accent', text: 'text-accent-ink', icon: colors.accentInk },
+  secondary: { box: 'bg-soft', text: 'text-ink', icon: colors.ink },
+  ghost: { box: 'bg-transparent', text: 'text-ink', icon: colors.ink },
+  link: { box: 'bg-transparent', text: 'text-ink underline', icon: colors.ink },
+  danger: { box: 'bg-negative', text: 'text-card', icon: colors.card },
+} as const;
+/** Disabled is an empty outline, so it can't be mistaken for a real button. */
+const BUTTON_DISABLED = {
+  box: 'border border-dashed border-border-strong bg-transparent',
+  text: 'text-muted',
+  icon: colors.muted,
+} as const;
 
 export function Button({
   label,
   onPress,
-  variant = 'dark',
+  variant = 'primary',
   icon,
   disabled,
   loading,
   className,
-  size = 'md',
 }: ButtonProps) {
-  const styles = {
-    primary: { box: 'bg-accent', text: 'text-accent-ink', icon: colors.accentInk },
-    dark: { box: 'bg-ink', text: 'text-card', icon: colors.card },
-    secondary: { box: 'bg-card border border-border-strong', text: 'text-ink', icon: colors.ink },
-    ghost: { box: 'bg-transparent', text: 'text-ink', icon: colors.ink },
-    danger: { box: 'bg-card border border-negative', text: 'text-negative', icon: colors.negative },
-  }[variant];
+  const styles = disabled && !loading ? BUTTON_DISABLED : BUTTON_STYLES[variant];
   const inactive = disabled || loading;
   return (
     <Pressable
@@ -189,17 +199,14 @@ export function Button({
         Haptics.selectionAsync().catch(() => undefined);
         onPress?.();
       }}
-      className={`flex-row items-center justify-center gap-2 rounded-button px-4 ${size === 'lg' ? 'h-14' : 'h-12'} ${styles.box} ${inactive ? 'opacity-50' : 'active:opacity-80'} ${className ?? ''}`}
+      className={`h-12 flex-row items-center justify-center gap-2 rounded-button px-5 ${styles.box} ${loading ? 'opacity-60' : 'active:opacity-80'} ${className ?? ''}`}
     >
       {loading ? (
         <ActivityIndicator color={styles.icon} />
       ) : icon ? (
         <Icon name={icon} size={18} color={styles.icon} />
       ) : null}
-      <Text
-        weight="semibold"
-        className={`${styles.text} ${size === 'lg' ? 'text-lg' : 'text-base'}`}
-      >
+      <Text weight="semibold" className={styles.text} numberOfLines={1}>
         {label}
       </Text>
     </Pressable>

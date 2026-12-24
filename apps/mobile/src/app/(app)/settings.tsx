@@ -277,7 +277,7 @@ export default function SettingsScreen() {
         <Text className="text-sm text-muted">Background sync: {bgStatus}</Text>
         <Button
           label="Sync now"
-          variant="dark"
+          variant="secondary"
           icon="refresh"
           loading={syncing}
           onPress={async () => {
@@ -382,7 +382,7 @@ export default function SettingsScreen() {
             />
             <Button
               label="Remove demo data"
-              variant="danger"
+              variant="link"
               loading={demo.isPending}
               onPress={() => confirmDemo('clear')}
             />
@@ -413,7 +413,7 @@ export default function SettingsScreen() {
         <Text className="text-sm text-muted">
           Timezone {settings.data?.timezone ?? 'Asia/Manila'} · {settings.data?.currency ?? 'PHP'}
         </Text>
-        <Button label="Sign out" variant="danger" icon="log-out" onPress={confirmSignOut} />
+        <Button label="Sign out" variant="link" icon="log-out" onPress={confirmSignOut} />
       </Card>
 
       <AppVersionCard />

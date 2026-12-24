@@ -227,7 +227,7 @@ export default function QuickAddScreen() {
           <Button
             label={editing ? 'Save changes' : 'Save'}
             variant="primary"
-            size="lg"
+
             loading={saving}
             disabled={!loaded || !centavos}
             onPress={save}

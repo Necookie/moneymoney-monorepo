@@ -134,7 +134,7 @@ function ReminderPrompt() {
         <>
           <Button
             label="Turn on"
-            variant="dark"
+            variant="primary"
             onPress={async () => {
               const perm = await Notif.requestPermission();
               if (perm !== 'granted') return setState('denied');
@@ -263,7 +263,7 @@ function OccurrenceSheet({ o, onClose }: { o: OccurrenceDto | null; onClose: () 
           </Text>
           <Button
             label="Confirm"
-            variant="dark"
+            variant="primary"
             loading={busy}
             disabled={!paidAmount || paidAmount <= 0}
             onPress={() =>

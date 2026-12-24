@@ -88,7 +88,7 @@ function AllocateSheet({ goal, onClose }: { goal: Goal | null; onClose: () => vo
       ) : null}
       <Button
         label="Save allocation"
-        variant="dark"
+        variant="primary"
         loading={allocate.isPending}
         onPress={() => allocate.mutate()}
       />
@@ -171,7 +171,7 @@ function NewGoalSheet({ visible, onClose }: { visible: boolean; onClose: () => v
       ) : null}
       <Button
         label="Create goal"
-        variant="dark"
+        variant="primary"
         loading={create.isPending}
         onPress={() => create.mutate()}
       />

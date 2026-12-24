@@ -129,7 +129,7 @@ function AffordContent() {
         <Button
           label="Check"
           variant="primary"
-          size="lg"
+
           loading={check.isPending}
           onPress={() => check.mutate()}
         />

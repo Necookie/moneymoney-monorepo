@@ -301,7 +301,7 @@ function NewPlannedItemContent() {
             paid.
           </Text>
           {error ? <Text className="text-sm text-negative">{error}</Text> : null}
-          <Button label="Add to plan" variant="primary" size="lg" loading={busy} onPress={save} />
+          <Button label="Add to plan" variant="primary" loading={busy} onPress={save} />
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>

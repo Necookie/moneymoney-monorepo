@@ -221,7 +221,7 @@ export default function SignInScreen() {
                 <Button
                   label="Sign in"
                   variant="primary"
-                  size="lg"
+
                   loading={busy}
                   disabled={!email.trim() || !password || googleBusy}
                   onPress={submitCredentials}
@@ -250,7 +250,7 @@ export default function SignInScreen() {
                 <Button
                   label="Verify"
                   variant="primary"
-                  size="lg"
+
                   loading={busy}
                   disabled={code.trim().length < 4}
                   onPress={submitCode}

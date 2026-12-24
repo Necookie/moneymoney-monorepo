@@ -107,7 +107,7 @@ function NewAccountSheet({ visible, onClose }: { visible: boolean; onClose: () =
       ) : null}
       <Button
         label="Create account"
-        variant="dark"
+        variant="primary"
         loading={create.isPending}
         onPress={() => create.mutate()}
       />

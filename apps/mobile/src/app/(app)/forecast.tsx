@@ -260,7 +260,7 @@ function ForecastContent() {
         ) : null}
         <Button
           label="Compare"
-          variant="dark"
+          variant="secondary"
           loading={scenario.isPending}
           onPress={() => scenario.mutate()}
         />
