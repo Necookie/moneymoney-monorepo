@@ -8,7 +8,7 @@ import type { LocalTransaction } from '@/lib/sync/types';
 import { colors } from '@/lib/theme';
 import { AiBadge } from './AiBadge';
 import { Icon, type IconName } from './Icon';
-import { RoundIcon, Text } from './ui';
+import { RoundIcon, SmallButton, Text } from './ui';
 
 /**
  * Signed display amount. Money in is "+" and heavier, money out is "−"; transfers are neither,
@@ -128,6 +128,18 @@ export function TransactionRow({
         </Text>
       </Pressable>
       {right}
+    </View>
+  );
+}
+
+/** Stands in for an entry that was just undone, so it can still be put back. */
+export function RemovedRow({ title, onPutBack }: { title: string; onPutBack: () => void }) {
+  return (
+    <View className="min-h-[52px] flex-row items-center gap-3">
+      <Text className="flex-1 text-muted" numberOfLines={1}>
+        {title} removed
+      </Text>
+      <SmallButton label="Put back" accessibilityLabel={`Put back ${title}`} onPress={onPutBack} />
     </View>
   );
 }

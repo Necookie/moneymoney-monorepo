@@ -8,7 +8,7 @@ import { DemoBanner } from '@/components/DemoBanner';
 import { Icon } from '@/components/Icon';
 import { ScreenHeader } from '@/components/Screen';
 import { SyncNotice } from '@/components/SyncNotice';
-import { TransactionRow } from '@/components/TransactionRow';
+import { entryTitle, RemovedRow, TransactionRow } from '@/components/TransactionRow';
 import {
   Banner,
   Button,
@@ -22,6 +22,8 @@ import {
 import { useLocalAccounts, useLocalCategories } from '@/hooks/useLocalData';
 import { useLocalQuery } from '@/hooks/useLocalQuery';
 import { useNavBarSpace } from '@/hooks/useNavBarSpace';
+import { useUndoneEntries } from '@/hooks/useUndoneEntries';
+import { isAiEntry } from '@/lib/aiEntries';
 import { queryTransactions } from '@/lib/db/queries';
 import { dayHeading, today } from '@/lib/format';
 import { monthNet } from '@/lib/ledger';
@@ -39,17 +41,29 @@ const FILTERS: { value: Filter; label: string; types?: TransactionType[] }[] = [
   { value: 'transfer', label: 'Transfers', types: ['transfer'] },
 ];
 
-type ListItem = { kind: 'day'; date: string } | { kind: 'entry'; tx: LocalTransaction };
+type ListItem =
+  { kind: 'day'; date: string } | { kind: 'entry'; tx: LocalTransaction; removed: boolean };
 
-function groupByDay(entries: readonly LocalTransaction[]): ListItem[] {
+/** Day headings and entries, newest first, with undone entries left in their place. */
+function groupByDay(
+  entries: readonly LocalTransaction[],
+  undone: readonly LocalTransaction[],
+): ListItem[] {
+  const removedIds = new Set(undone.map((tx) => tx.id));
+  const rows = [...entries.filter((tx) => !removedIds.has(tx.id)), ...undone];
+  if (undone.length) {
+    rows.sort(
+      (a, b) => b.occurredOn.localeCompare(a.occurredOn) || b.createdAt.localeCompare(a.createdAt),
+    );
+  }
   const out: ListItem[] = [];
   let last = '';
-  for (const tx of entries) {
+  for (const tx of rows) {
     if (tx.occurredOn !== last) {
       out.push({ kind: 'day', date: tx.occurredOn });
       last = tx.occurredOn;
     }
-    out.push({ kind: 'entry', tx });
+    out.push({ kind: 'entry', tx, removed: removedIds.has(tx.id) });
   }
   return out;
 }
@@ -102,6 +116,7 @@ export default function ActivityScreen() {
   const [refreshing, setRefreshing] = useState(false);
 
   const types = FILTERS.find((f) => f.value === filter)?.types;
+  const { undone, undo, putBack } = useUndoneEntries();
   const accounts = useLocalAccounts();
   const categories = useLocalCategories();
   const list = useLocalQuery((s) => queryTransactions(s.db, { types, q, limit: 500 }), [filter, q]);
@@ -124,7 +139,13 @@ export default function ActivityScreen() {
     () => new Map<string, Category>((categories.data ?? []).map((c) => [c.id, c])),
     [categories.data],
   );
-  const items = useMemo(() => groupByDay(list.data ?? []), [list.data]);
+  const items = useMemo(() => {
+    const shown = q ? [] : undone.filter((tx) => !types || types.includes(tx.type));
+    return groupByDay(list.data ?? [], shown);
+  }, [list.data, undone, q, types]);
+
+  const titleOf = (tx: LocalTransaction) =>
+    entryTitle(tx, tx.categoryId ? categoryMap.get(tx.categoryId) : undefined);
 
   const refresh = async () => {
     setRefreshing(true);
@@ -192,11 +213,22 @@ export default function ActivityScreen() {
         renderItem={({ item }) =>
           item.kind === 'day' ? (
             <Label className="pb-1 pt-3">{dayHeading(item.date, t)}</Label>
+          ) : item.removed ? (
+            <RemovedRow title={titleOf(item.tx)} onPutBack={() => putBack(item.tx)} />
           ) : (
             <TransactionRow
               tx={item.tx}
               accounts={accountMap}
               categories={categoryMap}
+              right={
+                isAiEntry(item.tx) ? (
+                  <SmallButton
+                    label="Undo"
+                    accessibilityLabel={`Undo ${titleOf(item.tx)}`}
+                    onPress={() => undo(item.tx)}
+                  />
+                ) : null
+              }
               onPress={() =>
                 router.push({ pathname: '/transaction/[id]', params: { id: item.tx.id } })
               }
