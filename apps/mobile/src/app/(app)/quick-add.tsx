@@ -1,5 +1,5 @@
 import type { TransactionType } from '@mm/types';
-import { addDays } from '@mm/finance-engine';
+import { addDays, frequentCategories } from '@mm/finance-engine';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { ScrollView, View } from 'react-native';
@@ -26,7 +26,6 @@ import {
   type EntryDraft,
 } from '@/lib/entryDraft';
 import { dayHeading, formatMoney, today, TYPE_LABEL } from '@/lib/format';
-import { frequentCategories } from '@/lib/ledger';
 import { addTransaction, getSyncRuntime, removeTransaction } from '@/lib/sync/runtime';
 import { showToast } from '@/lib/toast';
 

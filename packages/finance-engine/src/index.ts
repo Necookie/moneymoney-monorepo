@@ -8,3 +8,4 @@ export * from './goals.js';
 export * from './scenarios.js';
 export * from './affordability.js';
 export * from './alerts.js';
+export * from './monthly.js';

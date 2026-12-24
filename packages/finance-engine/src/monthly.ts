@@ -1,27 +1,15 @@
-import {
-  addMonthsClamped,
-  cashFlow,
-  diffDays,
-  endOfMonth,
-  spendingByCategory,
-  startOfMonth,
-} from '@mm/finance-engine';
-import type { LocalTransaction } from './sync/types';
+import type { TransactionType } from '@mm/types';
+import { cashFlow, spendingByCategory, type EngineTransaction } from './balances.js';
+import { addMonthsClamped, diffDays, endOfMonth, startOfMonth } from './dates.js';
 
 /**
- * Figures worked out on the phone from the local transactions, so they include changes that
- * haven't synced and work offline. All rules (transfers never count, refunds reduce spending)
- * come from the finance engine.
+ * Month-by-month figures for the Spending screens. All rules (transfers never count, refunds
+ * reduce spending) come from `cashFlow` and `spendingByCategory`.
  */
-
-type Entry = Pick<
-  LocalTransaction,
-  'id' | 'type' | 'amount' | 'accountId' | 'counterAccountId' | 'categoryId' | 'occurredOn'
->;
 
 /** Money in, money out (after refunds) and the difference in the month of `date`. */
 export function monthFlow(
-  entries: readonly Entry[],
+  entries: readonly EngineTransaction[],
   date: string,
 ): { income: number; spent: number; net: number } {
   const flow = cashFlow(entries, startOfMonth(date), endOfMonth(date));
@@ -36,7 +24,7 @@ export interface MonthSpending {
 
 /** Net spending for the last `count` months, oldest first, ending with the month of `date`. */
 export function spendingByMonth(
-  entries: readonly Entry[],
+  entries: readonly EngineTransaction[],
   date: string,
   count: number,
 ): MonthSpending[] {
@@ -58,7 +46,10 @@ export interface CategorySpending {
 }
 
 /** Spending per category in the month of `date`, biggest first. */
-export function monthCategories(entries: readonly Entry[], date: string): CategorySpending[] {
+export function monthCategories(
+  entries: readonly EngineTransaction[],
+  date: string,
+): CategorySpending[] {
   const totals = [...spendingByCategory(entries, startOfMonth(date), endOfMonth(date))].filter(
     ([, amount]) => amount !== 0,
   );
@@ -83,8 +74,8 @@ export function monthElapsedPercent(date: string): number {
 
 /** Categories used most since `since`, most used first. */
 export function frequentCategories(
-  entries: readonly Entry[],
-  type: LocalTransaction['type'],
+  entries: readonly EngineTransaction[],
+  type: TransactionType,
   since: string,
 ): string[] {
   const uses = new Map<string, number>();

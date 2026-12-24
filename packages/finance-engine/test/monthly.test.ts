@@ -5,12 +5,12 @@ import {
   monthElapsedPercent,
   monthFlow,
   spendingByMonth,
-} from '../src/lib/ledger';
-import type { LocalTransaction } from '../src/lib/sync/types';
+} from '../src/index.js';
+import type { TransactionType } from '@mm/types';
 
 let n = 0;
 function entry(
-  type: LocalTransaction['type'],
+  type: TransactionType,
   amount: number,
   occurredOn: string,
   categoryId: string | null = null,

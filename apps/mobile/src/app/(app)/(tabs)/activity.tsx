@@ -27,7 +27,7 @@ import { useUndoneEntries } from '@/hooks/useUndoneEntries';
 import { isAiEntry } from '@/lib/aiEntries';
 import { queryTransactions } from '@/lib/db/queries';
 import { dayHeading, formatMoney, today } from '@/lib/format';
-import { monthFlow } from '@/lib/ledger';
+import { monthFlow } from '@mm/finance-engine';
 import { dismissNotices, syncNow, useSyncStatus } from '@/lib/sync/runtime';
 import type { LocalTransaction } from '@/lib/sync/types';
 import { colors, fonts } from '@/lib/theme';

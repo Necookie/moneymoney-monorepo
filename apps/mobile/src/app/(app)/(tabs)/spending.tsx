@@ -25,7 +25,7 @@ import {
   spendingByMonth,
   type CategorySpending,
   type MonthSpending,
-} from '@/lib/ledger';
+} from '@mm/finance-engine';
 import { syncNow } from '@/lib/sync/runtime';
 
 const MONTHS_SHOWN = 6;
