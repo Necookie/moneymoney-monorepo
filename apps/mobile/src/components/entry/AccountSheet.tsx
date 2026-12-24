@@ -3,7 +3,7 @@ import { Pressable, View } from 'react-native';
 import { formatMoney } from '@/lib/format';
 import type { AccountWithLocal } from '@/lib/sync/balances';
 import { Icon } from '../Icon';
-import { NewAccountSheet } from '../NewAccountSheet';
+import { NewAccountForm } from '../NewAccountSheet';
 import { Button, Divider, Sheet, Text } from '../ui';
 
 /** "₱1,850.00", or "₱4,200.00 owed" on a credit card. */
@@ -31,51 +31,55 @@ export function AccountSheet({
 }) {
   const [adding, setAdding] = useState(false);
   const list = accounts.filter((a) => !a.archived || a.id === value);
+  const close = () => {
+    setAdding(false);
+    onClose();
+  };
+  const pick = (id: string) => {
+    onChange(id);
+    close();
+  };
   return (
-    <>
-      <Sheet visible={visible} onClose={onClose} title={title}>
-        <View>
-          {list.map((a, i) => {
-            const selected = a.id === value;
-            return (
-              <View key={a.id}>
-                {i > 0 ? <Divider /> : null}
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityState={{ selected }}
-                  onPress={() => {
-                    onChange(a.id);
-                    onClose();
-                  }}
-                  className="min-h-14 flex-row items-center gap-3 active:opacity-60"
-                >
-                  <View className="flex-1">
-                    <Text weight={selected ? 'semibold' : 'medium'} numberOfLines={1}>
-                      {a.name}
-                    </Text>
-                    <Text tabular className="text-xs text-muted">
-                      {balanceText(a)}
-                    </Text>
-                  </View>
-                  {selected ? <Icon name="check" size={20} strokeWidth={2} /> : null}
-                </Pressable>
-              </View>
-            );
-          })}
-          {list.length === 0 ? <Text className="py-2 text-muted">No accounts yet.</Text> : null}
-        </View>
-        <Button
-          label="Add account"
-          variant="secondary"
-          icon="plus"
-          onPress={() => {
-            // One modal at a time: iOS won't open a second one over the first.
-            onClose();
-            setAdding(true);
-          }}
-        />
-      </Sheet>
-      <NewAccountSheet visible={adding} onClose={() => setAdding(false)} onCreated={onChange} />
-    </>
+    <Sheet visible={visible} onClose={close} title={adding ? 'New account' : title}>
+      {adding ? (
+        <NewAccountForm onCreated={pick} />
+      ) : (
+        <>
+          <View>
+            {list.map((a, i) => {
+              const selected = a.id === value;
+              return (
+                <View key={a.id}>
+                  {i > 0 ? <Divider /> : null}
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityState={{ selected }}
+                    onPress={() => pick(a.id)}
+                    className="min-h-14 flex-row items-center gap-3 active:opacity-60"
+                  >
+                    <View className="flex-1">
+                      <Text weight={selected ? 'semibold' : 'medium'} numberOfLines={1}>
+                        {a.name}
+                      </Text>
+                      <Text tabular className="text-xs text-muted">
+                        {balanceText(a)}
+                      </Text>
+                    </View>
+                    {selected ? <Icon name="check" size={20} strokeWidth={2} /> : null}
+                  </Pressable>
+                </View>
+              );
+            })}
+            {list.length === 0 ? <Text className="py-2 text-muted">No accounts yet.</Text> : null}
+          </View>
+          <Button
+            label="Add account"
+            variant="secondary"
+            icon="plus"
+            onPress={() => setAdding(true)}
+          />
+        </>
+      )}
+    </Sheet>
   );
 }

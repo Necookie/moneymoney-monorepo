@@ -19,15 +19,8 @@ export const ACCOUNT_TYPE_LABEL = Object.fromEntries(
   TYPES.map((t) => [t.value, t.label]),
 ) as Record<AccountType, string>;
 
-export function NewAccountSheet({
-  visible,
-  onClose,
-  onCreated,
-}: {
-  visible: boolean;
-  onClose: () => void;
-  onCreated?: (id: string) => void;
-}) {
+/** The form on its own, for sheets that already show something else. */
+export function NewAccountForm({ onCreated }: { onCreated: (id: string) => void }) {
   const qc = useQueryClient();
   const [name, setName] = useState('');
   const [type, setType] = useState<AccountType>('bank');
@@ -49,16 +42,13 @@ export function NewAccountSheet({
       });
     },
     onSuccess: async (account) => {
-      setName('');
-      setOpening('');
-      onClose();
       await syncNow({ force: true }).catch(() => undefined);
       await qc.invalidateQueries();
-      onCreated?.(account.id);
+      onCreated(account.id);
     },
   });
   return (
-    <Sheet visible={visible} onClose={onClose} title="New account">
+    <>
       <Field
         label="Name"
         value={name}
@@ -104,6 +94,14 @@ export function NewAccountSheet({
         onPress={() => create.mutate()}
       />
       <Text className="text-xs text-muted">Creating accounts needs a connection.</Text>
+    </>
+  );
+}
+
+export function NewAccountSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
+  return (
+    <Sheet visible={visible} onClose={onClose} title="New account">
+      <NewAccountForm onCreated={onClose} />
     </Sheet>
   );
 }
