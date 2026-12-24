@@ -1,6 +1,6 @@
 import type { Account, Category } from '@mm/api-client';
 import type { TransactionType } from '@mm/types';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { FlatList, RefreshControl, ScrollView, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -18,6 +18,7 @@ import {
   Label,
   MainNumber,
   SmallButton,
+  Text,
 } from '@/components/ui';
 import { useLocalAccounts, useLocalCategories } from '@/hooks/useLocalData';
 import { useLocalQuery } from '@/hooks/useLocalQuery';
@@ -110,6 +111,8 @@ function NoticesBanner() {
 export default function ActivityScreen() {
   const t = today();
   const navBarSpace = useNavBarSpace();
+  /** Set when opened from an account row. */
+  const { account: accountId } = useLocalSearchParams<{ account?: string }>();
   const [filter, setFilter] = useState<Filter>('all');
   const [searching, setSearching] = useState(false);
   const [q, setQ] = useState('');
@@ -140,9 +143,15 @@ export default function ActivityScreen() {
     [categories.data],
   );
   const items = useMemo(() => {
-    const shown = q ? [] : undone.filter((tx) => !types || types.includes(tx.type));
+    const shown = q
+      ? []
+      : undone.filter(
+          (tx) =>
+            (!types || types.includes(tx.type)) &&
+            (!accountId || tx.accountId === accountId || tx.counterAccountId === accountId),
+        );
     return groupByDay(list.data ?? [], shown);
-  }, [list.data, undone, q, types]);
+  }, [list.data, undone, q, types, accountId]);
 
   const titleOf = (tx: LocalTransaction) =>
     entryTitle(tx, tx.categoryId ? categoryMap.get(tx.categoryId) : undefined);
@@ -207,6 +216,18 @@ export default function ActivityScreen() {
                 />
               ))}
             </ScrollView>
+            {accountId ? (
+              <View className="flex-row items-center justify-between rounded-card bg-soft pl-4 pr-2.5">
+                <Text className="flex-1" numberOfLines={1}>
+                  Only {accountMap.get(accountId)?.name ?? 'one account'}
+                </Text>
+                <SmallButton
+                  label="Show all"
+                  onSoft
+                  onPress={() => router.setParams({ account: '' })}
+                />
+              </View>
+            ) : null}
             <NoticesBanner />
           </View>
         }
@@ -236,7 +257,7 @@ export default function ActivityScreen() {
           )
         }
         ListEmptyComponent={
-          list.loading ? undefined : q || filter !== 'all' ? (
+          list.loading ? undefined : q || accountId || filter !== 'all' ? (
             <EmptyState icon="search" title="No matches" body="Try another search or filter." />
           ) : (
             <EmptyState

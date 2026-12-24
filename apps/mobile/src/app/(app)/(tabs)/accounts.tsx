@@ -39,6 +39,7 @@ function AccountRow({ account }: { account: AccountWithLocal }) {
       title={account.name}
       subtitle={details.join(' · ')}
       right={formatMoney(account.balance)}
+      onPress={() => router.navigate({ pathname: '/activity', params: { account: account.id } })}
     />
   );
 }
