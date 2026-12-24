@@ -2,6 +2,10 @@
 
 **Brand:** `money money.` (lowercase wordmark with a trailing period) · **Tagline:** Know your money before you spend it.
 
+> **Mobile has moved to its own look** (black, white, one accent, Geist). See
+> [Mobile](#mobile) below. The tokens and components sections describe the web app, which hasn't
+> moved yet. The honesty rules apply to both.
+
 ## Philosophy
 
 Premium editorial fintech: minimal, precise, calm, highly readable, financially trustworthy. Think a
@@ -60,3 +64,48 @@ Typeface: **Inter** (OFL, free to bundle) with `font-variant-numeric: tabular-nu
 Rune Icons (Apache-2.0, bundled locally, never hotlinked): `runeicons-react` (web) and
 `runeicons-react-native` (mobile, uses react-native-svg). Outline style, 24px grid, ~1.5–2px stroke.
 Wrap them in a single local `Icon` component so the icon set can be swapped in one place.
+
+## Mobile
+
+Source of truth: `apps/mobile/src/lib/theme.ts`, mirrored in `apps/mobile/tailwind.config.js`.
+
+### Colour
+
+| Colour | Value | Use |
+|---|---|---|
+| Black | `#000000` | Text, the balance card, anything selected |
+| White | `#FFFFFF` | Every background |
+| Chartreuse | `#E4F222` | The one accent: the Add button, the main button of a screen, card art |
+| Dark gray | `#595959` | Labels and details |
+| Mid gray | `#949494` | Outlines and placeholders |
+| Light gray | `#D9D9D9` | Dividers, past months, progress tracks |
+| Soft gray | `#F2F2F2` | Panels, round icon holders, secondary buttons |
+| Red | `#B42318` | The final delete button; money that is overdue, over budget or below zero; refused changes |
+
+Income is told apart by its "+" and heavier weight, not by green. Transfers are gray and unsigned.
+
+### Type
+
+**Geist** (OFL, bundled) in 400, 500 and 600, with tabular figures on money. Body text is 14px, details
+12px, screen titles 22px. Each screen has at most one main number (28px, centavos smaller and gray).
+
+### Structure
+
+- Header: title on the left, at most one 40px round button on the right. Screens opened over another
+  one close with an X in that same place.
+- Floating navigation bar: Home, Transactions, Add, Spending, Accounts. Main screens pad their end with
+  `useNavBarSpace()` so the last row scrolls clear of it.
+- Everything else is in the menu, opened from Home.
+- One scrolling area per screen. Choices open in a bottom sheet.
+- Tap areas are at least 44px, even where the visible pill is 30px.
+
+### Logo
+
+Dot-matrix "mm." (`Logo`, geometry in `src/lib/dotLogo.ts`), or "m." in square places. Not below 15px
+tall: the dots run together, so the notification icon is a solid "m". After changing the mark, update and
+run `apps/mobile/scripts/generate-brand-assets.mjs`.
+
+### Entries added by AI
+
+An entry tagged `ai` shows an "AI" label and an Undo button. Whatever creates entries on the user's behalf
+must add that tag; without it the entry looks like one the user typed.
