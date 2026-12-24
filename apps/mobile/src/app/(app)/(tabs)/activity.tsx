@@ -1,4 +1,5 @@
 import type { Account, Category } from '@mm/api-client';
+import type { TransactionType } from '@mm/types';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { FlatList, RefreshControl, ScrollView, TextInput, View } from 'react-native';
@@ -12,31 +13,34 @@ import { Banner, Button, Chip, Divider, EmptyState, SmallButton, Text } from '@/
 import { useLocalAccounts, useLocalCategories } from '@/hooks/useLocalData';
 import { useNavBarSpace } from '@/hooks/useNavBarSpace';
 import { useLocalQuery } from '@/hooks/useLocalQuery';
-import { queryTransactions, type TypeFilter } from '@/lib/db/queries';
+import { queryTransactions } from '@/lib/db/queries';
 import { relativeDay, today } from '@/lib/format';
 import { dismissNotices, syncNow, useSyncStatus } from '@/lib/sync/runtime';
 import type { LocalTransaction } from '@/lib/sync/types';
 import { colors, fonts } from '@/lib/theme';
 
-const FILTERS: { value: TypeFilter; label: string }[] = [
+type Filter = 'all' | 'expense' | 'income' | 'transfer';
+
+const FILTERS: { value: Filter; label: string; types?: TransactionType[] }[] = [
   { value: 'all', label: 'All' },
-  { value: 'expense', label: 'Expenses' },
-  { value: 'income', label: 'Income' },
-  { value: 'transfer', label: 'Transfers' },
-  { value: 'refund', label: 'Refunds' },
+  // Refunds give back spending, so they belong with it.
+  { value: 'expense', label: 'Expenses', types: ['expense', 'refund'] },
+  { value: 'income', label: 'Income', types: ['income'] },
+  { value: 'transfer', label: 'Transfers', types: ['transfer'] },
 ];
 
 type ListItem = { kind: 'header'; date: string } | { kind: 'tx'; tx: LocalTransaction };
 
 export default function ActivityScreen() {
-  const [type, setType] = useState<TypeFilter>('all');
+  const [filter, setFilter] = useState<Filter>('all');
+  const types = FILTERS.find((f) => f.value === filter)?.types;
   const [q, setQ] = useState('');
   const [refreshing, setRefreshing] = useState(false);
   const status = useSyncStatus();
   const navBarSpace = useNavBarSpace();
   const accounts = useLocalAccounts();
   const categories = useLocalCategories();
-  const list = useLocalQuery((s) => queryTransactions(s.db, { type, q, limit: 500 }), [type, q]);
+  const list = useLocalQuery((s) => queryTransactions(s.db, { types, q, limit: 500 }), [filter, q]);
 
   const accountMap = useMemo(
     () => new Map<string, Account>((accounts.data?.accounts ?? []).map((a) => [a.id, a])),
@@ -108,8 +112,8 @@ export default function ActivityScreen() {
             <Chip
               key={f.value}
               label={f.label}
-              selected={type === f.value}
-              onPress={() => setType(f.value)}
+              selected={filter === f.value}
+              onPress={() => setFilter(f.value)}
             />
           ))}
         </ScrollView>
@@ -166,7 +170,7 @@ export default function ActivityScreen() {
           )
         }
         ListEmptyComponent={
-          list.loading ? undefined : q || type !== 'all' ? (
+          list.loading ? undefined : q || filter !== 'all' ? (
             <EmptyState icon="search" title="No matches" body="Try another search or filter." />
           ) : (
             <EmptyState

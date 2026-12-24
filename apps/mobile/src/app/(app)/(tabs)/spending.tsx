@@ -136,7 +136,7 @@ function CategoryRow({
           {formatMoney(spending.amount)}
         </Text>
         <Text tabular className="text-xs text-muted">
-          {spending.percent}%
+          {spending.percent === 0 && spending.amount > 0 ? '<1' : spending.percent}%
         </Text>
       </View>
     </View>

@@ -3,24 +3,29 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 import type { LocalTransaction } from '../sync/types';
 import { rowToTransaction } from './sqliteStorage';
 
-export type TypeFilter = TransactionType | 'all';
-
 export interface TransactionFilter {
-  type?: TypeFilter;
+  /** Only these types; all when omitted. */
+  types?: readonly TransactionType[];
+  /** Entries that touch this account, including transfers into it. */
+  accountId?: string;
   q?: string;
   limit?: number;
 }
 
-/** Visible (not locally deleted) transactions, newest first, with search & type filter. */
+/** Visible (not locally deleted) transactions, newest first, with search, type and account filters. */
 export async function queryTransactions(
   db: SQLiteDatabase,
   filter: TransactionFilter = {},
 ): Promise<LocalTransaction[]> {
   const where = ['t.deleted_at IS NULL'];
   const params: (string | number)[] = [];
-  if (filter.type && filter.type !== 'all') {
-    where.push('t.type = ?');
-    params.push(filter.type);
+  if (filter.types) {
+    where.push(`t.type IN (${filter.types.map(() => '?').join(', ')})`);
+    params.push(...filter.types);
+  }
+  if (filter.accountId) {
+    where.push('(t.account_id = ? OR t.counter_account_id = ?)');
+    params.push(filter.accountId, filter.accountId);
   }
   const q = filter.q?.trim();
   if (q) {
