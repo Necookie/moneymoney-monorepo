@@ -248,79 +248,83 @@ export function SmallButton({
   );
 }
 
+/** 40px round button inside a 44px tap area. `plain` drops the gray circle. */
 export function IconButton({
   icon,
   label,
   onPress,
   className,
   color,
+  plain,
 }: {
   icon: IconName;
   label: string;
   onPress?: () => void;
   className?: string;
   color?: string;
+  plain?: boolean;
 }) {
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
-      hitSlop={6}
+      hitSlop={4}
       onPress={onPress}
-      className={`h-11 w-11 items-center justify-center rounded-full active:bg-hover ${className ?? ''}`}
+      className={`h-11 w-11 items-center justify-center active:opacity-60 ${className ?? ''}`}
     >
-      <Icon name={icon} color={color} />
+      <View
+        className={`h-10 w-10 items-center justify-center rounded-full ${plain ? '' : 'bg-soft'}`}
+      >
+        <Icon name={icon} size={20} color={color} />
+      </View>
     </Pressable>
   );
 }
 
+/** Round gray holder for the icon at the start of a row. */
+export function RoundIcon({
+  name,
+  size = 36,
+  onSoft,
+}: {
+  name: IconName;
+  size?: 36 | 48;
+  onSoft?: boolean;
+}) {
+  return (
+    <View
+      className={`items-center justify-center rounded-full ${onSoft ? 'bg-card' : 'bg-soft'}`}
+      style={{ width: size, height: size }}
+    >
+      <Icon name={name} size={size === 48 ? 20 : 18} />
+    </View>
+  );
+}
+
+/**
+ * Choice pill (32px in a 44px tap area), or a small status tag when it has no `onPress`.
+ * Status is always spelled out in the label; only `negative` adds colour.
+ */
 export function Chip({
   label,
   selected,
   onPress,
-  count,
   tone,
 }: {
   label: string;
   selected?: boolean;
   onPress?: () => void;
-  count?: number;
   tone?: 'positive' | 'warning' | 'negative' | 'muted';
 }) {
-  const toneBox =
-    tone === 'positive'
-      ? 'bg-positive-soft border-positive-soft'
-      : tone === 'warning'
-        ? 'bg-warning-soft border-warning-soft'
-        : tone === 'negative'
-          ? 'bg-negative-soft border-negative-soft'
-          : null;
-  const toneText =
-    tone === 'positive'
-      ? 'text-positive'
-      : tone === 'warning'
-        ? 'text-warning'
-        : tone === 'negative'
-          ? 'text-negative'
-          : 'text-muted';
-  const box = selected ? 'bg-ink border-ink' : (toneBox ?? 'bg-card border-border');
-  const text = selected ? 'text-card' : tone ? toneText : 'text-ink';
-  const content = (
-    <>
-      <Text weight="medium" className={`text-sm ${text}`}>
-        {label}
-      </Text>
-      {count !== undefined ? (
-        <Text tabular className={`text-sm ${selected ? 'text-accent' : 'text-muted'}`}>
-          {count}
-        </Text>
-      ) : null}
-    </>
-  );
   if (!onPress) {
     return (
-      <View className={`flex-row items-center gap-1.5 rounded-full border px-2.5 py-1 ${box}`}>
-        {content}
+      <View className="rounded-full bg-soft px-2.5 py-1">
+        <Text
+          weight="medium"
+          className={`text-xs ${tone === 'negative' ? 'text-negative' : tone === 'muted' ? 'text-muted' : 'text-ink'}`}
+        >
+          {label}
+        </Text>
       </View>
     );
   }
@@ -329,13 +333,23 @@ export function Chip({
       accessibilityRole="button"
       accessibilityState={{ selected: !!selected }}
       onPress={onPress}
-      className={`min-h-11 flex-row items-center gap-1.5 rounded-full border px-4 ${box} active:opacity-80`}
+      className="h-11 justify-center active:opacity-60"
     >
-      {content}
+      <View
+        className={`h-8 justify-center rounded-full border px-3.5 ${selected ? 'border-ink bg-ink' : 'border-border-strong bg-card'}`}
+      >
+        <Text
+          weight={selected ? 'semibold' : 'regular'}
+          className={`text-xs ${selected ? 'text-card' : 'text-ink'}`}
+        >
+          {label}
+        </Text>
+      </View>
     </Pressable>
   );
 }
 
+/** Two to four choices on a gray track; the chosen one is a solid black pill. */
 export function Segmented<T extends string>({
   options,
   value,
@@ -346,7 +360,7 @@ export function Segmented<T extends string>({
   onChange: (v: T) => void;
 }) {
   return (
-    <View className="flex-row rounded-input border border-border bg-card p-1">
+    <View className="h-11 flex-row rounded-full bg-soft px-0.5">
       {options.map((o) => {
         const active = o.value === value;
         return (
@@ -358,11 +372,19 @@ export function Segmented<T extends string>({
               Haptics.selectionAsync().catch(() => undefined);
               onChange(o.value);
             }}
-            className={`h-11 flex-1 items-center justify-center rounded-button ${active ? 'bg-ink' : ''}`}
+            className="h-11 flex-1 py-[3px]"
           >
-            <Text weight="medium" className={`text-sm ${active ? 'text-card' : 'text-ink'}`}>
-              {o.label}
-            </Text>
+            <View
+              className={`flex-1 items-center justify-center rounded-full ${active ? 'bg-ink' : ''}`}
+            >
+              <Text
+                weight={active ? 'semibold' : 'regular'}
+                numberOfLines={1}
+                className={`text-sm ${active ? 'text-card' : 'text-ink'}`}
+              >
+                {o.label}
+              </Text>
+            </View>
           </Pressable>
         );
       })}

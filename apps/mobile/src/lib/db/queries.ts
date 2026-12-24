@@ -43,25 +43,6 @@ export async function queryTransactions(
   return rows.map(rowToTransaction);
 }
 
-export async function countByType(db: SQLiteDatabase): Promise<Record<TypeFilter, number>> {
-  const rows = await db.getAllAsync<{ type: TransactionType; n: number }>(
-    'SELECT type, COUNT(*) AS n FROM transactions WHERE deleted_at IS NULL GROUP BY type',
-  );
-  const out: Record<TypeFilter, number> = {
-    all: 0,
-    expense: 0,
-    income: 0,
-    transfer: 0,
-    refund: 0,
-    adjustment: 0,
-  };
-  for (const r of rows) {
-    out[r.type] = r.n;
-    out.all += r.n;
-  }
-  return out;
-}
-
 export async function syncCounts(db: SQLiteDatabase): Promise<{ pending: number; failed: number }> {
   const r = await db.getFirstAsync<{ pending: number; failed: number }>(
     `SELECT

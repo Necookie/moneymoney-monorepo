@@ -10,7 +10,7 @@ import { TransactionRow } from '@/components/TransactionRow';
 import { Banner, Button, Chip, Divider, EmptyState, Row, SmallButton, Text } from '@/components/ui';
 import { useLocalAccounts, useLocalCategories } from '@/hooks/useLocalData';
 import { useLocalQuery } from '@/hooks/useLocalQuery';
-import { countByType, queryTransactions, type TypeFilter } from '@/lib/db/queries';
+import { queryTransactions, type TypeFilter } from '@/lib/db/queries';
 import { relativeDay, today } from '@/lib/format';
 import { dismissNotices, syncNow, useSyncStatus } from '@/lib/sync/runtime';
 import type { LocalTransaction } from '@/lib/sync/types';
@@ -34,7 +34,6 @@ export default function ActivityScreen() {
   const accounts = useLocalAccounts();
   const categories = useLocalCategories();
   const list = useLocalQuery((s) => queryTransactions(s.db, { type, q, limit: 500 }), [type, q]);
-  const counts = useLocalQuery((s) => countByType(s.db), []);
 
   const accountMap = useMemo(
     () => new Map<string, Account>((accounts.data?.accounts ?? []).map((a) => [a.id, a])),
@@ -110,7 +109,6 @@ export default function ActivityScreen() {
             <Chip
               key={f.value}
               label={f.label}
-              count={counts.data?.[f.value]}
               selected={type === f.value}
               onPress={() => setType(f.value)}
             />
