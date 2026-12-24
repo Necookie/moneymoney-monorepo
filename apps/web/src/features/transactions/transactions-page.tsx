@@ -160,7 +160,7 @@ export function TransactionsPage() {
                 type="search"
                 aria-label="Search description and notes"
                 placeholder="Search"
-                className="rounded-full pl-10"
+                className="!rounded-full pl-10"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
               />

@@ -1,13 +1,15 @@
 import type { ForecastResultDto } from '@mm/api-client';
 import type { ForecastMode } from '@mm/types';
 import { formatDate, formatMoney } from '@mm/finance-engine';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useLocation } from 'react-router';
 import { CashFlowChart } from '@/components/charts/cash-flow-chart';
 import { Icon } from '@/components/icons/icon';
-import { Figure, Money } from '@/components/money';
+import { Money } from '@/components/money';
 import { FeatureDisabledState } from '@/components/feature-disabled-state';
-import { ErrorState, PageHeader } from '@/components/states';
-import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { ErrorState, MainNumber, PageHeader } from '@/components/states';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, Panel } from '@/components/ui/card';
 import { Badge, Segmented, Skeleton, Switch } from '@/components/ui/misc';
 import { useFeatures, useMe } from '@/lib/queries';
 import { cn } from '@/lib/utils';
@@ -57,6 +59,13 @@ function ForecastContent({ showAffordability }: { showAffordability: boolean }) 
     historyDays: 30,
     includeBudgetedSpending: includeBudgets,
   });
+  // "Afford it?" on Home links here with #afford. Wait for the figures above it, or it would move.
+  const { hash } = useLocation();
+  const affordRef = useRef<HTMLDivElement>(null);
+  const ready = !!forecast;
+  useEffect(() => {
+    if (hash === '#afford' && ready) affordRef.current?.scrollIntoView();
+  }, [hash, ready]);
   const safetyBuffer = forecast?.safetyBuffer ?? me.data?.settings.safetyBuffer ?? 0;
 
   return (
@@ -126,80 +135,67 @@ function ForecastContent({ showAffordability }: { showAffordability: boolean }) 
         </div>
       )}
 
-      {showAffordability ? <AffordabilityCard /> : null}
+      {showAffordability ? (
+        <div ref={affordRef} className="scroll-mt-4">
+          <AffordabilityCard />
+        </div>
+      ) : null}
       <ScenarioCard horizonDays={horizonDays} mode={mode} />
     </div>
   );
 }
 
 function KeyFigures({ f }: { f: ForecastResultDto }) {
-  return (
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      <Card className="p-5">
-        <Figure
-          label={`Ending · ${formatDate(f.endDate, false)}`}
-          value={f.endingBalance}
-          size="md"
-          hint="Projection"
-        />
-      </Card>
-      <Card className="p-5">
-        <Figure
-          label="Lowest balance"
-          value={f.lowest.balance}
-          size="md"
-          hint={`On ${formatDate(f.lowest.date)}`}
-        />
-      </Card>
-      <Card className="p-5">
-        {f.monthEnd ? (
-          <Figure
-            label="This month-end"
-            value={f.monthEnd.balance}
-            size="md"
-            hint={formatDate(f.monthEnd.date)}
-          />
-        ) : (
-          <Figure
-            label="Safe to spend"
-            value={f.safeToSpend}
-            size="md"
-            hint="Lowest balance minus buffer"
-          />
-        )}
-      </Card>
-      <Card className="flex flex-col gap-2 p-5">
-        <div className="section-label">Risk dates</div>
-        {f.firstShortfallDate ? (
-          <p className="flex items-center gap-1.5 text-sm text-negative">
-            <Icon name="alertCircle" size={16} />
-            Below zero on {formatDate(f.firstShortfallDate)}
-          </p>
-        ) : (
-          <p className="flex items-center gap-1.5 text-sm">
-            <Icon name="checkCircle" size={16} />
-            Never below zero
-          </p>
-        )}
-        {f.firstBelowBufferDate ? (
-          <p className="flex items-center gap-1.5 text-sm text-warning">
-            <Icon name="warning" size={16} />
-            Below buffer on {formatDate(f.firstBelowBufferDate)}
-          </p>
-        ) : (
-          <p className="flex items-center gap-1.5 text-sm">
-            <Icon name="checkCircle" size={16} />
-            Stays above the {formatMoney(f.safetyBuffer)} buffer
-          </p>
-        )}
-        {f.excludedInflow.count > 0 ? (
-          <p className="text-[12px] text-muted">
-            {f.excludedInflow.count} uncertain income ({formatMoney(f.excludedInflow.amount)})
-            excluded
-          </p>
-        ) : null}
-      </Card>
+  const stat = (label: string, value: number, hint: string) => (
+    <div>
+      <dt className="text-[12px] leading-4 text-muted">{label}</dt>
+      <dd>
+        <span className={cn('tabular font-semibold', value < 0 && 'text-negative')}>
+          {formatMoney(value)}
+        </span>
+        <span className="block text-[12px] leading-4 text-muted">{hint}</span>
+      </dd>
     </div>
+  );
+  return (
+    <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:items-center">
+      <MainNumber
+        label={`Projected on ${formatDate(f.endDate, false)}`}
+        value={f.endingBalance}
+        caption="Not actual money yet"
+      />
+      <Panel className="grid gap-4 px-4 py-3 sm:grid-cols-2">
+        <dl className="flex gap-6 *:flex-1">
+          {stat('Lowest', f.lowest.balance, `On ${formatDate(f.lowest.date, false)}`)}
+          {f.monthEnd
+            ? stat('Month end', f.monthEnd.balance, formatDate(f.monthEnd.date, false))
+            : stat('Safe to spend', f.safeToSpend, 'Lowest minus buffer')}
+        </dl>
+        <ul className="flex flex-col gap-1">
+          <RiskLine date={f.firstShortfallDate} bad="Below zero on" good="Never below zero" />
+          <RiskLine
+            date={f.firstBelowBufferDate}
+            bad="Below your buffer on"
+            good={`Stays above the ${formatMoney(f.safetyBuffer, { compactZeroCents: true })} buffer`}
+          />
+          {f.excludedInflow.count > 0 ? (
+            <li className="text-[12px] leading-4 text-muted">
+              {formatMoney(f.excludedInflow.amount, { compactZeroCents: true })} of uncertain income
+              left out
+            </li>
+          ) : null}
+        </ul>
+      </Panel>
+    </div>
+  );
+}
+
+function RiskLine({ date, bad, good }: { date: string | null; bad: string; good: string }) {
+  return (
+    <li className={cn('flex items-center gap-1.5', date && 'text-negative')}>
+      <Icon name={date ? 'alertCircle' : 'checkCircle'} size={16} />
+      {date ? `${bad} ${formatDate(date)}` : good}
+    </li>
   );
 }
 
@@ -238,9 +234,14 @@ function Assumptions({ f }: { f: ForecastResultDto }) {
   );
 }
 
+/** Rows added at a time, so the table never needs its own scroll bar. */
+const DAYS_SHOWN = 8;
+
 function DayByDay({ f }: { f: ForecastResultDto }) {
   const [showAll, setShowAll] = useState(false);
-  const days = showAll ? f.points : f.points.filter((p) => p.items.length > 0);
+  const [shown, setShown] = useState(DAYS_SHOWN);
+  const matching = showAll ? f.points : f.points.filter((p) => p.items.length > 0);
+  const days = matching.slice(0, shown);
   return (
     <Card className="flex flex-col">
       <CardHeader
@@ -257,9 +258,9 @@ function DayByDay({ f }: { f: ForecastResultDto }) {
         {days.length === 0 ? (
           <p className="text-sm text-muted">No scheduled items in this horizon.</p>
         ) : (
-          <div className="max-h-[440px] overflow-auto rounded-input border">
+          <div className="overflow-x-auto">
             <table className="w-full text-[13px]">
-              <thead className="sticky top-0 bg-card text-left">
+              <thead className="border-b text-left">
                 <tr>
                   <th className="px-3 py-2 font-medium text-muted">Date</th>
                   <th className="px-3 py-2 font-medium text-muted">Items</th>
@@ -330,6 +331,11 @@ function DayByDay({ f }: { f: ForecastResultDto }) {
             </table>
           </div>
         )}
+        {matching.length > shown ? (
+          <Button size="sm" className="mt-3" onClick={() => setShown((n) => n + 30)}>
+            Show more days
+          </Button>
+        ) : null}
       </CardContent>
     </Card>
   );

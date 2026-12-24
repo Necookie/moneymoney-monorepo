@@ -1,6 +1,5 @@
 import { formatMoney, formatMoneyCompact } from '@mm/finance-engine';
 import type { Confidence } from '@mm/types';
-import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 import { CONFIDENCE_LABEL } from '@/lib/format';
 import { Badge, type BadgeTone } from './ui/misc';
@@ -37,38 +36,6 @@ export function Money({
     <span className={cn('tabular whitespace-nowrap', color, className)}>
       {compact ? formatMoneyCompact(value) : formatMoney(value, { signed })}
     </span>
-  );
-}
-
-/** Big figure with a section label, used across overview cards. */
-export function Figure({
-  label,
-  value,
-  tone = 'auto',
-  size = 'lg',
-  hint,
-  className,
-}: {
-  label: string;
-  value: number;
-  tone?: Tone;
-  size?: 'md' | 'lg' | 'xl';
-  hint?: ReactNode;
-  className?: string;
-}) {
-  const sizeClass = {
-    md: 'text-[18px] leading-6',
-    lg: 'text-[22px] leading-7',
-    xl: 'text-[28px] leading-9',
-  }[size];
-  return (
-    <div className={cn('min-w-0', className)}>
-      <div className="text-[12px] leading-4 text-muted">{label}</div>
-      <div className={cn('mt-1 font-semibold tracking-tight', sizeClass)}>
-        <Money value={value} tone={tone} />
-      </div>
-      {hint ? <div className="mt-1 text-[12px] leading-4 text-muted">{hint}</div> : null}
-    </div>
   );
 }
 

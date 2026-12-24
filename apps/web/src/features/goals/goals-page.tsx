@@ -223,9 +223,11 @@ function GoalCard({
     <Card className={cn('flex flex-col p-5', g.archived && 'opacity-60')}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="truncate text-[17px] font-semibold">{g.name}</p>
+          <p className="truncate text-[14px] font-semibold">{g.name}</p>
           <div className="mt-1 flex flex-wrap items-center gap-1.5">
-            <Badge tone="neutral">{GOAL_KIND_LABEL[g.kind]}</Badge>
+            {isEmergencyFund && g.kind === 'emergency' ? null : (
+              <Badge tone="neutral">{GOAL_KIND_LABEL[g.kind]}</Badge>
+            )}
             {isEmergencyFund ? <Badge tone="info">Emergency fund</Badge> : null}
             {p.complete ? (
               <Badge tone="positive">Complete</Badge>

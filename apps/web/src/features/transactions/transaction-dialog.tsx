@@ -451,7 +451,7 @@ function TransactionFormBody({
             <Button
               variant="link"
               size="sm"
-              className="self-start"
+              className="self-start px-0"
               onClick={() => setShowMore(true)}
             >
               Tags, notes, refund or adjustment

@@ -34,6 +34,19 @@ export const MAIN_NAV: readonly NavItem[] = [
   },
 ];
 
+/** Settings: last in the phone menu, at the bottom of the sidebar. */
+export const APP_NAV: NavSection = {
+  title: 'App',
+  items: [
+    {
+      href: '/settings',
+      label: 'Settings',
+      description: 'Features, data and account',
+      icon: 'settings',
+    },
+  ],
+};
+
 export const MENU_NAV: readonly NavSection[] = [
   {
     title: 'Look ahead',
@@ -80,17 +93,7 @@ export const MENU_NAV: readonly NavSection[] = [
       },
     ],
   },
-  {
-    title: 'App',
-    items: [
-      {
-        href: '/settings',
-        label: 'Settings',
-        description: 'Features, data and account',
-        icon: 'settings',
-      },
-    ],
-  },
+  APP_NAV,
 ];
 
 export function visibleItems(

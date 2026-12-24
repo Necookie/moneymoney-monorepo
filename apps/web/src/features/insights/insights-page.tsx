@@ -1,18 +1,9 @@
 import type { Alert, Budget, Dashboard } from '@mm/api-client';
 import type { AlertSeverity } from '@mm/types';
-import { basisPoints, formatDate, formatMoney, formatMoneyCompact } from '@mm/finance-engine';
+import { basisPoints, formatDate } from '@mm/finance-engine';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import {
-  Bar,
-  BarChart,
-  Line,
-  LineChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts';
+import { Line, LineChart, ResponsiveContainer, YAxis } from 'recharts';
 import { toast } from 'sonner';
 import { Icon, type IconName } from '@/components/icons/icon';
 import { Money } from '@/components/money';
@@ -78,10 +69,7 @@ function InsightsContent() {
       ) : (
         <>
           <InsightCards d={dashboard.data} />
-          <div className="grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-            <SpendingByCategory d={dashboard.data} />
-            <HealthFactors d={dashboard.data} />
-          </div>
+          <HealthFactors d={dashboard.data} />
         </>
       )}
     </div>
@@ -160,8 +148,8 @@ function AlertsSection() {
                     a.severity === 'critical'
                       ? 'text-negative'
                       : a.severity === 'warning'
-                        ? 'text-warning'
-                        : 'text-info',
+                        ? 'text-ink'
+                        : 'text-ink',
                   )}
                 />
                 <div className="min-w-0 flex-1">
@@ -187,7 +175,7 @@ function AlertsSection() {
                 </div>
                 {view === 'active' ? (
                   <Button
-                    variant="secondary"
+                    variant="on-soft"
                     size="sm"
                     disabled={dismiss.isPending && dismiss.variables === a.id}
                     onClick={() => dismiss.mutate(a.id)}
@@ -318,106 +306,12 @@ function Sparkline({ values }: { values: number[] }) {
   );
 }
 
-function SpendingByCategory({ d }: { d: Dashboard }) {
-  const { categoryName, isLoading } = useLookups();
-  const rows = [...d.spendingByCategory]
-    .filter((c) => c.amount > 0)
-    .sort((a, b) => b.amount - a.amount)
-    .map((c) => ({
-      key: c.categoryId ?? 'none',
-      name: categoryName(c.categoryId),
-      amount: c.amount,
-    }));
-  const total = rows.reduce((s, r) => s + r.amount, 0);
-  const top = rows.slice(0, 8);
-  const rest = rows.slice(8).reduce((s, r) => s + r.amount, 0);
-  if (rest > 0) top.push({ key: 'other', name: 'Other', amount: rest });
-
-  return (
-    <Card>
-      <CardHeader
-        title="Spending by category"
-        description={`This month · ${formatMoney(total)} net of refunds · transfers excluded`}
-      />
-      <CardContent>
-        {isLoading ? (
-          <Skeleton className="h-48 w-full rounded-lg" />
-        ) : top.length === 0 ? (
-          <EmptyState icon="chartBar" title="No spending recorded this month" />
-        ) : (
-          <>
-            <div style={{ height: Math.max(160, top.length * 40) }}>
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart
-                  data={top}
-                  layout="vertical"
-                  margin={{ top: 0, right: 72, bottom: 0, left: 0 }}
-                >
-                  <XAxis type="number" hide />
-                  <YAxis
-                    type="category"
-                    dataKey="name"
-                    width={120}
-                    tickLine={false}
-                    axisLine={false}
-                    tick={{ fill: 'var(--mm-ink-soft)', fontSize: 12 }}
-                  />
-                  <Tooltip
-                    cursor={{ fill: 'var(--mm-hover)' }}
-                    content={({ active, payload }) => {
-                      const row = payload?.[0]?.payload as
-                        { name: string; amount: number } | undefined;
-                      if (!active || !row) return null;
-                      return (
-                        <div className="rounded-input border bg-card px-3 py-2 text-[12px] shadow-popover">
-                          <p className="font-medium">{row.name}</p>
-                          <p className="tabular text-ink-soft">
-                            {formatMoney(row.amount)} · {formatBps(basisPoints(row.amount, total))}
-                          </p>
-                        </div>
-                      );
-                    }}
-                  />
-                  <Bar
-                    dataKey="amount"
-                    fill="var(--mm-ink)"
-                    radius={[0, 4, 4, 0]}
-                    barSize={18}
-                    isAnimationActive={false}
-                    label={{
-                      position: 'right',
-                      fill: 'var(--mm-ink-soft)',
-                      fontSize: 12,
-                      formatter: (v: unknown) => formatMoneyCompact(Number(v)),
-                    }}
-                  />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-            <table className="sr-only">
-              <caption>Spending by category this month</caption>
-              <tbody>
-                {top.map((r) => (
-                  <tr key={r.key}>
-                    <th scope="row">{r.name}</th>
-                    <td>{formatMoney(r.amount)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </>
-        )}
-      </CardContent>
-    </Card>
-  );
-}
-
 function HealthFactors({ d }: { d: Dashboard }) {
   return (
     <Card>
       <CardHeader title="Health factors" description={`Score ${d.health.score} / 100`} />
       <CardContent>
-        <ul className="flex flex-col gap-3">
+        <ul className="grid gap-3 sm:grid-cols-2">
           {d.health.factors.map((f) => (
             <li key={f.label} className="flex items-start gap-2.5 text-[14px]">
               <Icon

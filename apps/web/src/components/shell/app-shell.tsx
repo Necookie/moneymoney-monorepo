@@ -15,7 +15,7 @@ import { isApiError, isPrivateInstanceError, useApi } from '@/lib/api';
 import { useMe } from '@/lib/queries';
 import { cn } from '@/lib/utils';
 import { MenuContext } from './menu-context';
-import { isActive, MAIN_NAV, MENU_NAV, visibleItems, type NavItem } from './nav';
+import { APP_NAV, isActive, MAIN_NAV, MENU_NAV, visibleItems, type NavItem } from './nav';
 
 export function AppShell({ children }: { children: ReactNode }) {
   const me = useMe();
@@ -105,7 +105,7 @@ function Sidebar({ onAdd }: { onAdd: () => void }) {
           to={item.href}
           aria-current={active ? 'page' : undefined}
           className={cn(
-            'flex h-10 items-center gap-3 rounded-full px-3.5 transition-colors',
+            'flex h-9 items-center gap-3 rounded-full px-3.5 transition-colors',
             active ? 'bg-soft font-semibold text-ink' : 'text-muted hover:text-ink',
           )}
         >
@@ -129,21 +129,22 @@ function Sidebar({ onAdd }: { onAdd: () => void }) {
       </Button>
       <nav className="mt-5 flex-1 overflow-y-auto">
         <ul className="flex flex-col gap-0.5">{visibleItems(MAIN_NAV, features).map(link)}</ul>
-        {MENU_NAV.map((section) => {
+        {MENU_NAV.filter((s) => s !== APP_NAV).map((section) => {
           const items = visibleItems(section.items, features);
           return items.length ? (
-            <div key={section.title} className="mt-5">
+            <div key={section.title} className="mt-4">
               <p className="section-label px-3.5 pb-1.5">{section.title}</p>
               <ul className="flex flex-col gap-0.5">{items.map(link)}</ul>
             </div>
           ) : null;
         })}
       </nav>
-      <div className="flex items-center gap-3 pt-3 pl-3.5">
+      <ul className="mt-3 flex flex-col gap-0.5">{APP_NAV.items.map(link)}</ul>
+      <div className="mt-2 flex h-9 items-center gap-2 pl-3">
         <UserButton />
         <InstallAndroidDialog
           trigger={
-            <Button variant="ghost" size="sm">
+            <Button variant="ghost" size="sm" className="ml-auto">
               <Icon name="smartphone" size={16} />
               Android app
             </Button>

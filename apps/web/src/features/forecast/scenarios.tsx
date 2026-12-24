@@ -394,7 +394,7 @@ function RiskLabel({ r }: { r: ScenarioResponse['comparisons'][number]['result']
   return r.firstShortfallDate ? (
     <span className="text-negative">Below zero {formatDate(r.firstShortfallDate, false)}</span>
   ) : r.firstBelowBufferDate ? (
-    <span className="text-warning">Below buffer {formatDate(r.firstBelowBufferDate, false)}</span>
+    <span className="text-ink">Below buffer {formatDate(r.firstBelowBufferDate, false)}</span>
   ) : (
     <span>Above buffer</span>
   );

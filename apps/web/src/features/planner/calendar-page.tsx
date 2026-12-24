@@ -139,7 +139,7 @@ function CalendarContent() {
           >
             <Icon name="chevronLeft" size={16} />
           </Button>
-          <h2 className="min-w-32 text-center text-[17px] font-semibold" aria-live="polite">
+          <h2 className="min-w-32 text-center text-[14px] font-semibold" aria-live="polite">
             {formatMonth(month)}
           </h2>
           <Button
@@ -702,7 +702,7 @@ function PlannedItems({
                               size="icon-sm"
                               aria-label={`Actions for ${e.name}`}
                             >
-                              <Icon name="more" size={16} />
+                              <Icon name="ellipsis" size={18} />
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent>
@@ -722,7 +722,7 @@ function PlannedItems({
                               </DropdownMenuItem>
                             ) : null}
                             <DropdownMenuSeparator />
-                            <DropdownMenuItem destructive onSelect={() => setDeleting(e)}>
+                            <DropdownMenuItem onSelect={() => setDeleting(e)}>
                               <Icon name="trash" size={14} />
                               Delete
                             </DropdownMenuItem>

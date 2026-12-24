@@ -88,7 +88,7 @@ export function AndroidAppCard() {
                   Android APK
                 </p>
                 <div className="mt-4 flex flex-wrap gap-2">
-                  <Button variant="primary" asChild>
+                  <Button asChild>
                     <a href={latest.apk.url} download={latest.apk.name}>
                       <Icon name="download" size={16} />
                       Install Android app

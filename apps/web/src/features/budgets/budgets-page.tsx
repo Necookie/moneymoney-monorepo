@@ -132,7 +132,7 @@ function BudgetsContent() {
         >
           <Icon name="chevronLeft" size={16} />
         </Button>
-        <h2 className="min-w-32 text-center text-[17px] font-semibold" aria-live="polite">
+        <h2 className="min-w-32 text-center text-[14px] font-semibold" aria-live="polite">
           {formatMonth(month)}
         </h2>
         <Button
