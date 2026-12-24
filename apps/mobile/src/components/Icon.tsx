@@ -46,7 +46,6 @@ import Trash2 from 'runeicons-react-native/trash-2';
 import TrendingUp from 'runeicons-react-native/trending-up';
 import TriangleAlert from 'runeicons-react-native/triangle-alert';
 import Wallet from 'runeicons-react-native/wallet';
-import WifiLow from 'runeicons-react-native/wifi-low';
 import X from 'runeicons-react-native/x';
 import Zap from 'runeicons-react-native/zap';
 import { colors } from '@/lib/theme';
@@ -61,6 +60,7 @@ import {
   Food,
   Plane,
   Smartphone,
+  WifiOff,
 } from './glyphs';
 
 const ICONS = {
@@ -101,7 +101,7 @@ const ICONS = {
   'trending-up': TrendingUp,
   'triangle-alert': TriangleAlert,
   wallet: Wallet,
-  offline: WifiLow,
+  offline: WifiOff,
   x: X,
   'arrow-up-down': ArrowUpDown,
   backspace: Backspace,

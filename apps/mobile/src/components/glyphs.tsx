@@ -38,3 +38,6 @@ export const Backspace = glyph('M9 6h11v12H9l-5-6zM12.5 10l4 4M16.5 10l-4 4');
 export const Contactless = glyph(
   'M7 9a6 6 0 0 1 0 6M11 6.5a11 11 0 0 1 0 11M15 4a16 16 0 0 1 0 16',
 );
+export const WifiOff = glyph(
+  'M4 4l16 16M12 19h.01M8.5 15.5a5 5 0 0 1 5-1.2M5 12a10 10 0 0 1 4.2-2.6M13 8.9A10 10 0 0 1 19 12M2 8.5a15 15 0 0 1 4-2.5M10.5 5A15 15 0 0 1 22 8.5',
+);

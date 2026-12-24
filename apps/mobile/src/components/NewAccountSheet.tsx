@@ -66,7 +66,7 @@ export function NewAccountSheet({
         placeholder="e.g. BPI Savings"
         maxLength={120}
       />
-      <View className="flex-row flex-wrap gap-2">
+      <View className="flex-row flex-wrap gap-x-2">
         {TYPES.map((t) => (
           <Chip
             key={t.value}

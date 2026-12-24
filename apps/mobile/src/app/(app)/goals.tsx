@@ -131,7 +131,7 @@ function NewGoalSheet({ visible, onClose }: { visible: boolean; onClose: () => v
   return (
     <Sheet visible={visible} onClose={onClose} title="New goal">
       <Field label="Name" value={name} onChangeText={setName} maxLength={120} />
-      <View className="flex-row flex-wrap gap-2">
+      <View className="flex-row flex-wrap gap-x-2">
         {KINDS.map((k) => (
           <Chip
             key={k.value}

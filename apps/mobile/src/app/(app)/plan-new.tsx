@@ -169,7 +169,7 @@ function NewPlannedItemContent() {
             value={direction}
             onChange={pickDirection}
           />
-          <View className="flex-row flex-wrap gap-2">
+          <View className="flex-row flex-wrap gap-x-2">
             {(direction === 'inflow' ? IN_KINDS : OUT_KINDS).map((k) => (
               <Chip
                 key={k.value}
@@ -220,7 +220,7 @@ function NewPlannedItemContent() {
           />
           <View className="gap-1.5">
             <Label>Repeats</Label>
-            <View className="flex-row flex-wrap gap-2">
+            <View className="flex-row flex-wrap gap-x-2">
               {FREQS.map((f) => (
                 <Chip
                   key={f.value}
@@ -254,7 +254,7 @@ function NewPlannedItemContent() {
           ) : null}
           {frequency !== 'none' ? (
             <View className="gap-2">
-              <Row className="flex-wrap gap-2">
+              <Row className="flex-wrap gap-x-2">
                 <Chip label="No end date" selected={!hasEnd} onPress={() => setHasEnd(false)} />
                 <Chip label="Ends on a date" selected={hasEnd} onPress={() => setHasEnd(true)} />
               </Row>

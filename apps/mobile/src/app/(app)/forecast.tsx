@@ -214,7 +214,7 @@ function ForecastContent() {
 
       <SectionTitle className="pt-2">What if…</SectionTitle>
       <Card className="gap-3">
-        <View className="flex-row flex-wrap gap-2">
+        <View className="flex-row flex-wrap gap-x-2">
           {SCENARIOS.map((s) => (
             <Chip
               key={s.value}

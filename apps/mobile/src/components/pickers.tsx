@@ -13,7 +13,6 @@ import { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { relativeDay, today } from '@/lib/format';
 import { colors } from '@/lib/theme';
-import { Icon } from './Icon';
 import { Chip, IconButton, Label, Sheet, Text } from './ui';
 
 export function AccountChips({
@@ -55,7 +54,7 @@ export function CategoryChips({
 }) {
   const list = categories.filter((c) => c.kind === kind && !c.archived);
   return (
-    <View className="flex-row flex-wrap gap-2">
+    <View className="flex-row flex-wrap gap-x-2">
       <Chip label="None" selected={value === null} onPress={() => onChange(null)} />
       {list.map((c) => (
         <Chip
@@ -197,31 +196,18 @@ export function DateField({
   return (
     <View className="gap-1.5">
       <Label>{label}</Label>
-      <View className="flex-row flex-wrap gap-2">
+      <View className="flex-row flex-wrap gap-x-2">
         {quickDates.map((d) => (
           <Chip key={d} label={relativeDay(d)} selected={value === d} onPress={() => onChange(d)} />
         ))}
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`Pick a date, currently ${formatDate(value)}`}
+        <Chip
+          label={quickDates.includes(value) ? 'Pick a date' : formatDate(value)}
+          selected={!quickDates.includes(value)}
           onPress={() => {
             setMonth(value);
             setOpen(true);
           }}
-          className={`min-h-11 flex-row items-center gap-2 rounded-full border px-4 ${quickDates.includes(value) ? 'border-border bg-card' : 'border-ink bg-ink'}`}
-        >
-          <Icon
-            name="calendar"
-            size={16}
-            color={quickDates.includes(value) ? colors.ink : colors.card}
-          />
-          <Text
-            weight="medium"
-            className={`text-sm ${quickDates.includes(value) ? 'text-ink' : 'text-card'}`}
-          >
-            {quickDates.includes(value) ? 'Pick date' : formatDate(value)}
-          </Text>
-        </Pressable>
+        />
       </View>
       <Sheet visible={open} onClose={() => setOpen(false)} title={label}>
         <MonthCalendar
