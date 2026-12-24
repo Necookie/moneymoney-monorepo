@@ -18,12 +18,14 @@ const LAST_ACCOUNT = 'lastAccountId';
  * for sync — the screen closes immediately; the row shows "Pending" until the server confirms.
  */
 export default function QuickAddScreen() {
-  const { id } = useLocalSearchParams<{ id?: string }>();
+  const { id, type: startType } = useLocalSearchParams<{ id?: string; type?: string }>();
   const editing = !!id;
   const accounts = useLocalAccounts();
   const categories = useLocalCategories();
 
-  const [type, setType] = useState<TransactionType>('expense');
+  const [type, setType] = useState<TransactionType>(
+    startType === 'transfer' || startType === 'income' ? startType : 'expense',
+  );
   const [amount, setAmount] = useState('');
   const [accountId, setAccountId] = useState<string | null>(null);
   const [counterAccountId, setCounterAccountId] = useState<string | null>(null);
