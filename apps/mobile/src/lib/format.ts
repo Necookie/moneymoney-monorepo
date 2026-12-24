@@ -1,4 +1,5 @@
 import {
+  dayOfWeek,
   formatDate,
   formatMoney,
   formatMoneyCompact,
@@ -35,6 +36,33 @@ export function relativeDay(date: string, ref: string = today()): string {
   if (diff === -1) return 'Yesterday';
   if (diff === 1) return 'Tomorrow';
   return formatDate(date, date.slice(0, 4) !== ref.slice(0, 4));
+}
+
+const MONTHS = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+
+/** "December" for any date in that month. */
+export function monthName(date: string): string {
+  return MONTHS[Number(date.slice(5, 7)) - 1] ?? '';
+}
+
+const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+/** "Sat, Dec 26", with the year when it isn't this one. */
+export function weekdayDate(date: string, ref: string = today()): string {
+  return `${WEEKDAYS[dayOfWeek(date)]}, ${formatDate(date, date.slice(0, 4) !== ref.slice(0, 4))}`;
 }
 
 export function timeAgo(iso: string | null, now = Date.now()): string {

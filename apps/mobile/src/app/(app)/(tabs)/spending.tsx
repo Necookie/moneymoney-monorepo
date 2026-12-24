@@ -1,5 +1,4 @@
 import type { Category } from '@mm/api-client';
-import { formatMonth } from '@mm/finance-engine';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
@@ -19,7 +18,7 @@ import { useLocalCategories, useLocalSettings } from '@/hooks/useLocalData';
 import { useLocalQuery } from '@/hooks/useLocalQuery';
 import { getApi } from '@/lib/api';
 import { categoryIcon } from '@/lib/entryIcons';
-import { formatMoney, today } from '@/lib/format';
+import { formatMoney, monthName, today } from '@/lib/format';
 import {
   monthCategories,
   monthElapsedPercent,
@@ -31,8 +30,6 @@ import { syncNow } from '@/lib/sync/runtime';
 
 const MONTHS_SHOWN = 6;
 const BAR_HEIGHT = 110;
-
-const monthName = (date: string) => formatMonth(date.slice(0, 7)).split(' ')[0] ?? '';
 
 function MonthBars({
   months,
