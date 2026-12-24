@@ -4,7 +4,6 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { AccountSelect } from '@/components/form-controls';
-import { Icon } from '@/components/icons/icon';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogBody, DialogContent, DialogFooter } from '@/components/ui/dialog';
 import { Field } from '@/components/ui/field';
@@ -247,14 +246,4 @@ export function useCsvExport() {
       toast.success('Export ready', { description: 'Your CSV download has started.' });
     },
   });
-}
-
-export function ExportButton({ filters }: { filters: TransactionFilters }) {
-  const exp = useCsvExport();
-  return (
-    <Button variant="secondary" disabled={exp.isPending} onClick={() => exp.mutate(filters)}>
-      <Icon name="download" size={16} />
-      {exp.isPending ? 'Exporting…' : 'Export CSV'}
-    </Button>
-  );
 }

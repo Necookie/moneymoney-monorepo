@@ -1,4 +1,4 @@
-import type { AccountType, CategoryKind } from '@mm/types';
+import type { AccountType, CategoryKind, TransactionType } from '@mm/types';
 import type { IconName } from '@/components/icons/icon';
 
 /** Icon keys the API stores on categories → icons in this app (same choices as mobile). */
@@ -35,3 +35,13 @@ export const ACCOUNT_ICON: Record<AccountType, IconName> = {
   savings: 'bank',
   credit: 'creditCard',
 };
+
+/** Icon for an entry: its category, or what kind of movement it is. */
+export function entryIcon(
+  type: TransactionType,
+  category: { icon: string | null; kind: CategoryKind } | null | undefined,
+): IconName {
+  if (type === 'transfer') return 'transactions';
+  if (type === 'adjustment') return 'sliders';
+  return categoryIcon(category);
+}
