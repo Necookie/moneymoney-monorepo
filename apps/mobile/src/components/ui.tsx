@@ -447,7 +447,7 @@ export function EmptyState({
 
 export function Skeleton({ className }: { className?: string }) {
   const cls = className ?? 'h-4 w-full';
-  return <View className={`rounded-button ${/(^|\s)bg-/.test(cls) ? '' : 'bg-hover'} ${cls}`} />;
+  return <View className={`rounded-input ${/(^|\s)bg-/.test(cls) ? '' : 'bg-hover'} ${cls}`} />;
 }
 
 export function ErrorCard({ message, onRetry }: { message: string; onRetry?: () => void }) {

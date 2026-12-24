@@ -34,7 +34,7 @@ module.exports = {
         'info-soft': '#F2F2F2',
         projection: '#595959',
       },
-      borderRadius: { button: '6px', input: '10px', card: '14px', 'card-lg': '16px' },
+      borderRadius: { button: '999px', input: '14px', card: '16px', 'card-lg': '24px' },
       fontFamily: {
         sans: ['Geist_400Regular'],
         medium: ['Geist_500Medium'],
