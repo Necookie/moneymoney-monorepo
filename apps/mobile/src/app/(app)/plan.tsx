@@ -403,7 +403,7 @@ function PlanContent() {
         <Banner
           tone="neutral"
           icon="offline"
-          title="Offline — showing your plan from the last sync"
+          title="Offline, showing your plan from the last sync"
         />
       ) : null}
       {occ.isError && !localUpcoming.data?.length ? (

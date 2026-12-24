@@ -7,7 +7,6 @@ import { Screen } from '@/components/Screen';
 import { FeatureGate } from '@/components/FeatureDisabled';
 import {
   Banner,
-  Button,
   Card,
   Chip,
   EmptyState,
@@ -15,6 +14,7 @@ import {
   Row,
   Segmented,
   Skeleton,
+  SmallButton,
   Text,
 } from '@/components/ui';
 import { useCachedQuery } from '@/hooks/useCachedQuery';
@@ -64,16 +64,16 @@ function AlertCard({
             .join(' · ')}
         </Text>
       ) : null}
-      <View className="rounded-input bg-soft p-3">
-        <Text className="text-sm">
-          <Text weight="semibold" className="text-sm">
-            Suggestion:{' '}
-          </Text>
-          {alert.suggestion}
+      <Text className="text-sm">
+        <Text weight="semibold" className="text-sm">
+          Try this:{' '}
         </Text>
-      </View>
+        {alert.suggestion}
+      </Text>
       {onDismiss ? (
-        <Button label="Dismiss" variant="secondary" loading={dismissing} onPress={onDismiss} />
+        <View className="-mb-2 -mt-1 self-start">
+          <SmallButton label="Dismiss" disabled={dismissing} onPress={onDismiss} />
+        </View>
       ) : null}
     </Card>
   );
@@ -122,7 +122,7 @@ function InsightsContent() {
         onChange={setStatus}
       />
       {alerts.data?.fromCache ? (
-        <Banner tone="neutral" icon="offline" title="Offline — last saved alerts" />
+        <Banner tone="neutral" icon="offline" title="Offline, showing the last saved warnings" />
       ) : null}
       {alerts.isError && !alerts.data ? (
         <ErrorCard message={errorMessage(alerts.error)} onRetry={() => alerts.refetch()} />

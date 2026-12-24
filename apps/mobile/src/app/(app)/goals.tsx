@@ -201,7 +201,7 @@ function GoalsContent() {
   return (
     <Screen title="Goals" close refreshing={goals.isRefetching} onRefresh={() => goals.refetch()}>
       {goals.data?.fromCache ? (
-        <Banner tone="neutral" icon="offline" title="Offline — last saved goals" />
+        <Banner tone="neutral" icon="offline" title="Offline, showing the last saved goals" />
       ) : null}
       {goals.isError && !goals.data ? (
         <ErrorCard message={errorMessage(goals.error)} onRetry={() => goals.refetch()} />
@@ -211,7 +211,7 @@ function GoalsContent() {
         <EmptyState
           icon="flag"
           title="No goals yet"
-          body="Start with an emergency fund — 3 to 6 months of expenses."
+          body="Start with an emergency fund of 3 to 6 months of expenses."
         />
       ) : null}
       {list.map((g) => (
@@ -253,7 +253,7 @@ function GoalsContent() {
                     .filter(Boolean)
                     .join(' · ')}
             </Text>
-            <Label className="pt-1">Tap to allocate</Label>
+            <Label className="pt-1">Tap to set money aside</Label>
           </Card>
         </Pressable>
       ))}
