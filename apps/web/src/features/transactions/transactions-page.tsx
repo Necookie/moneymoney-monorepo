@@ -89,9 +89,11 @@ export function TransactionsPage() {
   const [tag, setTag] = useState('');
   const [search, setSearch] = useState('');
   const [debounced, setDebounced] = useState('');
-  const [preset, setPreset] = useState<Preset>('all');
-  const [customFrom, setCustomFrom] = useState('');
-  const [customTo, setCustomTo] = useState('');
+  const [preset, setPreset] = useState<Preset>(
+    params.has('from') || params.has('to') ? 'custom' : 'all',
+  );
+  const [customFrom, setCustomFrom] = useState(params.get('from') ?? '');
+  const [customTo, setCustomTo] = useState(params.get('to') ?? '');
   const [importOpen, setImportOpen] = useState(params.get('import') === '1');
   // Arriving with a filter (from an account, say) shows which one is on.
   const [showFilters, setShowFilters] = useState(!!accountId || !!categoryId);

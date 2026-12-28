@@ -1,6 +1,7 @@
 import type { Category } from '@mm/api-client';
 import {
   addMonthsClamped,
+  endOfMonth,
   formatMoney,
   monthCategories,
   monthElapsedPercent,
@@ -86,6 +87,7 @@ export function SpendingPage() {
                 <CategoryRow
                   key={c.categoryId ?? 'none'}
                   spending={c}
+                  month={selected.month}
                   category={c.categoryId ? categoryById.get(c.categoryId) : undefined}
                 />
               ))}
@@ -191,12 +193,15 @@ function BudgetPanel({ today }: { today: string }) {
 function CategoryRow({
   spending,
   category,
+  month,
 }: {
   spending: CategorySpending;
   category: Category | undefined;
+  month: string;
 }) {
-  return (
-    <li className="flex min-h-[52px] items-center gap-3">
+  const className = '-mx-2 flex min-h-[52px] items-center gap-3 rounded-input px-2';
+  const body = (
+    <>
       <RoundIcon name={categoryIcon(category)} />
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         <span className="truncate font-medium">{category?.name ?? 'No category'}</span>
@@ -212,6 +217,21 @@ function CategoryRow({
           {spending.percent === 0 && spending.amount > 0 ? '<1' : spending.percent}%
         </div>
       </div>
+    </>
+  );
+  const from = startOfMonth(month);
+  return (
+    <li>
+      {spending.categoryId ? (
+        <Link
+          to={`/transactions?category=${spending.categoryId}&from=${from}&to=${endOfMonth(from)}`}
+          className={`${className} transition-colors hover:bg-soft`}
+        >
+          {body}
+        </Link>
+      ) : (
+        <div className={className}>{body}</div>
+      )}
     </li>
   );
 }
