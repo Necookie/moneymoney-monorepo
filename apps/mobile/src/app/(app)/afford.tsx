@@ -1,5 +1,7 @@
-import type { AffordabilityResponse } from '@mm/api-client';
+import type { AffordabilityRequest, AffordabilityResponse } from '@mm/api-client';
+import { toDecimalString } from '@mm/finance-engine';
 import { useMutation } from '@tanstack/react-query';
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { Icon, type IconName } from '@/components/Icon';
@@ -7,7 +9,7 @@ import { AccountChips, DateField } from '@/components/pickers';
 import { Screen } from '@/components/Screen';
 import { FeatureGate } from '@/components/FeatureDisabled';
 import { Button, Card, Divider, Field, Label, Money, Row, Text } from '@/components/ui';
-import { useLocalAccounts } from '@/hooks/useLocalData';
+import { useLocalAccounts, useLocalSettings } from '@/hooks/useLocalData';
 import { errorMessage, getApi } from '@/lib/api';
 import { formatDate, formatMoney, today, tryParseMoney } from '@/lib/format';
 import { colors } from '@/lib/theme';
@@ -60,6 +62,9 @@ export default function AffordScreen() {
 
 function AffordContent() {
   const accounts = useLocalAccounts();
+  const features = useLocalSettings();
+  /** What the answer below is about; the form may have changed since. */
+  const [checked, setChecked] = useState<AffordabilityRequest | null>(null);
   const [name, setName] = useState('');
   const [amount, setAmount] = useState('');
   const [date, setDate] = useState(today());
@@ -67,20 +72,23 @@ function AffordContent() {
   const [installments, setInstallments] = useState('');
 
   const check = useMutation<AffordabilityResponse, Error>({
-    mutationFn: () => {
+    mutationFn: async () => {
       const value = tryParseMoney(amount);
       if (!value || value <= 0) throw new Error('Enter the price.');
       const inst = installments ? Number(installments) : null;
       if (inst !== null && (!Number.isInteger(inst) || inst < 2 || inst > 120)) {
         throw new Error('Installments must be between 2 and 120.');
       }
-      return getApi().forecast.affordability({
+      const request: AffordabilityRequest = {
         name: name.trim() || undefined,
         amount: value,
         date,
         accountId,
         installments: inst,
-      });
+      };
+      const result = await getApi().forecast.affordability(request);
+      setChecked(request);
+      return result;
     },
   });
   const r = check.data;
@@ -123,7 +131,6 @@ function AffordContent() {
         <Button
           label="Check"
           variant="primary"
-
           loading={check.isPending}
           onPress={() => check.mutate()}
         />
@@ -155,7 +162,7 @@ function AffordContent() {
           <Divider />
           <Row className="justify-between">
             <Text className="text-sm text-muted">
-              {installments ? 'First installment' : 'Cost'}
+              {checked?.installments ? 'First installment' : 'Cost'}
             </Text>
             <Money value={r.firstPayment} className="text-sm" />
           </Row>
@@ -220,8 +227,28 @@ function AffordContent() {
             </View>
           ) : null}
           <Text className="text-xs text-muted">
-            Nothing was saved. Add it as a planned purchase in Calendar if you decide to go ahead.
+            Nothing was saved. Add it to your plan to count it in your forecast.
           </Text>
+          {features.data?.features?.calendar === false ? null : (
+            <Button
+              label="Add to plan"
+              variant="secondary"
+              icon="calendar"
+              onPress={() =>
+                checked &&
+                router.push({
+                  pathname: '/plan-new',
+                  params: {
+                    name: checked.name ?? '',
+                    amount: toDecimalString(checked.amount),
+                    date: checked.date,
+                    account: checked.accountId ?? '',
+                    installments: checked.installments ? String(checked.installments) : '',
+                  },
+                })
+              }
+            />
+          )}
         </Card>
       ) : null}
     </Screen>
