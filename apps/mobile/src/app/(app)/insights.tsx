@@ -85,7 +85,7 @@ export default function InsightsScreen() {
       feature="insights"
       title="Insights"
       featureName="Insights"
-      description="Enable Insights in Settings to view automated spending pace alerts and financial warnings."
+      description="Turn on Insights in Settings to view automated spending pace alerts and financial warnings."
     >
       <InsightsContent />
     </FeatureGate>

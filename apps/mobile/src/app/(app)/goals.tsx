@@ -313,7 +313,7 @@ export default function GoalsScreen() {
       feature="goals"
       title="Goals"
       featureName="Goals"
-      description="Enable Goals in Settings to set savings targets and track emergency reserves."
+      description="Turn on Goals in Settings to set savings targets and track emergency reserves."
     >
       <GoalsContent />
     </FeatureGate>

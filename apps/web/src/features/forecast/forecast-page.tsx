@@ -41,7 +41,7 @@ export function ForecastPage() {
     return (
       <FeatureDisabledState
         featureName="Forecast"
-        description="Enable Forecast in Settings to explore daily projections and scenarios."
+        description="Turn on Forecast in Settings to explore daily projections and scenarios."
       />
     );
   }

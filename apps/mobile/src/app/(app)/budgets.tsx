@@ -40,7 +40,7 @@ export default function BudgetsScreen() {
       feature="budgets"
       title="Budgets"
       featureName="Budgets"
-      description="Enable Budgets in Settings to set monthly limits and monitor spending pace."
+      description="Turn on Budgets in Settings to set monthly limits and monitor spending pace."
     >
       <BudgetsContent />
     </FeatureGate>

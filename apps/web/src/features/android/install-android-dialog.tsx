@@ -23,7 +23,7 @@ export function InstallAndroidDialog({ trigger }: { trigger: ReactNode }) {
       <DialogContent
         size="sm"
         title="Install the Android app"
-        description="Scan with your phone's camera to install — or update to the newest version."
+        description="Scan with your phone's camera to install or update."
       >
         <DialogBody className="items-center text-center">
           <div className="rounded-card border bg-white p-3">
@@ -43,7 +43,7 @@ export function InstallAndroidDialog({ trigger }: { trigger: ReactNode }) {
             </p>
           ) : (
             <p className="text-sm text-muted">
-              No version is published yet — this code starts working as soon as the first release is
+              No version is published yet. This code starts working as soon as the first release is
               out.
             </p>
           )}
@@ -51,7 +51,7 @@ export function InstallAndroidDialog({ trigger }: { trigger: ReactNode }) {
           <ol className="w-full list-decimal space-y-1 pl-5 text-left text-[13px] leading-[18px] text-muted">
             <li>Point your phone camera at the code and open the link.</li>
             <li>Open the downloaded APK; allow installs from your browser if Android asks.</li>
-            <li>Already installed? The same code updates it in place — your data stays.</li>
+            <li>Already installed? The same code updates it in place and your data stays.</li>
           </ol>
 
           <div className="flex w-full flex-col gap-2 sm:flex-row">

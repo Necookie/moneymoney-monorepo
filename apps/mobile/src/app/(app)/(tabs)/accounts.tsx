@@ -26,7 +26,7 @@ export default function AccountsScreen() {
       close={false}
       title="Accounts"
       featureName="Accounts"
-      description="Enable Accounts in Settings to view balances and manage accounts."
+      description="Turn on Accounts in Settings to view balances and manage accounts."
     >
       <AccountsContent />
     </FeatureGate>

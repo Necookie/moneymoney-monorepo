@@ -108,7 +108,7 @@ async function seedDemo(db: Database, userId: string) {
         accountId: acc.bank,
         categoryId: cat('Salary'),
         occurredOn: day(15),
-        description: 'Salary — 15th',
+        description: 'Salary, 15th',
       });
       add({
         type: 'income',
@@ -116,7 +116,7 @@ async function seedDemo(db: Database, userId: string) {
         accountId: acc.bank,
         categoryId: cat('Salary'),
         occurredOn: endOfMonth(monthStart),
-        description: 'Salary — month end',
+        description: 'Salary, month end',
       });
       add({
         type: 'expense',
@@ -255,7 +255,7 @@ async function seedDemo(db: Database, userId: string) {
         secondDayOfMonth: 31,
       }),
       ev({
-        name: 'Client retainer — Studio Contract',
+        name: 'Client retainer, Studio Contract',
         direction: 'inflow',
         kind: 'contract',
         status: 'recurring',
@@ -320,7 +320,7 @@ async function seedDemo(db: Database, userId: string) {
         accountId: acc.bank,
         categoryId: cat('Electronics'),
         startDate: addDays(today, 38),
-        notes: 'Planned upgrade — try "Can I afford this?" before committing.',
+        notes: 'Planned upgrade. Try "Can I afford this?" before committing.',
       }),
       ev({
         name: 'Phone (6 installments)',

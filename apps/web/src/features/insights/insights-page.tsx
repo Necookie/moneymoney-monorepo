@@ -46,7 +46,7 @@ export function InsightsPage() {
     return (
       <FeatureDisabledState
         featureName="Insights"
-        description="Enable Insights in Settings to view automated spending pace alerts and financial health analysis."
+        description="Turn on Insights in Settings to view automated spending pace alerts and financial health analysis."
       />
     );
   }
@@ -241,7 +241,7 @@ function InsightCards({ d }: { d: Dashboard }) {
     insights.push({
       key: 'pace',
       icon: 'warning',
-      text: `${categoryName(overPace.categoryId)} spending is ${formatBps(ahead)} ahead of pace — projected over budget by`,
+      text: `${categoryName(overPace.categoryId)} spending is ${formatBps(ahead)} ahead of pace, projected over budget by`,
       figure: overPace.status.projectedSpend - overPace.amount,
       tone: 'negative',
     });
@@ -254,7 +254,7 @@ function InsightCards({ d }: { d: Dashboard }) {
       icon: 'forecast',
       text:
         f.lowest.balance < f.safetyBuffer
-          ? `Projected to dip below your safety buffer — lowest on ${formatDate(f.lowest.date, false)}`
+          ? `Projected to dip below your safety buffer, lowest on ${formatDate(f.lowest.date, false)}`
           : `Lowest projected balance in the next 30 days (${formatDate(f.lowest.date, false)})`,
       figure: f.lowest.balance,
       tone: f.lowest.balance < f.safetyBuffer ? 'negative' : 'neutral',

@@ -324,7 +324,7 @@ function DemoCard({ demoMode }: { demoMode: boolean }) {
       <CardContent>
         <p className="text-sm text-muted">
           Sample accounts, transactions and planned items, always flagged with a banner. Removing it
-          deletes only demo records — your own data is untouched.
+          deletes only demo records. Your own data stays.
         </p>
         <div className="mt-4">
           {demoMode ? (

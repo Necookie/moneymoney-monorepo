@@ -191,7 +191,7 @@ export function EventDialogContent({
       event ? api.planner.update(event.id, body) : api.planner.create(body),
     onSuccess: (e) => {
       toast.success(event ? 'Planned item updated' : `“${e.name}” added to your calendar`, {
-        description: 'Planned — affects projections only.',
+        description: 'It changes projections only.',
       });
       onDone();
     },
@@ -304,7 +304,7 @@ export function EventDialogContent({
             ? 'Add expected income'
             : 'Plan an expense'
       }
-      description="Planned — affects projections only. Mark it paid when the money actually moves."
+      description="Planned items change projections only. Mark it paid when the money actually moves."
     >
       <form onSubmit={submit} noValidate>
         <DialogBody>
@@ -316,7 +316,7 @@ export function EventDialogContent({
                 variant="secondary"
                 onClick={() => setF(fromPreset('salary', f.startDate || today))}
               >
-                Salary — 15th &amp; 30th
+                Salary, 15th &amp; 30th
               </Button>
               <Button
                 size="sm"
@@ -361,7 +361,7 @@ export function EventDialogContent({
                 maxLength={120}
                 value={f.name}
                 placeholder={
-                  f.direction === 'inflow' ? 'e.g. Salary — Acme Corp' : 'e.g. Meralco bill'
+                  f.direction === 'inflow' ? 'e.g. Salary from Acme' : 'e.g. Meralco bill'
                 }
                 onChange={(e) => set('name', e.target.value)}
               />

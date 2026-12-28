@@ -77,7 +77,7 @@ export function evaluateAlerts(input: AlertInput): AlertCandidate[] {
         severity: 'critical',
         fingerprint: `budget_exceeded:${b.id}:${period}`,
         title: `${b.name} budget exceeded`,
-        reason: `You've spent ${fmt(b.spent)} of your ${fmt(b.limit)} ${b.name} budget — ${fmt(-s.remaining)} over.`,
+        reason: `You've spent ${fmt(b.spent)} of your ${fmt(b.limit)} ${b.name} budget, ${fmt(-s.remaining)} over.`,
         amount: -s.remaining,
         affectedDate: today,
         suggestion: `Pause ${b.name} spending until ${b.periodEnd}, or raise the budget if it was too low.`,

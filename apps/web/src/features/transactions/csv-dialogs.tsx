@@ -183,7 +183,7 @@ function ImportPreview({ result }: { result: CsvImportResult }) {
       {result.errors.length > 0 ? (
         <div className="rounded-input bg-soft p-3">
           <p className="text-[13px] font-medium text-negative">
-            Fix these lines and upload the file again — nothing has been imported.
+            Fix these lines and upload the file again. Nothing has been imported.
           </p>
           <ul className="mt-2 max-h-40 space-y-1 overflow-y-auto text-[12px]">
             {result.errors.map((e, i) => (

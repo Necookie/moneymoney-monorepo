@@ -73,7 +73,7 @@ export default function ForecastScreen() {
       feature="forecast"
       title="Forecast"
       featureName="Forecast"
-      description="Enable Cash Flow Forecast in Settings to explore daily projections and scenarios."
+      description="Turn on Forecast in Settings to explore daily projections and scenarios."
     >
       <ForecastContent />
     </FeatureGate>

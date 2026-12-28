@@ -27,8 +27,7 @@ export function errorMessage(err: unknown): string {
   if (isPrivateInstanceError(err)) {
     return 'This Money Money instance is private. Your account is not on the owner allow-list.';
   }
-  if (isOfflineError(err))
-    return "You're offline. This needs a connection — try again when online.";
+  if (isOfflineError(err)) return "You're offline. This needs a connection. Try again when online.";
   if (err instanceof ApiError) return err.message;
   if (err instanceof Error) return err.message;
   return 'Something went wrong';

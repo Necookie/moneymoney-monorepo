@@ -195,7 +195,10 @@ export default function HomeScreen() {
                 right={formatMoney(a.balance)}
                 chevron={false}
                 onPress={() =>
-                  router.navigate({ pathname: '/activity', params: { account: a.id } })
+                  router.navigate({
+                    pathname: '/activity',
+                    params: { account: a.id, category: '', month: '' },
+                  })
                 }
               />
             ))}

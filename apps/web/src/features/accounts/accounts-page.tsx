@@ -50,7 +50,7 @@ export function AccountsPage() {
     return (
       <FeatureDisabledState
         featureName="Accounts"
-        description="Enable Accounts in Settings to manage cash, bank, e-wallet, savings, and credit accounts."
+        description="Turn on Accounts in Settings to manage cash, bank, e-wallet, savings, and credit accounts."
       />
     );
   }
@@ -87,7 +87,7 @@ function AccountsContent() {
     onError: (err) => {
       if (isApiError(err) && err.status === 409) {
         toast.error('This account has transactions or planned items', {
-          description: 'Archive it instead — history is kept and it disappears from pickers.',
+          description: 'Archive it instead. Its history is kept and it disappears from pickers.',
         });
       } else {
         toast.error(errorMessage(err), {
@@ -140,7 +140,7 @@ function AccountsContent() {
         <EmptyState
           icon="accounts"
           title="No accounts yet"
-          description="Add where your money lives — with today's balance — to start tracking and forecasting."
+          description="Add the places your money lives, with today's balance."
           action={
             <Button variant="primary" size="sm" onClick={() => setEditing('new')}>
               Add your first account

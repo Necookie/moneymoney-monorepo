@@ -62,7 +62,7 @@ export function CalendarPage() {
     return (
       <FeatureDisabledState
         featureName="Calendar"
-        description="Enable Calendar in Settings to plan upcoming bills, salaries, and recurring schedules."
+        description="Turn on Calendar in Settings to plan upcoming bills, salaries, and recurring schedules."
       />
     );
   }
@@ -635,7 +635,7 @@ function PlannedItems({
           <EmptyState
             icon="calendar"
             title="No planned items yet"
-            description="Start with your salary — e.g. “Salary — 15th & 30th” — then add recurring bills."
+            description="Start with your salary, then add recurring bills."
             action={
               <Button variant="primary" size="sm" onClick={onCreate}>
                 Plan an item

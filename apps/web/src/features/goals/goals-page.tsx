@@ -58,7 +58,7 @@ export function GoalsPage() {
     return (
       <FeatureDisabledState
         featureName="Goals"
-        description="Enable Goals in Settings to set savings targets and track emergency reserves."
+        description="Turn on Goals in Settings to set savings targets and track emergency reserves."
       />
     );
   }
@@ -127,7 +127,7 @@ function GoalsContent() {
         <EmptyState
           icon="goals"
           title="No goals yet"
-          description="Start with an emergency fund — 3 to 6 months of expenses is a common target."
+          description="Start with an emergency fund. 3 to 6 months of expenses is a common target."
           action={
             <Button variant="primary" size="sm" onClick={() => setEditing('new')}>
               Create a goal
@@ -551,7 +551,7 @@ function AllocationForm({
     <DialogContent
       size="sm"
       title={goal.name}
-      description="An earmark only — no money moves between accounts and balances don't change."
+      description="This only marks money for the goal. Nothing moves between your accounts."
     >
       <form onSubmit={submit} noValidate>
         <DialogBody>

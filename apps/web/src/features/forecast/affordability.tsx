@@ -233,7 +233,7 @@ export function AffordabilityCard() {
             ) : (
               <div className="flex h-full min-h-48 flex-col items-center justify-center gap-2 rounded-input border border-dashed p-6 text-center text-sm text-muted">
                 <Icon name="sparkles" size={20} />
-                Enter a price and date to see whether it fits — today and against your future
+                Enter a price and date to see whether it fits, today and against your future
                 obligations.
               </div>
             )}
@@ -254,7 +254,7 @@ function Check({ ok, label }: { ok: boolean; label: string }) {
       />
       <span>
         <span className="font-medium">{label}</span>
-        <span className="text-muted"> — {ok ? 'Yes' : 'No'}</span>
+        <span className="text-muted">: {ok ? 'Yes' : 'No'}</span>
       </span>
     </li>
   );
@@ -411,7 +411,7 @@ function Verdict({
           </Button>
         )}
         {saved ? null : (
-          <span className="text-[12px] text-muted">This was a simulation — nothing was saved.</span>
+          <span className="text-[12px] text-muted">This was a simulation. Nothing was saved.</span>
         )}
       </div>
     </div>

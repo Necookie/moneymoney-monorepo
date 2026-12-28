@@ -190,7 +190,7 @@ export function buildForecast(input: ForecastInput): ForecastResult {
     );
   } else if (includeBudgets) {
     assumptions.push(
-      'No budgets are set, so day-to-day spending is not projected — only scheduled items.',
+      'No budgets are set, so day-to-day spending is not projected. Only planned items are.',
     );
   }
 

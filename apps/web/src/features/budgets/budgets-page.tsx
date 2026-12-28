@@ -67,7 +67,7 @@ export function BudgetsPage() {
     return (
       <FeatureDisabledState
         featureName="Budgets"
-        description="Enable Budgets in Settings to set monthly limits and monitor spending pace."
+        description="Turn on Budgets in Settings to set monthly limits and monitor spending pace."
       />
     );
   }

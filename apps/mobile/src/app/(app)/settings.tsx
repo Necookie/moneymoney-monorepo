@@ -58,11 +58,11 @@ const FEATURE_KEYS: AppFeature[] = [
 
 const FEATURE_METADATA: Record<AppFeature, { title: string; body: string }> = {
   calendar: {
-    title: 'Financial Calendar',
+    title: 'Calendar',
     body: 'Plan future bills, salary, and recurring expense schedules.',
   },
   forecast: {
-    title: 'Cash Flow Forecast',
+    title: 'Forecast',
     body: 'Explore projected balances and what-if scenarios.',
   },
   afford: {

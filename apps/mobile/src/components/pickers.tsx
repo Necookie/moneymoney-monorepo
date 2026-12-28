@@ -28,9 +28,7 @@ export function AccountChips({
 }) {
   const list = accounts.filter((a) => !a.archived && a.id !== exclude);
   if (!list.length) {
-    return (
-      <Text className="text-sm text-muted">No accounts yet — sync or add one in Accounts.</Text>
-    );
+    return <Text className="text-sm text-muted">No accounts yet. Add one in Accounts.</Text>;
   }
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-2">

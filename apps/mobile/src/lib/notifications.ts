@@ -137,7 +137,7 @@ async function reschedule(
     const id = await Notifications.scheduleNotificationAsync({
       content: {
         title: `Due tomorrow: ${o.name}`,
-        body: `${formatMoney(o.amount)} planned for ${formatDate(o.date, false)}. Planned — not yet paid.`,
+        body: `${formatMoney(o.amount)} planned for ${formatDate(o.date, false)}. Not paid yet.`,
         data: { url: '/plan', eventId: o.eventId, occurrenceDate: o.originalDate },
       },
       trigger: {

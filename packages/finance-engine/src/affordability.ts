@@ -139,7 +139,7 @@ export function assessAffordability(input: AffordabilityInput): AffordabilityRes
   }
   if (affordableToday && verdict !== 'comfortable' && !withPurchase.firstShortfallDate) {
     reasons.push(
-      'You can pay for it today, but it would squeeze future obligations — consider postponing or installments.',
+      'You can pay for it today, but it would squeeze future obligations. Consider postponing it or paying in installments.',
     );
   }
 

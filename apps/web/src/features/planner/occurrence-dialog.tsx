@@ -82,7 +82,7 @@ export function OccurrenceDialogContent({
     onSuccess: (tx) =>
       done(
         inflow ? 'Marked as received' : 'Marked as paid',
-        `Recorded an actual ${tx.type} of ${formatMoney(tx.amount)} — it no longer counts as planned.`,
+        `Recorded an actual ${tx.type} of ${formatMoney(tx.amount)}. It no longer counts as planned.`,
       ),
     onSettled: () => invalidateFinancial(qc),
   });
@@ -304,8 +304,8 @@ export function OccurrenceDialogContent({
 
         <ProjectionNote>
           {o.settled
-            ? 'Settled — the actual transaction is in Transactions.'
-            : 'Planned — affects projections only until you mark it paid.'}
+            ? 'Settled. The entry is in Transactions.'
+            : 'Planned. It changes projections only, until you mark it paid.'}
         </ProjectionNote>
       </DialogBody>
 
