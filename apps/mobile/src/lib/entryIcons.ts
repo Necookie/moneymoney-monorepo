@@ -2,7 +2,7 @@ import type { AccountType, CategoryKind } from '@mm/types';
 import type { IconName } from '@/components/Icon';
 
 /** Icon keys the API stores on categories → icons in this app. */
-const CATEGORY_ICONS: Record<string, IconName> = {
+export const CATEGORY_ICONS: Record<string, IconName> = {
   utensils: 'food',
   cart: 'shopping-cart',
   car: 'bus',

@@ -68,6 +68,12 @@ const SECTIONS: {
     title: 'App',
     items: [
       {
+        href: '/categories',
+        title: 'Categories',
+        subtitle: 'Names and icons',
+        icon: 'tag',
+      },
+      {
         href: '/settings',
         title: 'Settings',
         subtitle: 'Security, notifications, sync',

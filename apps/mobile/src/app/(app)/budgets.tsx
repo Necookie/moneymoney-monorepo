@@ -82,6 +82,7 @@ function BudgetsContent() {
             await api.budgets.remove(b.id);
             setEditing(null);
             await qc.invalidateQueries({ queryKey: ['budgets'] });
+            await qc.invalidateQueries({ queryKey: ['dashboard'] });
           } catch (err) {
             Alert.alert('Could not delete', errorMessage(err));
           }
@@ -93,6 +94,8 @@ function BudgetsContent() {
     id ? (categories.data?.find((c) => c.id === id)?.name ?? 'Category') : 'All spending';
 
   const list = budgets.data?.data ?? [];
+  // One budget per category, so those that have one can't be picked again.
+  const taken = new Set(list.map((b) => b.categoryId));
 
   return (
     <Screen
@@ -186,7 +189,7 @@ function BudgetsContent() {
               Choose &quot;None&quot; to set a limit for all spending.
             </Text>
             <CategoryChips
-              categories={categories.data ?? []}
+              categories={(categories.data ?? []).filter((c) => !taken.has(c.id))}
               kind="expense"
               value={categoryId}
               onChange={setCategoryId}
