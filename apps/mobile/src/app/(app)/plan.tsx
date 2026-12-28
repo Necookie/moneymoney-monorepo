@@ -13,6 +13,7 @@ import {
   Button,
   Card,
   Chip,
+  ConfirmSheet,
   EmptyState,
   ErrorCard,
   Field,
@@ -148,7 +149,7 @@ function ReminderPrompt() {
 function OccurrenceSheet({ o, onClose }: { o: OccurrenceDto | null; onClose: () => void }) {
   const qc = useQueryClient();
   const accounts = useLocalAccounts();
-  const [mode, setMode] = useState<'menu' | 'paid' | 'postpone'>('menu');
+  const [mode, setMode] = useState<'menu' | 'paid' | 'postpone' | 'stop'>('menu');
   const [amount, setAmount] = useState('');
   const [accountId, setAccountId] = useState<string | null>(null);
   const [month, setMonth] = useState(today());
@@ -169,7 +170,7 @@ function OccurrenceSheet({ o, onClose }: { o: OccurrenceDto | null; onClose: () 
 
   if (!o) return null;
 
-  const run = async (fn: () => Promise<unknown>) => {
+  const run = async (fn: () => Promise<unknown>, onError?: typeof mode) => {
     setBusy(true);
     setError(null);
     try {
@@ -179,6 +180,7 @@ function OccurrenceSheet({ o, onClose }: { o: OccurrenceDto | null; onClose: () 
       onClose();
     } catch (err) {
       setError(errorMessage(err));
+      if (onError) setMode(onError);
     } finally {
       setBusy(false);
     }
@@ -186,6 +188,21 @@ function OccurrenceSheet({ o, onClose }: { o: OccurrenceDto | null; onClose: () 
 
   const api = getApi();
   const paidAmount = tryParseMoney(amount);
+
+  if (mode === 'stop') {
+    return (
+      <ConfirmSheet
+        visible
+        title={`Remove ${o.name} from your plan?`}
+        body="Every payment still to come is removed. Payments already recorded stay in your transactions."
+        confirmLabel="Remove from plan"
+        cancelLabel="Keep it"
+        busy={busy}
+        onConfirm={() => run(() => api.planner.remove(o.eventId), 'menu')}
+        onCancel={() => setMode('menu')}
+      />
+    );
+  }
 
   return (
     <Sheet visible onClose={onClose} title={o.name}>
@@ -233,6 +250,16 @@ function OccurrenceSheet({ o, onClose }: { o: OccurrenceDto | null; onClose: () 
               )
             }
           />
+          <Button
+            label="Edit"
+            variant="secondary"
+            icon="pencil"
+            onPress={() => {
+              onClose();
+              router.push({ pathname: '/plan-new', params: { id: o.eventId } });
+            }}
+          />
+          <Button label="Remove from plan" variant="link" onPress={() => setMode('stop')} />
         </View>
       ) : null}
       {mode === 'paid' ? (
@@ -293,8 +320,8 @@ export default function PlanScreen() {
     <FeatureGate
       feature="calendar"
       title="Calendar"
-      featureName="Financial Calendar"
-      description="Enable Financial Calendar in Settings to plan upcoming bills, salaries, and recurring schedules."
+      featureName="Calendar"
+      description="Turn on Calendar in Settings to plan bills, salary and other schedules."
     >
       <PlanContent />
     </FeatureGate>
