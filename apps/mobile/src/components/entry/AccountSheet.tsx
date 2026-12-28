@@ -3,7 +3,7 @@ import { Pressable, View } from 'react-native';
 import { formatMoney } from '@/lib/format';
 import type { AccountWithLocal } from '@/lib/sync/balances';
 import { Icon } from '../Icon';
-import { NewAccountForm } from '../NewAccountSheet';
+import { AccountForm } from '../AccountForm';
 import { Button, Divider, Sheet, Text } from '../ui';
 
 /** "₱1,850.00", or "₱4,200.00 owed" on a credit card. */
@@ -42,7 +42,7 @@ export function AccountSheet({
   return (
     <Sheet visible={visible} onClose={close} title={adding ? 'New account' : title}>
       {adding ? (
-        <NewAccountForm onCreated={pick} />
+        <AccountForm onSaved={pick} />
       ) : (
         <>
           <View>

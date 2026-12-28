@@ -2,9 +2,17 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { FeatureGate } from '@/components/FeatureDisabled';
-import { ACCOUNT_TYPE_LABEL, NewAccountSheet } from '@/components/NewAccountSheet';
+import { ACCOUNT_TYPE_LABEL, EditAccountSheet, NewAccountSheet } from '@/components/AccountForm';
 import { Screen } from '@/components/Screen';
-import { Button, EmptyState, ListRow, MainNumber, SectionTitle, Text } from '@/components/ui';
+import {
+  Button,
+  EmptyState,
+  IconButton,
+  ListRow,
+  MainNumber,
+  SectionTitle,
+  Text,
+} from '@/components/ui';
 import { useLocalAccounts } from '@/hooks/useLocalData';
 import { accountIcon } from '@/lib/entryIcons';
 import { formatMoney } from '@/lib/format';
@@ -25,7 +33,7 @@ export default function AccountsScreen() {
   );
 }
 
-function AccountRow({ account }: { account: AccountWithLocal }) {
+function AccountRow({ account, onEdit }: { account: AccountWithLocal; onEdit: () => void }) {
   const details = [
     ACCOUNT_TYPE_LABEL[account.type],
     account.isDemo ? 'demo' : null,
@@ -34,13 +42,27 @@ function AccountRow({ account }: { account: AccountWithLocal }) {
       : null,
   ].filter(Boolean);
   return (
-    <ListRow
-      icon={accountIcon(account.type)}
-      title={account.name}
-      subtitle={details.join(' · ')}
-      right={formatMoney(account.balance)}
-      onPress={() => router.navigate({ pathname: '/activity', params: { account: account.id } })}
-    />
+    <View className="flex-row items-center">
+      <View className="flex-1">
+        <ListRow
+          icon={accountIcon(account.type)}
+          title={account.name}
+          subtitle={details.join(' · ')}
+          right={formatMoney(account.balance)}
+          chevron={false}
+          onPress={() =>
+            router.navigate({ pathname: '/activity', params: { account: account.id } })
+          }
+        />
+      </View>
+      <IconButton
+        icon="ellipsis"
+        plain
+        label={`Edit ${account.name}`}
+        className="-mr-3"
+        onPress={onEdit}
+      />
+    </View>
   );
 }
 
@@ -48,10 +70,12 @@ function AccountGroup({
   title,
   total,
   accounts,
+  onEdit,
 }: {
   title: string;
   total: number;
   accounts: AccountWithLocal[];
+  onEdit: (account: AccountWithLocal) => void;
 }) {
   if (!accounts.length) return null;
   return (
@@ -59,7 +83,7 @@ function AccountGroup({
       <SectionTitle right={formatMoney(total)}>{title}</SectionTitle>
       <View>
         {accounts.map((a) => (
-          <AccountRow key={a.id} account={a} />
+          <AccountRow key={a.id} account={a} onEdit={() => onEdit(a)} />
         ))}
       </View>
     </View>
@@ -69,6 +93,7 @@ function AccountGroup({
 function AccountsContent() {
   const local = useLocalAccounts();
   const [creating, setCreating] = useState(false);
+  const [editing, setEditing] = useState<AccountWithLocal | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const accounts = local.data?.accounts ?? [];
   // Archived accounts still count toward the net balance, so they stay visible in their own group.
@@ -133,11 +158,17 @@ function AccountsContent() {
         />
       ) : null}
 
-      <AccountGroup title="You have" total={sum(have)} accounts={have} />
-      <AccountGroup title="You owe" total={-sum(owe)} accounts={owe} />
-      <AccountGroup title="Archived" total={sum(archived)} accounts={archived} />
+      <AccountGroup title="You have" total={sum(have)} accounts={have} onEdit={setEditing} />
+      <AccountGroup title="You owe" total={-sum(owe)} accounts={owe} onEdit={setEditing} />
+      <AccountGroup
+        title="Archived"
+        total={sum(archived)}
+        accounts={archived}
+        onEdit={setEditing}
+      />
 
       <NewAccountSheet visible={creating} onClose={() => setCreating(false)} />
+      {editing ? <EditAccountSheet account={editing} onClose={() => setEditing(null)} /> : null}
     </Screen>
   );
 }
