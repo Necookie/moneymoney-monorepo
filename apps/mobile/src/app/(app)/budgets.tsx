@@ -56,10 +56,17 @@ function BudgetsContent() {
   const [categoryId, setCategoryId] = useState<string | null>(null);
   const [amount, setAmount] = useState('');
 
+  const list = budgets.data?.data ?? [];
+  // One budget per category, so those that have one can't be picked again.
+  const taken = new Set(list.map((b) => b.categoryId));
+
   const save = useMutation({
     mutationFn: async () => {
       const value = tryParseMoney(amount);
       if (!value || value <= 0) throw new Error('Enter a monthly limit greater than zero.');
+      if (editing === 'new' && !categoryId && taken.has(null)) {
+        throw new Error('Choose a category.');
+      }
       if (editing === 'new') return api.budgets.create({ categoryId, amount: value });
       if (editing) return api.budgets.update(editing.id, { amount: value });
       return null;
@@ -92,10 +99,6 @@ function BudgetsContent() {
 
   const categoryName = (id: string | null) =>
     id ? (categories.data?.find((c) => c.id === id)?.name ?? 'Category') : 'All spending';
-
-  const list = budgets.data?.data ?? [];
-  // One budget per category, so those that have one can't be picked again.
-  const taken = new Set(list.map((b) => b.categoryId));
 
   return (
     <Screen
@@ -184,13 +187,11 @@ function BudgetsContent() {
       >
         {editing === 'new' ? (
           <View className="gap-1.5">
-            <Label>Category</Label>
-            <Text className="text-xs text-muted">
-              Choose &quot;None&quot; to set a limit for all spending.
-            </Text>
+            <Label>Limit for</Label>
             <CategoryChips
               categories={(categories.data ?? []).filter((c) => !taken.has(c.id))}
               kind="expense"
+              noneLabel={taken.has(null) ? null : 'All spending'}
               value={categoryId}
               onChange={setCategoryId}
             />

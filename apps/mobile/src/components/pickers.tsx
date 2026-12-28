@@ -44,8 +44,11 @@ export function CategoryChips({
   kind,
   value,
   onChange,
+  noneLabel = 'None',
 }: {
   categories: Category[];
+  /** Name of the choice without a category; null leaves it out. */
+  noneLabel?: string | null;
   kind: 'income' | 'expense';
   value: string | null;
   onChange: (id: string | null) => void;
@@ -53,7 +56,9 @@ export function CategoryChips({
   const list = categories.filter((c) => c.kind === kind && !c.archived);
   return (
     <View className="flex-row flex-wrap gap-x-2">
-      <Chip label="None" selected={value === null} onPress={() => onChange(null)} />
+      {noneLabel ? (
+        <Chip label={noneLabel} selected={value === null} onPress={() => onChange(null)} />
+      ) : null}
       {list.map((c) => (
         <Chip
           key={c.id}
