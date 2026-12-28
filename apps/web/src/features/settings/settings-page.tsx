@@ -8,17 +8,25 @@ import { useState, type FormEvent } from 'react';
 import { toast } from 'sonner';
 import { MoneyInput } from '@/components/form-controls';
 import { Icon } from '@/components/icons/icon';
-import { ErrorState, PageHeader, SkeletonRows } from '@/components/states';
+import { ErrorState, PageHeader, RoundIcon, SkeletonRows } from '@/components/states';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
-import { ConfirmDialog } from '@/components/ui/dialog';
+import {
+  ConfirmDialog,
+  Dialog,
+  DialogBody,
+  DialogContent,
+  DialogFooter,
+} from '@/components/ui/dialog';
 import { Field } from '@/components/ui/field';
 import { Input, NativeSelect } from '@/components/ui/input';
 import { Badge, Segmented, Switch } from '@/components/ui/misc';
 import { useApi } from '@/lib/api';
+import { CATEGORY_ICONS, categoryIcon } from '@/lib/entry-icons';
 import { resolveFeatures } from '@/lib/features';
 import { moneyToInput, readMoney } from '@/lib/format';
 import { invalidateKeys, qk, useCategories, useGoals, useMe } from '@/lib/queries';
+import { cn } from '@/lib/utils';
 import { useCsvExport } from '@/features/transactions/csv-dialogs';
 
 const COMMON_TIMEZONES = [
@@ -403,7 +411,7 @@ function CategoriesCard() {
   const qc = useQueryClient();
   const [kind, setKind] = useState<CategoryKind>('expense');
   const [name, setName] = useState('');
-  const [renaming, setRenaming] = useState<{ id: string; name: string } | null>(null);
+  const [editing, setEditing] = useState<Category | null>(null);
 
   const create = useMutation({
     mutationFn: () => api.categories.create({ name: name.trim(), kind }),
@@ -414,9 +422,8 @@ function CategoriesCard() {
     onSettled: () => invalidateKeys(qc, [qk.categories]),
   });
   const update = useMutation({
-    mutationFn: ({ id, ...body }: { id: string; name?: string; archived?: boolean }) =>
-      api.categories.update(id, body),
-    onSuccess: () => setRenaming(null),
+    mutationFn: ({ id, archived }: { id: string; archived: boolean }) =>
+      api.categories.update(id, { archived }),
     onSettled: () => invalidateKeys(qc, [qk.categories, qk.dashboard, qk.budgets]),
   });
 
@@ -471,58 +478,100 @@ function CategoriesCard() {
         ) : (
           <ul className="mt-4 grid gap-x-6 sm:grid-cols-2">
             {list.map((c: Category) => (
-              <li key={c.id} className="flex items-center gap-2 border-b py-2">
-                {renaming?.id === c.id ? (
-                  <form
-                    className="flex flex-1 gap-2"
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      if (renaming.name.trim())
-                        update.mutate({ id: c.id, name: renaming.name.trim() });
-                    }}
-                  >
-                    <Input
-                      autoFocus
-                      aria-label={`Rename ${c.name}`}
-                      className="h-8"
-                      value={renaming.name}
-                      maxLength={120}
-                      onChange={(e) => setRenaming({ id: c.id, name: e.target.value })}
-                    />
-                    <Button type="submit" size="sm" disabled={update.isPending}>
-                      Save
-                    </Button>
-                    <Button size="sm" variant="ghost" onClick={() => setRenaming(null)}>
-                      Cancel
-                    </Button>
-                  </form>
-                ) : (
-                  <>
-                    <span className={c.archived ? 'flex-1 text-muted line-through' : 'flex-1'}>
-                      {c.name}
-                    </span>
-                    <Button
-                      size="icon-sm"
-                      variant="ghost"
-                      aria-label={`Rename ${c.name}`}
-                      onClick={() => setRenaming({ id: c.id, name: c.name })}
-                    >
-                      <Icon name="edit" size={14} />
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      onClick={() => update.mutate({ id: c.id, archived: !c.archived })}
-                    >
-                      {c.archived ? 'Restore' : 'Archive'}
-                    </Button>
-                  </>
-                )}
+              <li key={c.id} className="flex min-h-[52px] items-center gap-3">
+                <RoundIcon name={categoryIcon(c)} />
+                <span className={cn('min-w-0 flex-1 truncate', c.archived && 'text-muted')}>
+                  {c.name}
+                  {c.archived ? ' (archived)' : ''}
+                </span>
+                <Button
+                  size="icon-sm"
+                  variant="ghost"
+                  aria-label={`Edit ${c.name}`}
+                  onClick={() => setEditing(c)}
+                >
+                  <Icon name="edit" size={14} />
+                </Button>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => update.mutate({ id: c.id, archived: !c.archived })}
+                >
+                  {c.archived ? 'Restore' : 'Archive'}
+                </Button>
               </li>
             ))}
           </ul>
         )}
       </CardContent>
+      <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
+        {editing ? <CategoryDialog category={editing} onDone={() => setEditing(null)} /> : null}
+      </Dialog>
     </Card>
+  );
+}
+
+function CategoryDialog({ category, onDone }: { category: Category; onDone: () => void }) {
+  const api = useApi();
+  const qc = useQueryClient();
+  const [name, setName] = useState(category.name);
+  const [icon, setIcon] = useState(category.icon);
+  const save = useMutation({
+    mutationFn: () => api.categories.update(category.id, { name: name.trim(), icon }),
+    onSuccess: () => {
+      toast.success('Category saved');
+      onDone();
+    },
+    onSettled: () => invalidateKeys(qc, [qk.categories, qk.dashboard, qk.budgets]),
+  });
+  return (
+    <DialogContent title="Edit category">
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (name.trim()) save.mutate();
+        }}
+      >
+        <DialogBody>
+          <Field label="Name" htmlFor="cat-name">
+            <Input
+              id="cat-name"
+              autoFocus
+              maxLength={120}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
+          </Field>
+          <div role="group" aria-label="Icon" className="flex flex-wrap gap-2">
+            {Object.entries(CATEGORY_ICONS).map(([key, glyph]) => (
+              <button
+                key={key}
+                type="button"
+                aria-pressed={key === icon}
+                aria-label={`${key} icon`}
+                onClick={() => setIcon(key)}
+                className={cn(
+                  'flex size-11 cursor-pointer items-center justify-center rounded-full transition-colors',
+                  key === icon ? 'bg-ink text-canvas' : 'bg-soft hover:bg-border',
+                )}
+              >
+                <Icon name={glyph} size={20} />
+              </button>
+            ))}
+          </div>
+        </DialogBody>
+        <DialogFooter>
+          <Button
+            type="submit"
+            variant="primary"
+            size="lg"
+            className="w-full"
+            disabled={!name.trim() || save.isPending}
+          >
+            {save.isPending ? 'Saving…' : 'Save changes'}
+          </Button>
+        </DialogFooter>
+      </form>
+    </DialogContent>
   );
 }
