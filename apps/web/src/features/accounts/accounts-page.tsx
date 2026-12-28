@@ -256,7 +256,7 @@ function AccountForm({ account, onDone }: { account: Account | null; onDone: () 
   const [type, setType] = useState<AccountType>(account?.type ?? 'bank');
   const credit = type === 'credit';
   const [opening, setOpening] = useState(
-    account ? moneyToInput(credit ? Math.abs(account.openingBalance) : account.openingBalance) : '',
+    account ? moneyToInput(credit ? -account.openingBalance || 0 : account.openingBalance) : '',
   );
   const [openingDate, setOpeningDate] = useState(account?.openingDate ?? today);
   const [errors, setErrors] = useState<{ name?: string; opening?: string }>({});
@@ -277,16 +277,16 @@ function AccountForm({ account, onDone }: { account: Account | null; onDone: () 
     e.preventDefault();
     const next: typeof errors = {};
     if (!name.trim()) next.name = 'Give the account a name';
-    // Credit: the user enters what they owe (positive); we store it as a negative balance.
+    // Cards: the user enters what they owe; a minus means the card is in credit. Stored reversed.
     const parsed = opening.trim()
-      ? readMoney(opening, { allowNegative: !credit, allowZero: true })
+      ? readMoney(opening, { allowNegative: true, allowZero: true })
       : ({ ok: true, value: 0 } as const);
     if (!parsed.ok) next.opening = parsed.error;
     setErrors(next);
     if (!parsed.ok || Object.keys(next).length) return;
     save.mutate({
       name: name.trim(),
-      openingBalance: credit ? -parsed.value : parsed.value,
+      openingBalance: credit ? -parsed.value || 0 : parsed.value,
       openingDate,
     });
   }
@@ -331,12 +331,16 @@ function AccountForm({ account, onDone }: { account: Account | null; onDone: () 
               label={credit ? 'Amount owed' : 'Opening balance'}
               htmlFor="acc-opening"
               error={errors.opening}
-              hint={credit ? 'What you owe on the card as of the opening date.' : undefined}
+              hint={
+                credit
+                  ? 'Owed on the opening date. Use a minus if the card is in credit.'
+                  : undefined
+              }
             >
               <MoneyInput
                 id="acc-opening"
                 value={opening}
-                allowNegative={!credit}
+                allowNegative
                 onChange={(e) => setOpening(e.target.value)}
               />
             </Field>
