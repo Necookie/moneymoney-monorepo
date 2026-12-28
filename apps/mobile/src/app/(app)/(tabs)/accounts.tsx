@@ -51,7 +51,10 @@ function AccountRow({ account, onEdit }: { account: AccountWithLocal; onEdit: ()
           right={formatMoney(account.balance)}
           chevron={false}
           onPress={() =>
-            router.navigate({ pathname: '/activity', params: { account: account.id } })
+            router.navigate({
+              pathname: '/activity',
+              params: { account: account.id, category: '', month: '' },
+            })
           }
         />
       </View>

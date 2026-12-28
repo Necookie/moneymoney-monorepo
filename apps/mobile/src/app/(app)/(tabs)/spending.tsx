@@ -115,12 +115,25 @@ function BudgetPanel({ date }: { date: string }) {
 function CategoryRow({
   spending,
   category,
+  month,
 }: {
   spending: CategorySpending;
   category: Category | undefined;
+  month: string;
 }) {
   return (
-    <View className="flex-row items-center gap-3" style={{ minHeight: 52 }}>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityHint="Shows these entries"
+      onPress={() =>
+        router.navigate({
+          pathname: '/activity',
+          params: { account: '', category: spending.categoryId ?? 'none', month },
+        })
+      }
+      className="flex-row items-center gap-3 active:opacity-60"
+      style={{ minHeight: 52 }}
+    >
       <RoundIcon name={categoryIcon(category)} />
       <View className="flex-1 gap-1.5">
         <Text weight="medium" numberOfLines={1}>
@@ -139,7 +152,7 @@ function CategoryRow({
           {spending.percent === 0 && spending.amount > 0 ? '<1' : spending.percent}%
         </Text>
       </View>
-    </View>
+    </Pressable>
   );
 }
 
@@ -197,6 +210,7 @@ export default function SpendingScreen() {
             <CategoryRow
               key={c.categoryId ?? 'none'}
               spending={c}
+              month={selected.month}
               category={c.categoryId ? categoryMap.get(c.categoryId) : undefined}
             />
           ))}

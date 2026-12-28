@@ -8,11 +8,15 @@ export interface TransactionFilter {
   types?: readonly TransactionType[];
   /** Entries that touch this account, including transfers into it. */
   accountId?: string;
+  /** A category id, or 'none' for entries without one. */
+  categoryId?: string;
+  /** Any date in the month to show. */
+  month?: string;
   q?: string;
   limit?: number;
 }
 
-/** Visible (not locally deleted) transactions, newest first, with search, type and account filters. */
+/** Visible (not locally deleted) transactions, newest first, with search, type, account, category and month filters. */
 export async function queryTransactions(
   db: SQLiteDatabase,
   filter: TransactionFilter = {},
@@ -26,6 +30,16 @@ export async function queryTransactions(
   if (filter.accountId) {
     where.push('(t.account_id = ? OR t.counter_account_id = ?)');
     params.push(filter.accountId, filter.accountId);
+  }
+  if (filter.categoryId === 'none') {
+    where.push('t.category_id IS NULL');
+  } else if (filter.categoryId) {
+    where.push('t.category_id = ?');
+    params.push(filter.categoryId);
+  }
+  if (filter.month) {
+    where.push('substr(t.occurred_on, 1, 7) = ?');
+    params.push(filter.month.slice(0, 7));
   }
   const q = filter.q?.trim();
   if (q) {

@@ -26,7 +26,7 @@ import { useNavBarSpace } from '@/hooks/useNavBarSpace';
 import { useUndoneEntries } from '@/hooks/useUndoneEntries';
 import { isAiEntry } from '@/lib/aiEntries';
 import { queryTransactions } from '@/lib/db/queries';
-import { dayHeading, formatMoney, today } from '@/lib/format';
+import { dayHeading, formatMoney, monthName, today } from '@/lib/format';
 import { monthFlow } from '@mm/finance-engine';
 import { dismissNotices, syncNow, useSyncStatus } from '@/lib/sync/runtime';
 import type { LocalTransaction } from '@/lib/sync/types';
@@ -111,8 +111,13 @@ function NoticesBanner() {
 export default function ActivityScreen() {
   const t = today();
   const navBarSpace = useNavBarSpace();
-  /** Set when opened from an account row. */
-  const { account: accountId } = useLocalSearchParams<{ account?: string }>();
+  /** Set when opened from an account, or from a category on Spending. */
+  const {
+    account: accountId,
+    category: categoryId,
+    month,
+  } = useLocalSearchParams<{ account?: string; category?: string; month?: string }>();
+  const narrowed = !!(accountId || categoryId || month);
   const [filter, setFilter] = useState<Filter>('all');
   const [searching, setSearching] = useState(false);
   const [q, setQ] = useState('');
@@ -123,8 +128,17 @@ export default function ActivityScreen() {
   const accounts = useLocalAccounts();
   const categories = useLocalCategories();
   const list = useLocalQuery(
-    (s) => queryTransactions(s.db, { types, accountId: accountId || undefined, q, limit: 500 }),
-    [filter, accountId, q],
+    (s) =>
+      queryTransactions(s.db, {
+        // Without a category, only spending is meant: transfers never have one.
+        types: types ?? (categoryId === 'none' ? ['expense', 'refund'] : undefined),
+        accountId: accountId || undefined,
+        categoryId: categoryId || undefined,
+        month: month || undefined,
+        q,
+        limit: 500,
+      }),
+    [filter, accountId, categoryId, month, q],
   );
   const flow = useLocalQuery(
     async (s) => {
@@ -151,10 +165,12 @@ export default function ActivityScreen() {
       : undone.filter(
           (tx) =>
             (!types || types.includes(tx.type)) &&
-            (!accountId || tx.accountId === accountId || tx.counterAccountId === accountId),
+            (!accountId || tx.accountId === accountId || tx.counterAccountId === accountId) &&
+            (!categoryId || (tx.categoryId ?? 'none') === categoryId) &&
+            (!month || tx.occurredOn.startsWith(month.slice(0, 7))),
         );
     return groupByDay(list.data ?? [], shown);
-  }, [list.data, undone, q, types, accountId]);
+  }, [list.data, undone, q, types, accountId, categoryId, month]);
 
   const titleOf = (tx: LocalTransaction) =>
     entryTitle(tx, tx.categoryId ? categoryMap.get(tx.categoryId) : undefined);
@@ -230,15 +246,26 @@ export default function ActivityScreen() {
                 />
               ))}
             </ScrollView>
-            {accountId ? (
+            {narrowed ? (
               <View className="flex-row items-center justify-between rounded-card bg-soft pl-4 pr-2.5">
                 <Text className="flex-1" numberOfLines={1}>
-                  Only {accountMap.get(accountId)?.name ?? 'one account'}
+                  Only{' '}
+                  {[
+                    accountId ? (accountMap.get(accountId)?.name ?? 'one account') : null,
+                    categoryId === 'none'
+                      ? 'No category'
+                      : categoryId
+                        ? (categoryMap.get(categoryId)?.name ?? 'one category')
+                        : null,
+                    month ? monthName(month) : null,
+                  ]
+                    .filter(Boolean)
+                    .join(', ')}
                 </Text>
                 <SmallButton
                   label="Show all"
                   onSoft
-                  onPress={() => router.setParams({ account: '' })}
+                  onPress={() => router.setParams({ account: '', category: '', month: '' })}
                 />
               </View>
             ) : null}
@@ -271,7 +298,7 @@ export default function ActivityScreen() {
           )
         }
         ListEmptyComponent={
-          list.loading ? undefined : q || accountId || filter !== 'all' ? (
+          list.loading ? undefined : q || narrowed || filter !== 'all' ? (
             <EmptyState icon="search" title="No matches" body="Try another search or filter." />
           ) : (
             <EmptyState
